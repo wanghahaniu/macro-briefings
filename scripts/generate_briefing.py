@@ -621,11 +621,11 @@ def call_gemini_with_fallback(client: genai.Client, prompt: str, preferred_model
             if response.text:
                 print(f"[gemini] 成功使用模型: {model_name}")
                 return response.text
-        except genai_errors.ClientError as exc:
+        except genai_errors.APIError as exc:
             msg = str(exc)
-            print(f"[gemini] 模型 {model_name} 不可用/限额: {msg[:180]}", file=sys.stderr)
+            print(f"[gemini] 模型 {model_name} 不可用/限额/繁忙: {msg[:180]}", file=sys.stderr)
             last_err = exc
-            if "404" in msg or "429" in msg or "NOT_FOUND" in msg or "RESOURCE_EXHAUSTED" in msg:
+            if any(k in msg for k in ("404", "429", "500", "503", "NOT_FOUND", "RESOURCE_EXHAUSTED", "UNAVAILABLE", "INVALID_ARGUMENT")):
                 continue
             raise
     raise RuntimeError(f"所有候选 Gemini 模型均失败，最后错误: {last_err}")
