@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宏观·地缘·AI·大宗 外文深度简报站</title>
+<style>
+  :root {
+    --ink: #1c1917;
+    --muted: #6b655e;
+    --faint: #90897f;
+    --paper: #f7f5f1;
+    --card: #ffffff;
+    --navy: #1c2733;
+    --navy-2: #2a3a4a;
+    --rust: #9c3b24;
+    --rust-soft: #f8efe9;
+    --gold: #c9a27a;
+    --line: #e6e1d8;
+    --chip: #efece6;
+    --support: #1f4d3a;
+    --support-soft: #eef4f0;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-size: 15.5px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== 顶部刊头 ===== */
+  header.hero {
+    background: var(--navy);
+    color: #f4f1ea;
+    padding: 44px 0 36px;
+    border-bottom: 3px solid var(--rust);
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin: 0;
+  }
+  .view-switch {
+    display: flex;
+    gap: 8px;
+  }
+  .view-btn {
+    appearance: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.05);
+    color: #cfd7df;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .view-btn:hover { border-color: var(--gold); color: #fff; }
+  .view-btn.active { background: var(--rust); border-color: var(--rust); color: #fff; }
+
+  header.hero h1 {
+    font-size: 30px;
+    line-height: 1.28;
+    margin: 0 0 10px;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+  }
+  .hero-sub {
+    color: #b7c0c8;
+    font-size: 15px;
+    margin: 0 0 22px;
+    max-width: 780px;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: #dce2e8;
+  }
+  .stat-pill b { color: var(--gold); font-size: 15px; margin-right: 4px; font-variant-numeric: tabular-nums; }
+
+  /* ===== 筛选条 ===== */
+  .toolbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .toolbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 0;
+  }
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .f-pill {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--chip);
+    color: var(--navy-2);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 99px;
+    cursor: pointer;
+  }
+  .f-pill:hover { border-color: var(--navy); }
+  .f-pill.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .search-box {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 6px 12px;
+    border-radius: 99px;
+    width: 240px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--navy); background: #fff; }
+
+  /* ===== 主视图切换 ===== */
+  .main-view { display: none; padding: 32px 0 72px; }
+  .main-view.active { display: block; }
+
+  /* ===== 按期归档 ===== */
+  .issue-block { margin-bottom: 36px; }
+  .issue-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-bottom: 2px solid var(--navy);
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  .issue-date-wrap { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .issue-date {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .issue-num {
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--rust);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .issue-focus { font-size: 14px; color: var(--muted); }
+  .issue-open {
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--rust);
+  }
+  .issue-open:hover { text-decoration: underline; }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .topic-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    text-decoration: none;
+    color: inherit;
+  }
+  .topic-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--navy-2);
+    box-shadow: 0 8px 24px rgba(28, 39, 51, 0.08);
+  }
+  .tc-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .tc-num {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--rust);
+    font-variant-numeric: tabular-nums;
+  }
+  .tc-cross {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--navy-2);
+    background: var(--chip);
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+  .tc-title {
+    font-size: 17px;
+    line-height: 1.42;
+    font-weight: 750;
+    color: var(--navy);
+    margin: 0 0 10px;
+  }
+  .tc-verdict {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin: 0 0 14px;
+    flex: 1;
+  }
+  .tc-kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .kpi-chip {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .tc-foot {
+    border-top: 1px dashed var(--line);
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--faint);
+  }
+  .tc-foot span.go { color: var(--rust); font-weight: 700; }
+
+  .empty-state {
+    background: var(--card);
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    padding: 36px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  /* ===== 五层源头库视图 ===== */
+  .method-banner {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--navy);
+    border-radius: 0 8px 8px 0;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+  }
+  .method-banner h2 { margin: 0 0 6px; font-size: 19px; color: var(--navy); }
+  .method-banner p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+  .tier-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+  .tier-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .tier-code {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--rust);
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+  .tier-name { font-size: 18px; font-weight: 750; color: var(--navy); margin: 0; }
+  .tier-role { font-size: 12.5px; font-weight: 700; color: var(--support); background: var(--support-soft); padding: 2px 9px; border-radius: 99px; }
+  .tier-desc { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+
+  .src-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .src-item {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 11px 14px;
+  }
+  .src-item .sname { font-weight: 750; font-size: 14.5px; color: var(--navy); margin-bottom: 3px; }
+  .src-item .sfocus { font-size: 13px; color: var(--ink); margin-bottom: 3px; }
+  .src-item .sbias { font-size: 12px; color: var(--faint); }
+
+  footer.site-foot {
+    border-top: 1px solid var(--line);
+    padding: 22px 0 42px;
+    font-size: 13px;
+    color: var(--faint);
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .topic-grid { grid-template-columns: 1fr; }
+    .src-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    header.hero h1 { font-size: 24px; }
+    .search-box { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <p class="eyebrow">MACRO · GEOPOLITICS · AI · COMMODITIES // DAILY BRIEFING</p>
+      <div class="view-switch">
+        <button class="view-btn active" data-view="archiveView">每日简报归档</button>
+        <button class="view-btn" data-view="sourceView">五层外文源头库</button>
+      </div>
+    </div>
+    <h1>宏观 · 地缘 · AI · 大宗商品 交叉热点深度简报站</h1>
+    <p class="hero-sub">每日精选 2–3 个高信号跨象限热点，基于五层外文信源体系进行多源细读，固定输出「事实基线 → 共识 → 分歧 → 依据 → 支撑与反证 → 推演路径 → 可审计来源」七段式情报简报。</p>
+    <div class="hero-stats" id="heroStats"></div>
+  </div>
+</header>
+
+<div class="toolbar" id="archiveToolbar">
+  <div class="wrap toolbar-inner">
+    <div class="filter-pills" id="filterPills">
+      <button class="f-pill active" data-tag="全部">全部象限</button>
+      <button class="f-pill" data-tag="地缘">地缘</button>
+      <button class="f-pill" data-tag="原油">原油</button>
+      <button class="f-pill" data-tag="宏观">宏观</button>
+      <button class="f-pill" data-tag="AI">AI</button>
+      <button class="f-pill" data-tag="大宗商品">大宗商品</button>
+    </div>
+    <input type="search" id="searchInput" class="search-box" placeholder="搜索标题、关键词、机构...">
+  </div>
+</div>
+
+<!-- 视图 1：每日简报归档 -->
+<main id="archiveView" class="main-view active">
+  <div class="wrap" id="archiveContainer"></div>
+</main>
+
+<!-- 视图 2：五层外文源头库 -->
+<main id="sourceView" class="main-view">
+  <div class="wrap">
+    <div class="method-banner">
+      <h2>五层外文信源方法论（宏观/地缘 × AI × 大宗商品）</h2>
+      <p>原则：<strong>先用 L1 搭研究骨架，L2 钉死事实与报价基线，L3 补齐当事方视角并标注立场，L4 提取具名专家分歧与推演，L5 用高频硬数据反证叙事。</strong> 同一事实不同口径并列透明化，不强行合并。</p>
+    </div>
+    <div id="sourceContainer"></div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    静态简报站点 · 纯 HTML/CSS/JS 零构建依赖 · 支持本地双击阅读与 GitHub Pages 一键发布
+  </div>
+</footer>
+
+<script src="data/archive.js"></script>
+<script>
+  const archive = window.BRIEFING_ARCHIVE || [];
+  const sourceLib = window.SOURCE_LIBRARY || [];
+
+  // 渲染顶部统计
+  const totalIssues = archive.length;
+  const totalTopics = archive.reduce((sum, item) => sum + item.topics.length, 0);
+  const totalSources = sourceLib.reduce((sum, t) => sum + t.items.length, 0);
+  document.getElementById('heroStats').innerHTML = `
+    <div class="stat-pill"><b>${totalIssues}</b>期日更归档</div>
+    <div class="stat-pill"><b>${totalTopics}</b>篇交叉热点深研</div>
+    <div class="stat-pill"><b>5</b>层 / <b>${totalSources}</b>组精选外文源头</div>
+  `;
+
+  // 渲染归档列表
+  let currentTag = '全部';
+  let currentQuery = '';
+
+  function renderArchive() {
+    const container = document.getElementById('archiveContainer');
+    const q = currentQuery.trim().toLowerCase();
+    let html = '';
+
+    archive.forEach(issue => {
+      const matched = issue.topics.filter(t => {
+        const tagOk = currentTag === '全部' || t.tags.includes(currentTag);
+        const queryOk = !q ||
+          t.title.toLowerCase().includes(q) ||
+          t.verdict.toLowerCase().includes(q) ||
+          t.crossLabel.toLowerCase().includes(q) ||
+          t.kpis.some(k => k.toLowerCase().includes(q));
+        return tagOk && queryOk;
+      });
+
+      if (matched.length === 0) return;
+
+      html += `
+        <section class="issue-block">
+          <div class="issue-head">
+            <div class="issue-date-wrap">
+              <span class="issue-date">${issue.date}</span>
+              <span class="issue-num">${issue.issue}</span>
+              <span class="issue-focus">${issue.focus}</span>
+            </div>
+            <a class="issue-open" href="${issue.file}">阅读本期完整简报 →</a>
+          </div>
+          <div class="topic-grid">
+            ${matched.map(t => `
+              <a class="topic-card" href="${issue.file}#${t.id}">
+                <div class="tc-meta">
+                  <span class="tc-num">热点 ${t.num}</span>
+                  <span class="tc-cross">${t.crossLabel}</span>
+                </div>
+                <h3 class="tc-title">${t.title}</h3>
+                <p class="tc-verdict">${t.verdict}</p>
+                <div class="tc-kpis">
+                  ${t.kpis.map(k => `<span class="kpi-chip">${k}</span>`).join('')}
+                </div>
+                <div class="tc-foot">
+                  <span>交叉细读 ${t.sourcesCount}+ 信源</span>
+                  <span class="go">进入 7 段式深研 →</span>
+                </div>
+              </a>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    });
+
+    container.innerHTML = html || `<div class="empty-state">未找到匹配「${currentTag}${q ? ' · ' + q : ''}」的简报话题。</div>`;
+  }
+
+  // 渲染五层源头库
+  function renderSources() {
+    const container = document.getElementById('sourceContainer');
+    container.innerHTML = sourceLib.map(tier => `
+      <section class="tier-card">
+        <div class="tier-head">
+          <span class="tier-code">${tier.tier}</span>
+          <h3 class="tier-name">${tier.name}</h3>
+          <span class="tier-role">${tier.role}</span>
+        </div>
+        <p class="tier-desc">${tier.desc}</p>
+        <div class="src-grid">
+          ${tier.items.map(it => `
+            <div class="src-item">
+              <div class="sname">${it.name}</div>
+              <div class="sfocus">覆盖：${it.focus}</div>
+              <div class="sbias">视角/立场：${it.bias}</div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    `).join('');
+  }
+
+  // 筛选交互
+  document.querySelectorAll('.f-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.f-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTag = btn.dataset.tag;
+      renderArchive();
+    });
+  });
+
+  document.getElementById('searchInput').addEventListener('input', e => {
+    currentQuery = e.target.value;
+    renderArchive();
+  });
+
+  // 顶部视图切换
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.main-view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.view;
+      document.getElementById(target).classList.add('active');
+      document.getElementById('archiveToolbar').style.display = target === 'archiveView' ? 'block' : 'none';
+    });
+  });
+
+  renderArchive();
+  renderSources();
+</script>
+</body>
+</html>
