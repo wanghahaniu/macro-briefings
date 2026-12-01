@@ -301,9 +301,9 @@ def render_topic_html(t: dict, target_date: str, is_first: bool) -> str:
 
     view_cards = []
     for v in t.get("views", []):
-        excerpt_text = (v.get("excerpt") or "").strip()
+        excerpt_text = (v.get("excerpt") or "").strip().strip('“”"')
         excerpt_html = (
-            f'          <blockquote class="v-excerpt">“{esc(excerpt_text.strip("“”\\\""))}”</blockquote>\n'
+            f'          <blockquote class="v-excerpt">“{esc(excerpt_text)}”</blockquote>\n'
             if excerpt_text
             else ""
         )
@@ -366,6 +366,7 @@ def render_topic_html(t: dict, target_date: str, is_first: bool) -> str:
     sources_html = "\n".join(source_lis)
 
     q = t.get("quote", {})
+    q_text = (q.get("text") or "").strip().strip('“”"')
     return f"""
 <div id="{tid}" class="topic-panel{active}">
   <header class="mast">
@@ -399,7 +400,7 @@ def render_topic_html(t: dict, target_date: str, is_first: bool) -> str:
     <section id="{tid}-s1">
       <div class="sec-head"><span class="sec-num">1</span><h2>事实基线</h2></div>
       <blockquote class="quote">
-        <p>“{esc((q.get('text') or '').strip('“”\"'))}”</p>
+        <p>“{esc(q_text)}”</p>
         <span class="src">{esc(q.get('src', ''))}</span>
       </blockquote>
       <p>{esc(t.get('baseline_intro', ''))}</p>
