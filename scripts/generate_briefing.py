@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-每日「宏观/地缘 × AI × 大宗商品」外文交叉热点云端生成脚本
-- 调用 Gemini API + Google Search Grounding 实时检索五层外文信源
-- 输出结构化 JSON，并确定性渲染为：
+每日「宏观/地缘 × AI × 大宗商品」外文交叉热点云端生成脚本（方案 A：免费五层 RSS 抓源 + Gemini 模型自动降级）
+- 零额外搜索费用：直接并发抓取五层外文高质量 RSS 源（FT / CNBC / Al Jazeera / OilPrice / EIA / CSIS / Google News Reuters&Bloomberg 等）
+- 智能模型发现与降级：自动尝试可用且有额度的 Gemini Flash / Flash-Lite 模型，支持纯 JSON 输出
+- 确定性渲染：
   1) briefings/YYYY-MM-DD.html（7 段式编辑风简报页）
   2) briefings/YYYY-MM-DD.md（Obsidian 兼容 Markdown 存档）
   3) data/archive.js（自动更新归档索引顶部记录）
@@ -10,42 +11,126 @@
 
 from __future__ import annotations
 
+import concurrent.futures
 import datetime as dt
 import html
 import json
 import os
 import re
 import sys
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from google import genai
+from google.genai import errors as genai_errors
 from google.genai import types
 
 ROOT = Path(__file__).resolve().parent.parent
 BRIEFINGS_DIR = ROOT / "briefings"
 ARCHIVE_JS = ROOT / "data" / "archive.js"
 
+# 五层外文免费 RSS 源头清单
+RSS_FEEDS = [
+    ("L1 深度分析", "Financial Times", "https://www.ft.com/world?format=rss"),
+    ("L1 深度分析", "The Economist", "https://www.economist.com/finance-and-economics/rss.xml"),
+    ("L2 通讯社", "Reuters (via Google News)", "https://news.google.com/rss/search?q=site:reuters.com+(oil+OR+OPEC+OR+Hormuz+OR+geopolitics+OR+commodities)+when:3d&hl=en-US&gl=US&ceid=US:en"),
+    ("L2 通讯社", "Bloomberg (via Google News)", "https://news.google.com/rss/search?q=site:bloomberg.com+(crude+oil+OR+AI+energy+OR+Fed+OR+copper+OR+OPEC)+when:3d&hl=en-US&gl=US&ceid=US:en"),
+    ("L2 财经快讯", "CNBC Energy & World", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19836768"),
+    ("L2 财经快讯", "CNBC World", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362"),
+    ("L3 区域媒体", "Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml"),
+    ("L3 区域媒体", "The National (via Google News)", "https://news.google.com/rss/search?q=site:thenationalnews.com+(oil+OR+OPEC+OR+Iran+OR+AI+energy)+when:3d&hl=en-US&gl=US&ceid=US:en"),
+    ("L4 顶级智库", "CSIS", "https://www.csis.org/analysis/feed"),
+    ("L4 顶级智库", "Atlantic Council", "https://www.atlanticcouncil.org/feed/"),
+    ("L5 垂直数据", "OilPrice.com", "https://oilprice.com/rss/main"),
+    ("L5 垂直数据", "EIA Today in Energy", "https://www.eia.gov/rss/todayinenergy.xml"),
+    ("L5 垂直数据", "AI & Energy (via Google News)", "https://news.google.com/rss/search?q=(AI+data+center+energy+OR+natural+gas+OR+copper+OR+Pax+Silica)+when:3d&hl=en-US&gl=US&ceid=US:en"),
+]
+
 SYSTEM_PROMPT = """你是一位服务于顶级宏观对冲基金与地缘研究团队的情报分析师。
-你的任务是围绕「宏观/地缘 × AI × 大宗商品」交叉象限，通过 Google Search 实时检索最近 24–72 小时内的五层外文高质量信源：
-- L1 深度评论：FT, The Economist, Foreign Affairs, Foreign Policy, Bloomberg Opinion, SemiAnalysis, Stratechery
-- L2 通讯社/财经快讯：Reuters, Bloomberg, CNBC, WSJ, AP
-- L3 区域与产业媒体：Al Jazeera, The National, Gulf News, Middle East Eye, Politico, SCMP, Nikkei Asia
-- L4 智库与机构：CSIS, Atlantic Council, ICG, IISS, Brookings, PIIE, IMF, Goldman/JPM/ING/RBC
-- L5 垂直与硬数据：Kpler, IEA, EIA, Argus Media, Platts, BloombergNEF, Fastmarkets
+你的任务是基于提供给你的五层外文实时资讯简报（来自 FT、Economist、Reuters、Bloomberg、CNBC、Al Jazeera、The National、CSIS、Atlantic Council、OilPrice、EIA 等），提炼当日最值得深度研究的 3 个「宏观/地缘 × AI × 大宗商品」交叉热点。
 
 严格要求：
-1. 精选 3 个当日最强交叉热点（每个热点至少命中 2 个象限且存在清晰传导链条）。
-2. 所有数据、价格、人物姓名、机构观点必须来自真实搜索结果，禁止编造；同一事实若不同外文口径存在差异，必须在 caveat 中并列说明，绝不强行合并。
+1. 精选 3 个最强交叉热点（每个热点至少命中 2 个象限且存在清晰传导链条）。
+2. 所有数据、价格、人物姓名、机构观点必须严格基于提供的实时新闻素材，禁止编造；同一事实若不同外文口径存在差异，必须在 caveat 中并列说明，绝不强行合并。
 3. 全部使用简体中文撰写（专有名词、机构名、原话关键短语可保留英文对照）。
 4. 必须严格输出合法 JSON（不要包含 ```json 代码块围栏或额外解释文字）。
 """
 
 
-def build_user_prompt(target_date: str, focus: str) -> str:
-    return f"""请基于 {target_date} 的最新全球外文资讯，生成今日深度简报数据。
-本期重点关注方向：{focus}
+def strip_html(text: str) -> str:
+    clean = re.sub(r"<[^>]+>", " ", text or "")
+    clean = html.unescape(clean)
+    return re.sub(r"\s+", " ", clean).strip()
 
-请严格按以下 JSON 结构返回（共 3 个 topics，id 依次为 "t1", "t2", "t3"，num 依次为 "01", "02", "03"）：
+
+def fetch_single_feed(feed_tuple: tuple[str, str, str]) -> list[dict]:
+    tier, name, url = feed_tuple
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; MacroBriefingsBot/1.0; +https://github.com/wanghahaniu/macro-briefings)"
+        },
+    )
+    items: list[dict] = []
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            raw = resp.read()
+        root = ET.fromstring(raw)
+        # 兼容 RSS 2.0 (<item>) 与 Atom (<entry>)
+        entries = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
+        for entry in entries[:6]:
+            title_el = entry.find("title")
+            if title_el is None:
+                title_el = entry.find("{http://www.w3.org/2005/Atom}title")
+            desc_el = entry.find("description")
+            if desc_el is None:
+                desc_el = entry.find("{http://www.w3.org/2005/Atom}summary")
+            pub_el = entry.find("pubDate")
+            if pub_el is None:
+                pub_el = entry.find("{http://www.w3.org/2005/Atom}updated")
+
+            title = strip_html(title_el.text if title_el is not None else "")
+            desc = strip_html(desc_el.text if desc_el is not None else "")[:280]
+            pub = strip_html(pub_el.text if pub_el is not None else "")[:32]
+            if title:
+                items.append({
+                    "tier": tier,
+                    "source": name,
+                    "title": title,
+                    "summary": desc,
+                    "published": pub,
+                })
+    except Exception as exc:
+        print(f"[rss] 跳过 {name}: {exc}", file=sys.stderr)
+    return items
+
+
+def harvest_five_tier_news() -> str:
+    all_items: list[dict] = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        for batch in pool.map(fetch_single_feed, RSS_FEEDS):
+            all_items.extend(batch)
+
+    print(f"[rss] 共抓取五层外文资讯 {len(all_items)} 条")
+    lines = []
+    for idx, it in enumerate(all_items[:60], 1):
+        lines.append(
+            f"{idx}. [{it['tier']} | {it['source']} | {it['published']}] {it['title']} — {it['summary']}"
+        )
+    return "\n".join(lines)
+
+
+def build_user_prompt(target_date: str, focus: str, news_digest: str) -> str:
+    return f"""今天是 {target_date}。本期重点关注方向：{focus}
+
+以下是刚刚从五层外文信源实时抓取的最新资讯素材（共 {len(news_digest.splitlines())} 条）：
+---
+{news_digest}
+---
+
+请严格基于以上真实素材，生成今日 3 个交叉热点的深度简报 JSON（id 依次为 "t1", "t2", "t3"，num 依次为 "01", "02", "03"）：
 {{
   "focus_summary": "一句话概括本期 3 个热点的共同主线（20-35字）",
   "topics": [
@@ -59,7 +144,7 @@ def build_user_prompt(target_date: str, focus: str) -> str:
       "sub": "围绕……，综合 Reuters、Bloomberg、FT 等多源细读。",
       "verdict": "一句话结论（80-130字，直接给出定性判断与外文真正分歧点）",
       "quote": {{
-        "text": "最具代表性的原话或机构核心定性",
+        "text": "最具代表性的原话或核心报道判断",
         "src": "人物/机构 · 日期 · 转引自某媒体"
       }},
       "baseline_intro": "事实基线综述段落（80-150字）",
@@ -306,7 +391,6 @@ def render_topic_html(t: dict, target_date: str, is_first: bool) -> str:
 
 
 def render_full_html(payload: dict, target_date: str) -> str:
-    # 复用 2026-12-01.html 的 <style> 样式块，保证全站视觉 100% 一致
     ref_html = (BRIEFINGS_DIR / "2026-12-01.html").read_text(encoding="utf-8")
     style_match = re.search(r"<style>.*?</style>", ref_html, re.S)
     style_block = style_match.group(0) if style_match else ""
@@ -400,22 +484,15 @@ def render_markdown(payload: dict, target_date: str) -> str:
         "",
     ]
     for t in payload.get("topics", []):
-        lines.extend(
-            [
-                "---",
-                "",
-                f"## 热点 {t.get('num', '')}：{t.get('title', '')}",
-                "",
-                f"- **交叉标签**：`{t.get('crossLabel', '')}`",
-                f"- **一句话结论**：{t.get('verdict', '')}",
-                "",
-                "### 01 事实基线",
-                f"> “{t.get('quote', {}).get('text', '')}” —— {t.get('quote', {}).get('src', '')}",
-                "",
-                t.get("baseline_intro", ""),
-                "",
-            ]
-        )
+        lines.extend([
+            "---", "",
+            f"## 热点 {t.get('num', '')}：{t.get('title', '')}", "",
+            f"- **交叉标签**：`{t.get('crossLabel', '')}`",
+            f"- **一句话结论**：{t.get('verdict', '')}", "",
+            "### 01 事实基线",
+            f"> “{t.get('quote', {}).get('text', '')}” —— {t.get('quote', {}).get('src', '')}", "",
+            t.get("baseline_intro", ""), "",
+        ])
         for k in t.get("kpis", []):
             lines.append(f"- **{k.get('k', '')}**：{k.get('v', '')}（{k.get('d', '')} · {k.get('src', '')}）")
         lines.extend(["", f"- **口径差异**：{t.get('caveat', '')}", "", "### 02 共识"])
@@ -454,11 +531,9 @@ def update_archive_js(payload: dict, target_date: str) -> None:
     end_idx = content.index(split_marker)
     raw_array = content[start_idx:end_idx].strip().rstrip(";")
 
-    # 用正则安全转为严格 JSON（原文件键名可能无引号）
     json_like = re.sub(r'([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)(\s*:)', r'\1"\2"\3', raw_array)
     archive_list = json.loads(json_like)
 
-    # 若同日期已存在则替换，否则计算新一期编号并插入顶部
     existing_idx = next((i for i, x in enumerate(archive_list) if x.get("date") == target_date), None)
     if existing_idx is not None:
         issue_label = archive_list[existing_idx].get("issue", f"第 {len(archive_list):03d} 期")
@@ -493,6 +568,69 @@ def update_archive_js(payload: dict, target_date: str) -> None:
     ARCHIVE_JS.write_text(new_content, encoding="utf-8")
 
 
+def discover_candidate_models(client: genai.Client, preferred: str | None) -> list[str]:
+    candidates: list[str] = []
+    if preferred:
+        candidates.append(preferred)
+    # 优先尝试当前轻量/高额度 Flash 系列
+    defaults = [
+        "gemini-3.8-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-3.0-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash-lite",
+        "gemini-2.0-flash",
+    ]
+    for m in defaults:
+        if m not in candidates:
+            candidates.append(m)
+
+    # 动态探测账号下支持 generateContent 的其余可用模型
+    try:
+        discovered = []
+        for m in client.models.list():
+            name = (getattr(m, "name", "") or "").replace("models/", "")
+            actions = getattr(m, "supported_actions", None) or []
+            if "gemini" in name and "flash" in name and (not actions or "generateContent" in actions):
+                discovered.append(name)
+        print(f"[gemini] 账号可用 Flash 模型: {', '.join(discovered[:12])}")
+        for m in discovered:
+            if m not in candidates:
+                candidates.append(m)
+    except Exception as exc:
+        print(f"[gemini] 列举模型列表跳过: {exc}", file=sys.stderr)
+
+    return candidates
+
+
+def call_gemini_with_fallback(client: genai.Client, prompt: str, preferred_model: str | None) -> str:
+    candidates = discover_candidate_models(client, preferred_model)
+    last_err: Exception | None = None
+    for model_name in candidates:
+        print(f"[gemini] 尝试模型: {model_name}")
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_PROMPT,
+                    response_mime_type="application/json",
+                    temperature=0.3,
+                ),
+            )
+            if response.text:
+                print(f"[gemini] 成功使用模型: {model_name}")
+                return response.text
+        except genai_errors.ClientError as exc:
+            msg = str(exc)
+            print(f"[gemini] 模型 {model_name} 不可用/限额: {msg[:180]}", file=sys.stderr)
+            last_err = exc
+            if "404" in msg or "429" in msg or "NOT_FOUND" in msg or "RESOURCE_EXHAUSTED" in msg:
+                continue
+            raise
+    raise RuntimeError(f"所有候选 Gemini 模型均失败，最后错误: {last_err}")
+
+
 def main() -> None:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -502,22 +640,17 @@ def main() -> None:
     tz_cn = dt.timezone(dt.timedelta(hours=8))
     target_date = os.environ.get("BRIEFING_DATE", "").strip() or dt.datetime.now(tz_cn).strftime("%Y-%m-%d")
     focus = os.environ.get("BRIEFING_FOCUS", "").strip() or "宏观/地缘 × AI × 大宗商品（重点关注原油与能源）"
-    model_name = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.8-flash"
+    preferred_model = os.environ.get("GEMINI_MODEL", "").strip() or None
 
-    print(f"[macro-briefings] 正在生成 {target_date} 简报 | 关注方向: {focus} | 模型: {model_name}")
+    print(f"[macro-briefings] 正在生成 {target_date} 简报 | 关注方向: {focus}")
+    news_digest = harvest_five_tier_news()
+    if not news_digest.strip():
+        raise RuntimeError("五层外文 RSS 源均未返回数据，请检查网络连通性。")
 
     client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(
-        model=model_name,
-        contents=build_user_prompt(target_date, focus),
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_PROMPT,
-            tools=[types.Tool(google_search=types.GoogleSearch())],
-            temperature=0.3,
-        ),
-    )
+    raw_text = call_gemini_with_fallback(client, build_user_prompt(target_date, focus, news_digest), preferred_model)
 
-    payload = extract_json(response.text)
+    payload = extract_json(raw_text)
     if not payload.get("topics"):
         raise ValueError("返回的 topics 为空")
 
