@@ -502,7 +502,7 @@ def main() -> None:
     tz_cn = dt.timezone(dt.timedelta(hours=8))
     target_date = os.environ.get("BRIEFING_DATE", "").strip() or dt.datetime.now(tz_cn).strftime("%Y-%m-%d")
     focus = os.environ.get("BRIEFING_FOCUS", "").strip() or "宏观/地缘 × AI × 大宗商品（重点关注原油与能源）"
-    model_name = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-2.5-flash"
+    model_name = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.8-flash"
 
     print(f"[macro-briefings] 正在生成 {target_date} 简报 | 关注方向: {focus} | 模型: {model_name}")
 
