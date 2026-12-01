@@ -1,0 +1,56 @@
+name: Daily Macro Briefing (Cloud Auto)
+
+on:
+  schedule:
+    # 北京时间（UTC+8）每个工作日周一至周五 早上 08:30 = UTC 00:30
+    - cron: "30 0 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      focus:
+        description: "本期重点关注方向（留空默认：宏观/地缘 × AI × 大宗商品，重点关注原油与能源）"
+        required: false
+        default: "宏观/地缘 × AI × 大宗商品（重点关注原油与能源）"
+      date:
+        description: "指定日期 YYYY-MM-DD（留空默认当前北京时间日期）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Gemini SDK
+        run: pip install --upgrade google-genai
+
+      - name: Generate daily briefing & update archive
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BRIEFING_FOCUS: ${{ github.event.inputs.focus }}
+          BRIEFING_DATE: ${{ github.event.inputs.date }}
+        run: python scripts/generate_briefing.py
+
+      - name: Commit and push to GitHub Pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add briefings/ data/archive.js
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          TODAY=$(TZ=Asia/Shanghai date +%Y-%m-%d)
+          git commit -m "briefing: ${TODAY} cloud auto update"
+          git push origin main

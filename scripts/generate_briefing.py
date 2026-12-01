@@ -1,0 +1,536 @@
+#!/usr/bin/env python3
+"""
+每日「宏观/地缘 × AI × 大宗商品」外文交叉热点云端生成脚本
+- 调用 Gemini API + Google Search Grounding 实时检索五层外文信源
+- 输出结构化 JSON，并确定性渲染为：
+  1) briefings/YYYY-MM-DD.html（7 段式编辑风简报页）
+  2) briefings/YYYY-MM-DD.md（Obsidian 兼容 Markdown 存档）
+  3) data/archive.js（自动更新归档索引顶部记录）
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+from google import genai
+from google.genai import types
+
+ROOT = Path(__file__).resolve().parent.parent
+BRIEFINGS_DIR = ROOT / "briefings"
+ARCHIVE_JS = ROOT / "data" / "archive.js"
+
+SYSTEM_PROMPT = """你是一位服务于顶级宏观对冲基金与地缘研究团队的情报分析师。
+你的任务是围绕「宏观/地缘 × AI × 大宗商品」交叉象限，通过 Google Search 实时检索最近 24–72 小时内的五层外文高质量信源：
+- L1 深度评论：FT, The Economist, Foreign Affairs, Foreign Policy, Bloomberg Opinion, SemiAnalysis, Stratechery
+- L2 通讯社/财经快讯：Reuters, Bloomberg, CNBC, WSJ, AP
+- L3 区域与产业媒体：Al Jazeera, The National, Gulf News, Middle East Eye, Politico, SCMP, Nikkei Asia
+- L4 智库与机构：CSIS, Atlantic Council, ICG, IISS, Brookings, PIIE, IMF, Goldman/JPM/ING/RBC
+- L5 垂直与硬数据：Kpler, IEA, EIA, Argus Media, Platts, BloombergNEF, Fastmarkets
+
+严格要求：
+1. 精选 3 个当日最强交叉热点（每个热点至少命中 2 个象限且存在清晰传导链条）。
+2. 所有数据、价格、人物姓名、机构观点必须来自真实搜索结果，禁止编造；同一事实若不同外文口径存在差异，必须在 caveat 中并列说明，绝不强行合并。
+3. 全部使用简体中文撰写（专有名词、机构名、原话关键短语可保留英文对照）。
+4. 必须严格输出合法 JSON（不要包含 ```json 代码块围栏或额外解释文字）。
+"""
+
+
+def build_user_prompt(target_date: str, focus: str) -> str:
+    return f"""请基于 {target_date} 的最新全球外文资讯，生成今日深度简报数据。
+本期重点关注方向：{focus}
+
+请严格按以下 JSON 结构返回（共 3 个 topics，id 依次为 "t1", "t2", "t3"，num 依次为 "01", "02", "03"）：
+{{
+  "focus_summary": "一句话概括本期 3 个热点的共同主线（20-35字）",
+  "topics": [
+    {{
+      "id": "t1",
+      "num": "01",
+      "tab_short": "顶部切换按钮短标题（10-16字）",
+      "tags": ["地缘", "原油"],
+      "crossLabel": "地缘 × 原油 × 宏观",
+      "title": "主标题：副标题",
+      "sub": "围绕……，综合 Reuters、Bloomberg、FT 等多源细读。",
+      "verdict": "一句话结论（80-130字，直接给出定性判断与外文真正分歧点）",
+      "quote": {{
+        "text": "最具代表性的原话或机构核心定性",
+        "src": "人物/机构 · 日期 · 转引自某媒体"
+      }},
+      "baseline_intro": "事实基线综述段落（80-150字）",
+      "kpis": [
+        {{"k": "指标名", "v": "核心数值", "d": "一句话补充说明", "src": "信源名", "warn": true, "tone": "up"}}
+      ],
+      "caveat": "口径差异声明（说明不同媒体/时点口径或纸面与实物背离）",
+      "consensus_lead": "共识引导语",
+      "consensus": [
+        {{"bold": "共识核心句。", "detail": "展开说明。"}}
+      ],
+      "views_lead": "分歧引导语",
+      "views": [
+        {{"stance": "立场短标签", "who": "人物/机构", "claim": "核心主张", "basis": "支撑依据", "src": "信源"}}
+      ],
+      "versus_title": "核心博弈对照——A方 vs B方",
+      "versus_left": {{"title": "左方诉求/多空一方", "items": ["要点1", "要点2", "要点3"], "note": "补充注释"}},
+      "versus_right": {{"title": "右方诉求/多空另一方", "items": ["要点1", "要点2", "要点3"], "note": "补充注释"}},
+      "controversy": "一个关键事实争议（60-120字，如无则留空字符串）",
+      "split_lead": "多空压力测试引导语",
+      "support_title": "支撑「某主流判断」",
+      "support": [{{"h": "支撑标题", "p": "具体论据"}}],
+      "contra_title": "反证「另一面风险」",
+      "contra": [{{"h": "反证标题", "p": "具体论据"}}],
+      "paths_lead": "三条核心演化路径引导语",
+      "paths": [
+        {{
+          "idx": "1",
+          "title": "路径名称",
+          "likely": true,
+          "who": "主张机构/派别",
+          "trigger": "触发条件",
+          "mechanism": "传导机制",
+          "end": "终点状态",
+          "flaw": "成立依赖/脆弱点"
+        }}
+      ],
+      "sources": [
+        {{"tier": "L2 通讯社", "name": "Reuters / Bloomberg", "contrib": "具体贡献了什么信息"}}
+      ],
+      "kpi_chips": ["归档卡片短KPI 1", "归档卡片短KPI 2", "归档卡片短KPI 3"]
+    }}
+  ]
+}}
+
+要求：
+- tags 只能从 ["地缘", "原油", "宏观", "AI", "大宗商品"] 中选择 2-3 个。
+- kpis 固定 4 项；tone 可为 "up"、"ok" 或 ""。
+- consensus 3-4 条；views 4 条；support 与 contra 各 2-3 条；paths 3 条（仅 1 条 likely=true）；sources 4-6 条。
+"""
+
+
+def extract_json(raw: str) -> dict:
+    text = raw.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text)
+        text = re.sub(r"\s*```$", "", text)
+    start = text.find("{")
+    end = text.rfind("}")
+    if start == -1 or end == -1:
+        raise ValueError(f"模型未返回有效 JSON：\n{raw[:500]}")
+    return json.loads(text[start : end + 1])
+
+
+def esc(val: str) -> str:
+    return html.escape(str(val or ""), quote=True)
+
+
+def render_topic_html(t: dict, target_date: str, is_first: bool) -> str:
+    tid = esc(t["id"])
+    active = " active" if is_first else ""
+    kpis_html = "\n".join(
+        f"""        <div class="fact{' warn' if k.get('warn') else ''}">
+          <div class="k">{esc(k.get('k', ''))}</div>
+          <div class="v{' ' + esc(k.get('tone', '')) if k.get('tone') in ('up', 'ok') else ''}">{esc(k.get('v', ''))}</div>
+          <div class="d">{esc(k.get('d', ''))}<span class="src-tag">{esc(k.get('src', ''))}</span></div>
+        </div>"""
+        for k in t.get("kpis", [])[:4]
+    )
+    consensus_html = "\n".join(
+        f"""        <li><strong>{esc(c.get('bold', ''))}</strong>{esc(c.get('detail', ''))}</li>"""
+        for c in t.get("consensus", [])
+    )
+    views_html = "\n".join(
+        f"""        <div class="view">
+          <span class="stance">{esc(v.get('stance', ''))}</span>
+          <div class="who">{esc(v.get('who', ''))}</div>
+          <p class="claim">{esc(v.get('claim', ''))}</p>
+          <div class="basis"><b>依据：</b>{esc(v.get('basis', ''))}<span class="src-tag">{esc(v.get('src', ''))}</span></div>
+        </div>"""
+        for v in t.get("views", [])
+    )
+    vl = t.get("versus_left", {})
+    vr = t.get("versus_right", {})
+    vl_items = "\n".join(f"            <li>{esc(x)}</li>" for x in vl.get("items", []))
+    vr_items = "\n".join(f"            <li>{esc(x)}</li>" for x in vr.get("items", []))
+    vl_note = f'<p class="note">{esc(vl.get("note", ""))}</p>' if vl.get("note") else ""
+    vr_note = f'<p class="note">{esc(vr.get("note", ""))}</p>' if vr.get("note") else ""
+    controversy_html = (
+        f"""      <h3>一个关键的事实争议</h3>
+      <p>{esc(t['controversy'])}</p>"""
+        if t.get("controversy")
+        else ""
+    )
+    support_html = "\n".join(
+        f"""          <div class="item"><div class="h">{esc(i.get('h', ''))}</div><p>{esc(i.get('p', ''))}</p></div>"""
+        for i in t.get("support", [])
+    )
+    contra_html = "\n".join(
+        f"""          <div class="item"><div class="h">{esc(i.get('h', ''))}</div><p>{esc(i.get('p', ''))}</p></div>"""
+        for i in t.get("contra", [])
+    )
+    paths_html = "\n".join(
+        f"""      <div class="path{' likely' if p.get('likely') else ''}">
+        <div class="head-row"><span class="idx">{esc(p.get('idx', ''))}</span><h3>{esc(p.get('title', ''))}</h3>{'<span class="badge">外文主流 · 最可能</span>' if p.get('likely') else ''}</div>
+        <div class="who">{esc(p.get('who', ''))}</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>{esc(p.get('trigger', ''))}</div>
+          <div class="step"><span class="lbl">机制</span>{esc(p.get('mechanism', ''))}</div>
+          <div class="step"><span class="lbl">终点</span>{esc(p.get('end', ''))}</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>{esc(p.get('flaw', ''))}</p>
+      </div>"""
+        for p in t.get("paths", [])
+    )
+    sources_html = "\n".join(
+        f"""        <li><span class="tier-badge">{esc(s.get('tier', ''))}</span><strong>{esc(s.get('name', ''))}</strong>（{esc(s.get('contrib', ''))}）</li>"""
+        for s in t.get("sources", [])
+    )
+
+    q = t.get("quote", {})
+    return f"""
+<div id="{tid}" class="topic-panel{active}">
+  <header class="mast">
+    <div class="wrap">
+      <div class="eyebrow-row">
+        <p class="eyebrow">热点 {esc(t.get('num', ''))} · 外文多源综合简报 · {esc(target_date)}</p>
+        <span class="cross-pill">{esc(t.get('crossLabel', ''))}</span>
+      </div>
+      <h1>{esc(t.get('title', ''))}</h1>
+      <p class="sub">{esc(t.get('sub', ''))}</p>
+      <div class="verdict">
+        <span class="tag">一句话结论</span>
+        <p>{esc(t.get('verdict', ''))}</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="wrap">
+      <a href="#{tid}-s1"><span class="n">01</span>事实基线</a>
+      <a href="#{tid}-s2"><span class="n">02</span>共识</a>
+      <a href="#{tid}-s3"><span class="n">03</span>不同观点</a>
+      <a href="#{tid}-s4"><span class="n">04</span>依据</a>
+      <a href="#{tid}-s5"><span class="n">05</span>支撑与反证</a>
+      <a href="#{tid}-s6"><span class="n">06</span>推演路径</a>
+      <a href="#{tid}-s7"><span class="n">07</span>来源</a>
+    </div>
+  </nav>
+
+  <main><div class="wrap">
+    <section id="{tid}-s1">
+      <div class="sec-head"><span class="sec-num">1</span><h2>事实基线</h2></div>
+      <blockquote class="quote">
+        <p>“{esc(q.get('text', ''))}”</p>
+        <span class="src">{esc(q.get('src', ''))}</span>
+      </blockquote>
+      <p>{esc(t.get('baseline_intro', ''))}</p>
+      <div class="facts">
+{kpis_html}
+      </div>
+      <div class="caveat"><b>口径差异，不强行合并。</b>{esc(t.get('caveat', ''))}</div>
+    </section>
+
+    <section id="{tid}-s2">
+      <div class="sec-head"><span class="sec-num">2</span><h2>共识</h2></div>
+      <p class="sec-lead">{esc(t.get('consensus_lead', ''))}</p>
+      <ol class="consensus">
+{consensus_html}
+      </ol>
+    </section>
+
+    <section id="{tid}-s3">
+      <div class="sec-head"><span class="sec-num">3</span><h2>不同观点</h2></div>
+      <p class="sec-lead">{esc(t.get('views_lead', ''))}</p>
+      <div class="views">
+{views_html}
+      </div>
+    </section>
+
+    <section id="{tid}-s4">
+      <div class="sec-head"><span class="sec-num">4</span><h2>依据</h2></div>
+      <h3>{esc(t.get('versus_title', '核心博弈对照'))}</h3>
+      <div class="versus">
+        <div class="side left">
+          <h4>{esc(vl.get('title', ''))}</h4>
+          <ul>
+{vl_items}
+          </ul>
+          {vl_note}
+        </div>
+        <div class="side right">
+          <h4>{esc(vr.get('title', ''))}</h4>
+          <ul>
+{vr_items}
+          </ul>
+          {vr_note}
+        </div>
+      </div>
+{controversy_html}
+    </section>
+
+    <section id="{tid}-s5">
+      <div class="sec-head"><span class="sec-num">5</span><h2>最大支撑 与 反证</h2></div>
+      <p class="sec-lead">{esc(t.get('split_lead', ''))}</p>
+      <div class="split">
+        <div class="col support">
+          <h3>{esc(t.get('support_title', '最大支撑'))}</h3>
+{support_html}
+        </div>
+        <div class="col contra">
+          <h3>{esc(t.get('contra_title', '反证'))}</h3>
+{contra_html}
+        </div>
+      </div>
+    </section>
+
+    <section id="{tid}-s6">
+      <div class="sec-head"><span class="sec-num">6</span><h2>推演路径</h2></div>
+      <p class="sec-lead">{esc(t.get('paths_lead', ''))}</p>
+{paths_html}
+    </section>
+
+    <section id="{tid}-s7">
+      <div class="sec-head"><span class="sec-num">7</span><h2>来源</h2></div>
+      <p class="sec-lead">按五层源头库归类，标注每篇信源的具体贡献。</p>
+      <ol class="sources">
+{sources_html}
+      </ol>
+      <footer class="note">本篇由云端定时简报流水线于 {esc(target_date)} 生成，多源口径并列呈现，仅供研究参考。</footer>
+    </section>
+  </div></main>
+</div>"""
+
+
+def render_full_html(payload: dict, target_date: str) -> str:
+    # 复用 2026-12-01.html 的 <style> 样式块，保证全站视觉 100% 一致
+    ref_html = (BRIEFINGS_DIR / "2026-12-01.html").read_text(encoding="utf-8")
+    style_match = re.search(r"<style>.*?</style>", ref_html, re.S)
+    style_block = style_match.group(0) if style_match else ""
+
+    topics = payload.get("topics", [])
+    tabs_html = "\n".join(
+        f'      <button class="topic-btn{" active" if i == 0 else ""}" data-target="{esc(t["id"])}"><span class="t-tag">{esc(t["num"])}</span>{esc(t.get("tab_short") or t["title"][:16])}</button>'
+        for i, t in enumerate(topics)
+    )
+    panels_html = "\n".join(
+        render_topic_html(t, target_date, i == 0) for i, t in enumerate(topics)
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宏观·地缘·原油·AI 外文深度简报 · {esc(target_date)}</title>
+{style_block}
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand-wrap">
+      <a class="back-link" href="../index.html">← 归档主页</a>
+      <div class="brand">MACRO · GEO · OIL · AI <span>// {esc(target_date)}</span></div>
+    </div>
+    <div class="topic-tabs" role="tablist">
+{tabs_html}
+    </div>
+  </div>
+</div>
+
+{panels_html}
+
+<script>
+  const btns = document.querySelectorAll('.topic-btn');
+  const panels = document.querySelectorAll('.topic-panel');
+  const validIds = Array.from(panels).map(p => p.id);
+
+  function activateTopic(targetId, shouldScrollTop = false) {{
+    const valid = document.getElementById(targetId);
+    if (!valid || !valid.classList.contains('topic-panel')) return;
+    btns.forEach(b => b.classList.toggle('active', b.dataset.target === targetId));
+    panels.forEach(p => p.classList.toggle('active', p.id === targetId));
+    if (shouldScrollTop) window.scrollTo({{ top: 0, behavior: 'smooth' }});
+  }}
+
+  btns.forEach(btn => {{
+    btn.addEventListener('click', () => {{
+      const id = btn.dataset.target;
+      history.replaceState(null, '', '#' + id);
+      activateTopic(id, true);
+    }});
+  }});
+
+  function syncFromHash() {{
+    const hash = window.location.hash.replace('#', '');
+    if (!hash) return;
+    const topicId = hash.split('-')[0];
+    if (validIds.includes(topicId)) {{
+      activateTopic(topicId, false);
+      if (hash !== topicId) {{
+        const el = document.getElementById(hash);
+        if (el) el.scrollIntoView({{ behavior: 'smooth' }});
+      }}
+    }}
+  }}
+
+  window.addEventListener('hashchange', syncFromHash);
+  syncFromHash();
+</script>
+</body>
+</html>
+"""
+
+
+def render_markdown(payload: dict, target_date: str) -> str:
+    lines = [
+        "---",
+        f"date: {target_date}",
+        "type: daily-macro-briefing",
+        "themes: [地缘政治, 原油, 宏观, AI, 大宗商品]",
+        "---",
+        "",
+        f"# 宏观·地缘·原油·AI 每日深度简报（{target_date}）",
+        "",
+        f"> {payload.get('focus_summary', '')}",
+        "",
+    ]
+    for t in payload.get("topics", []):
+        lines.extend(
+            [
+                "---",
+                "",
+                f"## 热点 {t.get('num', '')}：{t.get('title', '')}",
+                "",
+                f"- **交叉标签**：`{t.get('crossLabel', '')}`",
+                f"- **一句话结论**：{t.get('verdict', '')}",
+                "",
+                "### 01 事实基线",
+                f"> “{t.get('quote', {}).get('text', '')}” —— {t.get('quote', {}).get('src', '')}",
+                "",
+                t.get("baseline_intro", ""),
+                "",
+            ]
+        )
+        for k in t.get("kpis", []):
+            lines.append(f"- **{k.get('k', '')}**：{k.get('v', '')}（{k.get('d', '')} · {k.get('src', '')}）")
+        lines.extend(["", f"- **口径差异**：{t.get('caveat', '')}", "", "### 02 共识"])
+        for idx, c in enumerate(t.get("consensus", []), 1):
+            lines.append(f"{idx}. **{c.get('bold', '')}** {c.get('detail', '')}")
+        lines.extend(["", "### 03 不同观点"])
+        for v in t.get("views", []):
+            lines.append(f"- **{v.get('who', '')}（{v.get('stance', '')}）**：{v.get('claim', '')} 依据：{v.get('basis', '')}（{v.get('src', '')}）")
+        lines.extend(["", "### 04 依据（核心博弈对照）"])
+        vl = t.get("versus_left", {})
+        vr = t.get("versus_right", {})
+        lines.append(f"- **{vl.get('title', '')}**：" + "；".join(vl.get("items", [])))
+        lines.append(f"- **{vr.get('title', '')}**：" + "；".join(vr.get("items", [])))
+        lines.extend(["", "### 05 最大支撑与反证"])
+        lines.append("- **支撑**：" + "；".join(f"{i.get('h', '')}（{i.get('p', '')}）" for i in t.get("support", [])))
+        lines.append("- **反证**：" + "；".join(f"{i.get('h', '')}（{i.get('p', '')}）" for i in t.get("contra", [])))
+        lines.extend(["", "### 06 推演路径"])
+        for p in t.get("paths", []):
+            tag = "【最可能】" if p.get("likely") else ""
+            lines.append(
+                f"{p.get('idx', '')}. **{p.get('title', '')}{tag}**（{p.get('who', '')}）："
+                f"{p.get('trigger', '')} → {p.get('mechanism', '')} → {p.get('end', '')}。（依赖：{p.get('flaw', '')}）"
+            )
+        lines.extend(["", "### 07 来源"])
+        for s in t.get("sources", []):
+            lines.append(f"- `[{s.get('tier', '')}]` **{s.get('name', '')}**：{s.get('contrib', '')}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def update_archive_js(payload: dict, target_date: str) -> None:
+    content = ARCHIVE_JS.read_text(encoding="utf-8")
+    marker = "window.BRIEFING_ARCHIVE = "
+    split_marker = "\n// 升级版五层外文源头库"
+    start_idx = content.index(marker) + len(marker)
+    end_idx = content.index(split_marker)
+    raw_array = content[start_idx:end_idx].strip().rstrip(";")
+
+    # 用正则安全转为严格 JSON（原文件键名可能无引号）
+    json_like = re.sub(r'([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)(\s*:)', r'\1"\2"\3', raw_array)
+    archive_list = json.loads(json_like)
+
+    # 若同日期已存在则替换，否则计算新一期编号并插入顶部
+    existing_idx = next((i for i, x in enumerate(archive_list) if x.get("date") == target_date), None)
+    if existing_idx is not None:
+        issue_label = archive_list[existing_idx].get("issue", f"第 {len(archive_list):03d} 期")
+        archive_list.pop(existing_idx)
+    else:
+        issue_label = f"第 {len(archive_list) + 1:03d} 期"
+
+    new_entry = {
+        "date": target_date,
+        "issue": issue_label,
+        "focus": payload.get("focus_summary", "宏观/地缘 × AI × 大宗商品交叉热点"),
+        "file": f"briefings/{target_date}.html",
+        "markdown": f"briefings/{target_date}.md",
+        "topics": [
+            {
+                "id": t["id"],
+                "num": t["num"],
+                "title": t["title"],
+                "tags": t.get("tags", ["地缘", "原油"]),
+                "crossLabel": t.get("crossLabel", ""),
+                "verdict": t.get("verdict", ""),
+                "kpis": t.get("kpi_chips", [f"{k.get('k','')} {k.get('v','')}" for k in t.get("kpis", [])[:3]]),
+                "sourcesCount": max(len(t.get("sources", [])), 4),
+            }
+            for t in payload.get("topics", [])
+        ],
+    }
+    archive_list.insert(0, new_entry)
+
+    formatted_array = json.dumps(archive_list, ensure_ascii=False, indent=2)
+    new_content = content[:start_idx] + formatted_array + ";\n" + content[end_idx:]
+    ARCHIVE_JS.write_text(new_content, encoding="utf-8")
+
+
+def main() -> None:
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        print("ERROR: 缺少环境变量 GEMINI_API_KEY，请在 GitHub Repository Secrets 中配置。", file=sys.stderr)
+        sys.exit(1)
+
+    tz_cn = dt.timezone(dt.timedelta(hours=8))
+    target_date = os.environ.get("BRIEFING_DATE", "").strip() or dt.datetime.now(tz_cn).strftime("%Y-%m-%d")
+    focus = os.environ.get("BRIEFING_FOCUS", "").strip() or "宏观/地缘 × AI × 大宗商品（重点关注原油与能源）"
+    model_name = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-2.5-flash"
+
+    print(f"[macro-briefings] 正在生成 {target_date} 简报 | 关注方向: {focus} | 模型: {model_name}")
+
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model=model_name,
+        contents=build_user_prompt(target_date, focus),
+        config=types.GenerateContentConfig(
+            system_instruction=SYSTEM_PROMPT,
+            tools=[types.Tool(google_search=types.GoogleSearch())],
+            temperature=0.3,
+        ),
+    )
+
+    payload = extract_json(response.text)
+    if not payload.get("topics"):
+        raise ValueError("返回的 topics 为空")
+
+    BRIEFINGS_DIR.mkdir(parents=True, exist_ok=True)
+    html_path = BRIEFINGS_DIR / f"{target_date}.html"
+    md_path = BRIEFINGS_DIR / f"{target_date}.md"
+
+    html_path.write_text(render_full_html(payload, target_date), encoding="utf-8")
+    md_path.write_text(render_markdown(payload, target_date), encoding="utf-8")
+    update_archive_js(payload, target_date)
+
+    print(f"[macro-briefings] 成功生成：{html_path.name}, {md_path.name} 并更新 data/archive.js")
+
+
+if __name__ == "__main__":
+    main()
