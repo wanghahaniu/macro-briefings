@@ -2,8 +2,8 @@ name: Daily Macro Briefing (Cloud Auto)
 
 on:
   schedule:
-    # 北京时间（UTC+8）每个工作日周一至周五 早上 08:30 = UTC 00:30
-    - cron: "30 0 * * 1-5"
+    # 北京时间（UTC+8）每个工作日周一至周五 早上 08:13 = UTC 00:13（错峰分钟，避开整点/半点队列拥堵）
+    - cron: "13 0 * * 1-5"
   workflow_dispatch:
     inputs:
       focus:
