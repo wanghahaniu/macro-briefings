@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>宏观地缘 · 黄金 · 铝市 | 三板块独立日更研究总站</title>
+<title>宏观地缘 · 黄金 · 铝市 · 碳酸锂 | 四板块独立日更研究总站</title>
 <style>
   :root {
     --ink: #1c1917;
@@ -20,6 +20,8 @@
     --gold-soft: #fdf6e7;
     --cyan-deep: #0369a1;
     --cyan-soft: #eef8fe;
+    --purple-deep: #6d28d9;
+    --purple-soft: #f3efff;
     --line: #e6e1d8;
     --chip: #efece6;
     --support: #1f4d3a;
@@ -83,6 +85,7 @@
   .view-btn.active { background: var(--rust); border-color: var(--rust); color: #fff; }
   .view-btn[data-view="goldView"].active { background: #b88214; border-color: #b88214; color: #fff; }
   .view-btn[data-view="aluminumView"].active { background: #0369a1; border-color: #0369a1; color: #fff; }
+  .view-btn[data-view="lithiumView"].active { background: #6d28d9; border-color: #6d28d9; color: #fff; }
 
   header.hero h1 {
     font-size: 28px;
@@ -117,6 +120,7 @@
   .stat-pill .dot-r { color: #f87171; }
   .stat-pill .dot-g { color: #f0c451; }
   .stat-pill .dot-c { color: #7dd3fc; }
+  .stat-pill .dot-p { color: #c4b5fd; }
 
   /* ===== 工具栏 ===== */
   .toolbar {
@@ -171,7 +175,7 @@
   /* ===== 今日三板块总览 ===== */
   .pillar-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 18px;
     margin-bottom: 24px;
   }
@@ -193,6 +197,7 @@
   .pillar-card.macro { border-top-color: var(--rust); }
   .pillar-card.gold { border-top-color: var(--gold-deep); }
   .pillar-card.aluminum { border-top-color: var(--cyan-deep); }
+  .pillar-card.lithium { border-top-color: var(--purple-deep); }
 
   .p-head {
     display: flex;
@@ -210,6 +215,7 @@
   .p-badge.macro { background: var(--rust-soft); color: var(--rust); }
   .p-badge.gold { background: var(--gold-soft); color: var(--gold-deep); }
   .p-badge.aluminum { background: var(--cyan-soft); color: var(--cyan-deep); }
+  .p-badge.lithium { background: var(--purple-soft); color: var(--purple-deep); }
   .p-date { font-size: 12.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 
   .p-title {
@@ -262,6 +268,7 @@
   .btn-read.macro { background: var(--rust); }
   .btn-read.gold { background: var(--gold-deep); }
   .btn-read.aluminum { background: var(--cyan-deep); }
+  .btn-read.lithium { background: var(--purple-deep); }
   .btn-archive {
     background: none;
     border: none;
@@ -310,6 +317,7 @@
   .issue-num { font-size: 12px; font-weight: 700; background: var(--rust); color: #fff; padding: 2px 8px; border-radius: 4px; }
   .issue-num.gold { background: var(--gold-deep); }
   .issue-num.aluminum { background: var(--cyan-deep); }
+  .issue-num.lithium { background: var(--purple-deep); }
   .issue-focus { font-size: 14px; color: var(--muted); }
   .issue-open { text-decoration: none; font-size: 13.5px; font-weight: 700; color: var(--rust); }
   .issue-open:hover { text-decoration: underline; }
@@ -479,17 +487,18 @@
 <header class="hero">
   <div class="wrap">
     <div class="hero-top">
-      <p class="eyebrow">MACRO &amp; GEOPOLITICS · GOLD · ALUMINUM // INDEPENDENT DAILY DESKS</p>
+      <p class="eyebrow">MACRO &amp; GEOPOLITICS · GOLD · ALUMINUM · LITHIUM // INDEPENDENT DAILY DESKS</p>
       <div class="view-switch" id="viewSwitch">
-        <button class="view-btn active" data-view="overviewView" data-hash="overview">今日三板块总览</button>
+        <button class="view-btn active" data-view="overviewView" data-hash="overview">今日总览</button>
         <button class="view-btn" data-view="macroView" data-hash="macro">宏观 · 地缘</button>
         <button class="view-btn" data-view="goldView" data-hash="gold">黄金日报</button>
         <button class="view-btn" data-view="aluminumView" data-hash="aluminum">铝市日报</button>
+        <button class="view-btn" data-view="lithiumView" data-hash="lithium">碳酸锂日报</button>
         <button class="view-btn" data-view="sourceView" data-hash="sources">五层源头库</button>
       </div>
     </div>
-    <h1>宏观地缘 · 黄金 · 铝市 三板块独立日更研究总站</h1>
-    <p class="hero-sub">三个研究板块采用<strong>完全解耦的独立目录与数据索引</strong>（<code>archive.js</code> / <code>gold-archive.js</code> / <code>aluminum-archive.js</code>），每日各自更新、互不影响；突出定价事实、共识与分歧、以及可审计信源。</p>
+    <h1>宏观地缘 · 黄金 · 铝市 · 碳酸锂 独立日更研究总站</h1>
+    <p class="hero-sub">四个研究板块采用<strong>完全解耦的独立目录与数据索引</strong>（<code>archive.js</code> / <code>gold-archive.js</code> / <code>aluminum-archive.js</code> / <code>lithium-archive.js</code>），每日各自更新、互不影响；突出定价事实、共识分歧、长周期推演与可审计信源。</p>
     <div class="hero-stats" id="heroStats"></div>
   </div>
 </header>
@@ -514,11 +523,12 @@
   <div class="wrap">
     <div class="pillar-grid" id="pillarGrid"></div>
     <div class="decouple-note">
-      <b>三板块独立更新机制说明：</b>
-      ① <b>宏观 · 地缘</b> 存放在 <code>briefings/</code> + <code>data/archive.js</code>；
-      ② <b>黄金日报</b> 存放在 <code>gold/</code> + <code>data/gold-archive.js</code>；
-      ③ <b>铝市日报</b> 存放在 <code>aluminum/</code> + <code>data/aluminum-archive.js</code>。
-      每天任意更新其中一个板块，只需追加对应目录和索引文件，绝不会覆盖或影响另外两个板块。
+      <b>四板块独立更新机制说明：</b>
+      ① <b>宏观 · 地缘</b>：<code>briefings/</code> + <code>data/archive.js</code>；
+      ② <b>黄金日报</b>：<code>gold/</code> + <code>data/gold-archive.js</code>；
+      ③ <b>铝市日报</b>：<code>aluminum/</code> + <code>data/aluminum-archive.js</code>；
+      ④ <b>碳酸锂日报</b>：<code>lithium/</code> + <code>data/lithium-archive.js</code>。
+      每天任意更新其中一个板块，绝不会覆盖或影响另外三个板块。
     </div>
   </div>
 </main>
@@ -538,6 +548,11 @@
   <div class="wrap" id="aluminumContainer"></div>
 </main>
 
+<!-- 视图 4：碳酸锂日报独立归档 -->
+<main id="lithiumView" class="main-view">
+  <div class="wrap" id="lithiumContainer"></div>
+</main>
+
 <!-- 视图 4：五层源头库 -->
 <main id="sourceView" class="main-view">
   <div class="wrap">
@@ -555,25 +570,29 @@
   </div>
 </footer>
 
-<!-- 三份完全解耦的数据索引，互不影响 -->
+<!-- 四份完全解耦的数据索引，互不影响 -->
 <script src="data/archive.js"></script>
 <script src="data/gold-archive.js"></script>
 <script src="data/aluminum-archive.js"></script>
+<script src="data/lithium-archive.js"></script>
 <script>
   const macroArchive = window.BRIEFING_ARCHIVE || [];
   const goldArchive = window.GOLD_ARCHIVE || [];
   const aluminumArchive = window.ALUMINUM_ARCHIVE || [];
+  const lithiumArchive = window.LITHIUM_ARCHIVE || [];
   const sourceLib = window.SOURCE_LIBRARY || [];
 
   const latestMacro = macroArchive[0] || null;
   const latestGold = goldArchive[0] || null;
   const latestAluminum = aluminumArchive[0] || null;
+  const latestLithium = lithiumArchive[0] || null;
 
-  // 顶部三板块状态条
+  // 顶部四板块状态条
   document.getElementById('heroStats').innerHTML = `
-    <div class="stat-pill" onclick="switchView('macroView')"><span class="dot-r">●</span> 宏观地缘：<b>${macroArchive.length}</b>期（最新 ${latestMacro ? latestMacro.date : '—'}）</div>
-    <div class="stat-pill" onclick="switchView('goldView')"><span class="dot-g">●</span> 黄金日报：<b>${goldArchive.length}</b>期（最新 ${latestGold ? latestGold.date : '—'}）</div>
-    <div class="stat-pill" onclick="switchView('aluminumView')"><span class="dot-c">●</span> 铝市日报：<b>${aluminumArchive.length}</b>期（最新 ${latestAluminum ? latestAluminum.date : '—'}）</div>
+    <div class="stat-pill" onclick="switchView('macroView')"><span class="dot-r">●</span> 宏观地缘：<b>${macroArchive.length}</b>期（${latestMacro ? latestMacro.date : '—'}）</div>
+    <div class="stat-pill" onclick="switchView('goldView')"><span class="dot-g">●</span> 黄金日报：<b>${goldArchive.length}</b>期（${latestGold ? latestGold.date : '—'}）</div>
+    <div class="stat-pill" onclick="switchView('aluminumView')"><span class="dot-c">●</span> 铝市日报：<b>${aluminumArchive.length}</b>期（${latestAluminum ? latestAluminum.date : '—'}）</div>
+    <div class="stat-pill" onclick="switchView('lithiumView')"><span class="dot-p">●</span> 碳酸锂：<b>${lithiumArchive.length}</b>期（${latestLithium ? latestLithium.date : '—'}）</div>
   `;
 
   // 渲染「今日三板块总览」
@@ -651,6 +670,29 @@
       `);
     }
 
+    // 4. 碳酸锂日报卡片
+    if (latestLithium) {
+      cards.push(`
+        <article class="pillar-card lithium">
+          <div class="p-head">
+            <span class="p-badge lithium">板块四 · 碳酸锂日报</span>
+            <span class="p-date">${latestLithium.date} · ${latestLithium.issue}</span>
+          </div>
+          <h3 class="p-title">${latestLithium.headline}</h3>
+          <div class="p-kpis">
+            ${latestLithium.kpis.map(k => `
+              <div class="p-kpi"><div class="kv">${k.value}</div><div class="kl">${k.label} · ${k.delta}</div></div>
+            `).join('')}
+          </div>
+          <p class="p-summary"><b>核心分歧：</b>${latestLithium.divergence}</p>
+          <div class="p-actions">
+            <a class="btn-read lithium" href="${latestLithium.file}">打开碳酸锂交易看板 →</a>
+            <button class="btn-archive" onclick="switchView('lithiumView')">全部 ${lithiumArchive.length} 期</button>
+          </div>
+        </article>
+      `);
+    }
+
     grid.innerHTML = cards.join('');
   }
 
@@ -716,7 +758,8 @@
       container.innerHTML = `<div class="empty-state">暂无归档报告。</div>`;
       return;
     }
-    const label = theme === 'gold' ? '打开黄金完整日报看板 →' : '打开铝市完整日报看板 →';
+    const labelMap = { gold: '打开黄金完整日报看板 →', aluminum: '打开铝市完整日报看板 →', lithium: '打开碳酸锂完整日报看板 →' };
+    const label = labelMap[theme] || '打开完整日报看板 →';
     container.innerHTML = list.map(item => `
       <article class="desk-card">
         <div class="desk-top">
@@ -781,6 +824,7 @@
     macro: 'macroView',
     gold: 'goldView',
     aluminum: 'aluminumView',
+    lithium: 'lithiumView',
     sources: 'sourceView'
   };
 
@@ -822,6 +866,7 @@
   renderMacro();
   renderDeskArchive(goldArchive, 'goldContainer', 'gold');
   renderDeskArchive(aluminumArchive, 'aluminumContainer', 'aluminum');
+  renderDeskArchive(lithiumArchive, 'lithiumContainer', 'lithium');
   renderSources();
 
   const initHash = location.hash.replace('#', '');
