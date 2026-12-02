@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>黄金日报 · 2026-12-02</title>
+<style>
+  :root{
+    --bg:#0f141b; --bg-grad:#0b0f16; --panel:#151c26; --panel2:#1a2230; --border:#242e3c;
+    --txt:#e9edf4; --sub:#98a4b6; --muted:#667184;
+    --up:#e5484d; --down:#2fb875; --gold:#e8b84b; --accent:#f0c451; --blue:#54a8ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:radial-gradient(1200px 600px at 50% -100px, #2b2414 0%, var(--bg-grad) 55%);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.75; padding:40px 20px 70px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto}
+
+  header{text-align:center;margin-bottom:34px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:600;text-transform:uppercase;margin-bottom:10px}
+  .eyebrow::before,.eyebrow::after{content:"";width:28px;height:1px;background:var(--gold);opacity:.5}
+  header h1{font-size:34px;font-weight:800;letter-spacing:1px;color:var(--txt);margin-bottom:6px}
+  header h1 .dot{color:var(--accent)}
+  header .src{color:var(--sub);font-size:12.5px;line-height:1.9}
+  header .src .pill{display:inline-block;padding:1px 9px;border-radius:20px;background:rgba(232,184,75,.12);color:var(--gold);border:1px solid rgba(232,184,75,.32);font-size:11px;margin:0 3px}
+
+  .hero{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:28px}
+  .hero .kpi{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 22px;text-align:center;min-width:150px;flex:1;transition:transform .18s ease,border-color .18s ease}
+  .hero .kpi:hover{transform:translateY(-3px);border-color:var(--gold)}
+  .hero .kpi .v{font-size:24px;font-weight:800;color:var(--gold);letter-spacing:.5px}
+  .hero .kpi .v.up{color:var(--up)}
+  .hero .kpi .v.down{color:var(--down)}
+  .hero .kpi .l{font-size:12px;color:var(--sub);margin-top:4px}
+
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:26px 28px;margin-bottom:22px;box-shadow:0 4px 24px rgba(0,0,0,.22)}
+  .card h2{font-size:18px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px;letter-spacing:.3px}
+  .card h2 .no{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#f0c451,#c99622);color:#1a1305;font-size:14px;font-weight:800;box-shadow:0 2px 8px rgba(232,184,75,.35)}
+  .card h2 .hint{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:auto}
+
+  .reason{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start;padding:12px 14px;border-radius:11px;background:var(--panel2);border:1px solid transparent;transition:border-color .15s}
+  .reason:hover{border-color:var(--border)}
+  .reason .idx{flex:0 0 28px;height:28px;border-radius:8px;background:rgba(232,184,75,.16);color:var(--gold);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:2px}
+  .reason .txt{font-size:14.5px;color:#d2d9e4}
+  .reason .txt b{color:var(--gold)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+  thead th{color:var(--sub);font-weight:600;background:var(--panel2);font-size:12px;letter-spacing:.3px;position:sticky;top:0}
+  tbody tr{transition:background .12s}
+  tbody tr:hover{background:rgba(255,255,255,.02)}
+  td b{color:var(--txt)}
+  td .tm{font-variant-numeric:tabular-nums;color:var(--sub)}
+
+  .tag{display:inline-block;font-size:11px;padding:2px 10px;border-radius:20px;font-weight:600;white-space:nowrap;line-height:1.5}
+  .tag-up{background:rgba(229,72,77,.14);color:#ff7a7e;border:1px solid rgba(229,72,77,.42)}
+  .tag-down{background:rgba(47,184,117,.14);color:#4fd699;border:1px solid rgba(47,184,117,.42)}
+  .tag-neu{background:rgba(152,164,182,.12);color:var(--sub);border:1px solid var(--border)}
+  .tag-strong{background:rgba(229,72,77,.22);color:#ff7a7e;border:1px solid var(--up);font-weight:700}
+  .tag-gold{background:rgba(232,184,75,.14);color:var(--gold);border:1px solid rgba(232,184,75,.4)}
+
+  .quote{border-left:4px solid var(--gold);background:var(--panel2);padding:14px 18px;border-radius:0 10px 10px 0;font-size:14px;color:#c9d0dc;margin:16px 0 4px}
+  .quote b{color:var(--gold)}
+  .quote.blue{border-left-color:var(--blue)}
+  .quote.blue b{color:var(--blue)}
+
+  .inst-card{display:flex;gap:14px;align-items:flex-start;padding:13px 15px;border-radius:11px;background:var(--panel2);border:1px solid var(--border);margin-bottom:12px}
+  .inst-card .org{flex:0 0 130px;font-size:13px;font-weight:800;color:var(--gold);line-height:1.5}
+  .inst-card .org .d{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+  .inst-card .view{font-size:13.5px;color:#d2d9e4}
+  .inst-card .view b{color:var(--gold)}
+
+  .zsxq{display:flex;flex-direction:column;gap:14px}
+  .z-card{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;position:relative}
+  .z-card .z-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .z-card .z-badge{font-size:11px;font-weight:700;padding:3px 11px;border-radius:6px;background:rgba(232,184,75,.16);color:var(--gold);border:1px solid rgba(232,184,75,.35);letter-spacing:.5px}
+  .z-card .z-group{font-size:13px;font-weight:700;color:var(--txt)}
+  .z-card .z-time{font-size:11px;color:var(--muted);margin-left:auto}
+  .z-card p{font-size:13.5px;color:#ccd4e0;line-height:1.8}
+  .z-card p b{color:var(--gold)}
+
+  .verdict{background:linear-gradient(135deg,#1a2230,#141a24);border:1px solid #3a3322}
+  .verdict .main{font-size:15.5px;font-weight:700;color:var(--txt);margin-bottom:16px;padding:16px 18px;background:var(--panel2);border-radius:11px;border-left:4px solid var(--gold);line-height:1.8}
+  .verdict .main b{color:var(--gold)}
+  .verdict ul{padding-left:4px;font-size:13.5px;color:#c9d0dc;list-style:none}
+  .verdict li{margin-bottom:11px;padding-left:22px;position:relative;line-height:1.75}
+  .verdict li::before{content:"";position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:2px;background:var(--gold)}
+  .verdict li b{color:var(--up)}
+  .verdict li b.down{color:var(--down)}
+  .verdict li b.gold{color:var(--gold)}
+  .verdict li .k{font-weight:700;color:var(--txt)}
+
+  .chart-title{font-size:13.5px;font-weight:700;color:var(--txt);margin-bottom:8px}
+  .chart-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-bottom:10px}
+  .chart-legend span{display:inline-flex;align-items:center;gap:6px}
+  .chart-legend i{display:inline-block;width:12px;height:3px;border-radius:2px}
+  .chart-box{position:relative;height:240px;width:100%;margin-bottom:12px}
+  .chart-note{font-size:13px;color:#c9d0dc;background:var(--panel2);padding:13px 16px;border-radius:10px;border-left:3px solid var(--gold);line-height:1.8}
+  .chart-note b{color:var(--txt)}
+  .chart-note .up{color:var(--up);font-weight:700}
+  .chart-note .down{color:var(--down);font-weight:700}
+  .chart-note .gold{color:var(--gold);font-weight:700}
+
+  .table-scroll{max-width:100%;min-width:0;overflow-x:auto}
+  .footer{text-align:center;color:var(--muted);font-size:11.5px;margin-top:14px;line-height:1.9}
+
+  @media (max-width:640px){
+    body{padding:24px 12px 50px}
+    .card{padding:20px 16px}
+    header h1{font-size:26px}
+    .hero .kpi{min-width:130px;padding:12px 14px}
+    .hero .kpi .v{font-size:20px}
+    .inst-card .org{flex-basis:95px}
+    .table-scroll table{min-width:600px}
+  }
+</style>
+</head>
+<body>
+<nav style="max-width:880px;margin:0 auto 22px;padding:10px 16px;background:rgba(21,28,38,.92);border:1px solid #242e3c;border-radius:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:13px"><a href="../index.html#overview" style="color:#e8b84b;text-decoration:none;font-weight:700">← 返回三板块总站</a><span style="color:#475569">|</span><a href="../index.html#gold" style="color:#cbd5e1;text-decoration:none">黄金历史归档</a><a href="../index.html#aluminum" style="color:#cbd5e1;text-decoration:none">切换至铝市日报</a><a href="../index.html#macro" style="color:#cbd5e1;text-decoration:none">切换至宏观地缘</a><a href="2026-12-02.md" download style="margin-left:auto;color:#94a3b8;text-decoration:none">下载 Markdown</a></nav>
+<div class="wrap">
+<header>
+<div class="eyebrow">Gold Daily</div>
+<h1>黄金日报<span class="dot"> · </span>2026.12.02</h1>
+<div class="src">
+<span class="pill">COMEX · LBMA</span><span class="pill">上金所 · 上期所</span><span class="pill">WGC · CFTC · FRED</span><span class="pill">华尔街见闻 · 宏观底座</span>
+</div>
+</header>
+
+<div class="hero">
+<div class="kpi"><div class="v down">$3,600.4</div><div class="l">COMEX 12月结算（−37.3 / −1.03%）· 现货收 ~$3,654.6</div></div>
+<div class="kpi"><div class="v up">2.88%</div><div class="l">10Y TIPS 实际利率（12/1 +11bp）· 名义 10Y 5.054%</div></div>
+<div class="kpi"><div class="v">779.99</div><div class="l">上金所 Au99.99（−0.63%，元/克）· 沪金夜盘 774.42</div></div>
+<div class="kpi"><div class="v">10.05 万</div><div class="l">CFTC 管理基金净多（11/24 −3.6%，手）· PBOC 2,435 吨</div></div>
+</div>
+
+<!-- 一、核心结论 -->
+<div class="card">
+<h2><span class="no">一</span>核心结论：5 个最核心定价事实 <span class="hint">周三盘前版 · 覆盖 12/1 全天 + 隔夜 · 2.88% 实际利率抽血，央行 24 连买托底</span></h2>
+<div class="reason"><div class="idx">1</div><div class="txt"><b>先说口径：COMEX 结算跌 1%，现货尾盘却翻红——盘面正在 $3,600 关口激烈换手</b>——12/1 <b>COMEX 12 月期金结算收报 $3,600.40/盎司（−$37.30 / −1.03%）</b>；但按 <b>Investing.com 伦敦现货金（XAU/USD）全天截点</b>，盘中一度下探 <b>$3,587</b> 后被逢低买盘拉起，日终收报 <b>~$3,654.62（+0.77%）</b>（部分美东盘后口径在 $3,610–$3,627 震荡）。国内方面，12/1 上金所 <b>Au99.99 收 779.99 元/克（−0.63%）</b>、<b>Au(T+D) 收 779.16 元/克（−0.65%）</b>，12/2 凌晨上期所沪金主力夜盘收 <b>774.42 元/克（−0.50%）</b>——<b>内盘定价仍在消化纽约场内下跌，尚未计入现货尾盘反抽。</b></div></div>
+<div class="reason"><div class="idx">2</div><div class="txt"><b>真正压住金价的不是叙事崩塌，是“2.88% 实际利率 + 18 个月新高美元”的双重抽血</b>——12/1 美国 11 月 ISM 制造业 <b>55.4</b>、10 月 JOLTS 职位空缺 <b>773.9 万</b>，交易员几乎完全定价下周 FOMC 加息；<b>10 年期美债名义收益率破 5.0541%（+10.06bp）</b>，<b>10 年期 TIPS 实际收益率跳涨 +11bp 至 2.88%</b>，<b>美元指数冲至 104.719（18 个月高点）</b>。<b>持有无息黄金的机会成本已回到近二十年极值区，这是 11 月以来所有反弹在 $3,700 下方反复受阻的硬天花板。</b></div></div>
+<div class="reason"><div class="idx">3</div><div class="txt"><b>资金面出现“东西撕裂”：西方 ETF 单周失血 20.7 吨，但中国央行已连买 24 个月</b>——WGC 数据显示，10 月全球黄金 ETF 刚净流入 <b>+$27 亿（+19 吨）</b>，11 月即急速反转，截至 11/20 当周单周净流出 <b>−$21.49 亿（−20.7 吨）</b>，创 6 月以来最大周流出，北美（GLD 等）是抛压主力；CFTC 管理基金净多（11/24）续减 3.6% 至 <b>100,524 手</b>。对面站着最硬的慢变量：<b>中国央行（PBOC）10 月再增持 83 万盎司（约 25.8 吨），总储备升至 2,435 吨，连续第 24 个月购金</b>。<b>西方金融盘在卖利率，主权央行在买信用——这是 $3,500–$3,700 宽幅拉锯的底层原因。</b></div></div>
+<div class="reason"><div class="idx">4</div><div class="txt"><b>上海金实物溢价与白银反抽，共同指向“短线抛压钝化，但未到反转”</b>——按 USDCNY <b>6.7069</b> 折算，12/1 上金所 Au99.99（779.99 元/克）折美元约 <b>$3,617.2/盎司</b>，对 COMEX 结算价保持 <b>+$16.8/盎司正溢价</b>（反映亚洲逢低承接仍在，但未出现抢货级高溢价）。同日现货白银自 11/25 低点 $38.09 反抽至 <b>$43.20–$43.88/盎司</b>（期货空头回补驱动），<b>金银比回落至 ~83–84</b>，验证贵金属内部空头拥挤度正在释放弹性。</div></div>
+<div class="reason"><div class="idx">5</div><div class="txt"><b>华尔街 2027 展望出现罕见一致：四大行全线看多至 $4,500–$5,250，分歧只在“熬多久”</b>——摩根士丹利把黄金列为 <b>2027 大宗首选（Q4 目标 $5,250）</b>，瑞银坚守 2027 年底 <b>$5,000</b>，高盛虽刚从 $4,800 下调但仍看 <b>$4,650</b>，摩根大通看 <b>$4,500–$4,600</b>。<b>四家最低目标也比现价高出 +25% 以上——分歧不在“牛市死没死”，而在 2027 上半年美联储紧缩尾声期间，私募与 ETF 赎回还要压多久。</b></div></div>
+</div>
+
+<!-- 二、海外与国内机构观点 -->
+<div class="card">
+<h2><span class="no">二</span>近 5 天海外与国内机构观点 <span class="hint">Reuters / Kitco / 公开研报 · 逐条标日期</span></h2>
+<div class="inst-card"><div class="org">摩根士丹利<span class="d">12/01 · 2027 展望</span></div><div class="view">将大宗商品整体评级下调至<b>“低配”</b>（看空原油至 $75），却反向将<b>黄金列为 2027 首选配置，Q4 目标 $5,250/盎司</b>。逻辑锚定顽固的主权债务、长期通胀对冲与底层实物结构性需求。<b>四大行中最乐观的一家，代表“信用定价优先于利率定价”阵营。</b></div></div>
+<div class="inst-card"><div class="org">瑞银（UBS CIO）<span class="d">11 月下旬 · 维持</span></div><div class="view">虽因高实际利率与流动性收紧微调短期路径，但<b>坚守 2027 年 12 月目标 $5,000/盎司</b>，维持“具吸引力（Attractive）”评级。核心论据：<b>央行购金 + 财政赤字扩张 + 地缘摩擦</b>是慢变量，只要实际利率见顶回落就会触发主升浪。</div></div>
+<div class="inst-card"><div class="org">高盛<span class="d">11 月下旬 · 下调</span></div><div class="view">将 2027 年底目标由 <b>$4,800 下调至 $4,650/盎司</b>（早先峰值预测曾达 $5,400）。坦承<b>美联储进一步加息预期正在严重压制西方私人投资需求（ETF 流出）</b>，短期环境艰难；但相信中国等央行持续购金能够对冲部分流出，撑到联储最终转向。</div></div>
+<div class="inst-card"><div class="org">摩根大通<span class="d">11 月下旬 · 更新</span></div><div class="view">将 2027Q4 基准目标定在 <b>$4,500–$4,600/盎司</b>（较年中乐观情景显著收敛）。策略师指出<b>美债收益率攀升与货币收紧制造了艰难的短期逆风</b>，真正的修复要等到 2027 下半年利率企稳、美元吐回高估溢价之后。</div></div>
+<div class="inst-card"><div class="org">世界黄金协会（WGC）<span class="d">11 月跟踪</span></div><div class="view">用资金流给出最诚实的对照：<b>10 月全球黄金 ETF 净流入 +$27 亿（+19 吨）</b>，但 <b>11 月第 3 周单周反手净流出 −$21.49 亿（−20.7 吨）</b>，几乎把一个月涨幅吐光。<b>结论：西方配置盘对 2.8% 以上实际利率高度敏感，尚未回流。</b></div></div>
+<div class="inst-card"><div class="org">光大期货 / 国内期市<span class="d">12/01–12/02 早评</span></div><div class="view">聚焦短期交易现实：超预期通胀与强经济数据迫使市场重估 12 月加息路径，美元与美债压制无息资产魅力。<b>COMEX 黄金在 $3,600 附近反复争夺，属大跌后的超跌修复与磨底阶段，短线按区间偏弱/震荡对待，等美联储落地。</b></div></div>
+<div class="quote">机构共识与分歧：<b>中长期方向 100% 一致看多，短期节奏全面分歧。</b>大摩 $5,250 / 瑞银 $5,000 / 高盛 $4,650 / 摩根大通 $4,500–$4,600——<b>中位数约 $4,850，较现价高出约 $1,200（+33%）</b>，且没有任何一家主流外资行认为黄金会重回熊市。分歧卡在一个核心问题：<b>2.88% 的 10Y TIPS 实际利率到底压不压得住央行买盘？</b>可操作共识只有一句：<b>战略不看空、战术不追高——在 FOMC 加息落地与 GLD 止血前，只做 $3,500–$3,700 区间低吸，不做趋势追多。</b></div>
+</div>
+
+<!-- 三、交易员与资金面深度视角 -->
+<div class="card">
+<h2><span class="no">三</span>资金面与交易员深度视角 <span class="hint">COT / 宏观跨资产 / 贵金属内部结构</span></h2>
+<div class="zsxq">
+<div class="z-card">
+<div class="z-head"><span class="z-badge">CFTC · COT 仓位</span><span class="z-group">黄金净多 10.05 万手续降，但远比工业金属抗跌</span><span class="z-time">截至 2026-11-24</span></div>
+<p>截至 11/24 当周，跨市场投机盘连续 11 周平多建空，<b>25 种主要商品净多合计砍掉 81%（仅剩 37.2 万手，10 种已转净空，白银转净空、铂钯加空）</b>。对比之下，<b>COMEX 黄金管理基金净多仅周降 3.6% 至 100,524 手</b>。<b>对今天的含义：黄金并没有像原油/白银那样被洗到“净多枯竭”，说明长线多头仍在死守；好消息是下方有刚性承接，坏消息是若 12/5 非农再超预期，黄金仍存在残余多头被动止损（踩踏）的风险。</b></p>
+</div>
+<div class="z-card">
+<div class="z-head"><span class="z-badge">海外宏观</span><span class="z-group">10Y 名义 5.056% + 实际利率 2.88%：好数据 = 黄金毒药</span><span class="z-time">2026-12-02 05:34</span></div>
+<p>12/2 凌晨确认：<b>10Y 美债 5.056%、10Y TIPS 2.88%（+11bp）、11 月 ISM 制造业 55.4、JOLTS 773.9 万、美元 104.719（18 个月高）</b>。市场逻辑已彻底切回<b>“经济越稳健 → 美联储加息越确定”</b>。对黄金而言，只要实际利率维持在 2.8%–3.0% 区间，任何地缘脉冲（如霍尔木兹油轮触雷推升油价近 5%）都很难把黄金推过 $3,700——因为<b>油价涨反而强化二次通胀与联储鹰派定价，对黄金先利空利率、后利多避险</b>。</p>
+</div>
+<div class="z-card">
+<div class="z-head"><span class="z-badge">贵金属内部结构</span><span class="z-group">白银从 $38.09 逼空反弹至 $43.5，金银比回落至 ~83</span><span class="z-time">2026-12-01</span></div>
+<p>11/25 白银曾因核心 PCE（3.3%）冲击闪崩至 <b>$38.09</b>，但随后受工业逢低买盘 + 期货空头回补（short squeeze）强势拉回 <b>$43.20–$43.88</b>。<b>交易读数：当白银在强美元下率先止跌反弹、金银比回落，通常说明贵金属板块的“恐慌抛售主跌段”已过，进入时间换空间的震荡磨底期；但黄金弹性小于白银，短线更适合做波动率/区间边界，而非追逐单边突破。</b></p>
+</div>
+</div>
+</div>
+
+<!-- 四、今日实时快讯与时间线 -->
+<div class="card">
+<h2><span class="no">四</span>今日实时快讯与时间线 <span class="hint">倒序 · 12/1 09:00 → 12/2 08:00</span></h2>
+<div class="table-scroll"><table>
+<thead><tr><th style="width:86px">时间</th><th>事件</th><th style="width:92px">标签</th></tr></thead>
+<tbody>
+<tr><td class="tm">12/02 07:22</td><td>见闻早餐与隔夜确认：美股三连涨、WTI 大涨 4.87%、<b>10Y 美债破 5.05%、美元指数 104.719（+0.32%，18 个月高）</b>——强数据强化下周 FOMC 加息定价</td><td><span class="tag tag-down">宏观压制</span></td></tr>
+<tr><td class="tm">12/02 02:30</td><td>国内商品夜盘收盘：<b>沪金主力合约收报 774.42 元/克（较前夜盘 −0.50%）</b>，跟随纽约盘面承压回落</td><td><span class="tag tag-down">内盘夜盘</span></td></tr>
+<tr><td class="tm">12/02 凌晨</td><td><b>COMEX 12 月期金结算收报 $3,600.40/盎司（−$37.30 / −1.03%）</b>；同日 <b>10Y TIPS 实际收益率跳涨 +11bp 至 2.88%</b>；伦敦现货金盘中下探 $3,587 后尾盘回拉（Investing.com 日终口径 ~$3,654.62）</td><td><span class="tag tag-strong">核心增量</span></td></tr>
+<tr><td class="tm">12/01 盘后</td><td><b>摩根士丹利发布 2027 展望</b>：下调大宗商品整体至“低配”，但将<b>黄金列为 2027 首选，Q4 目标 $5,250/盎司</b></td><td><span class="tag tag-up">机构看多</span></td></tr>
+<tr><td class="tm">12/01 23:00</td><td>美国 11 月 <b>ISM 制造业 PMI 55.4</b>、10 月 <b>JOLTS 职位空缺 773.9 万</b>双双偏强，美债收益率与美元同步飙升，直接打压 COMEX 黄金失守早盘涨幅</td><td><span class="tag tag-down">宏观数据</span></td></tr>
+<tr><td class="tm">12/01 15:30</td><td>上金所收盘：<b>Au99.99 报 779.99 元/克（−0.63%）</b>、<b>Au(T+D) 报 779.16 元/克（−0.65%）</b>；上海金早盘基准 770.32、午盘基准 780.91 元/克；沪金日盘收 ~782.68 元/克</td><td><span class="tag tag-neu">内盘日盘</span></td></tr>
+<tr><td class="tm">12/01 盘中</td><td>霍尔木兹三艘油轮触雷推升油价近 5%，但<b>黄金避险脉冲极短</b>——油价暴涨强化通胀与加息担忧，利率腿压倒避险腿</td><td><span class="tag tag-neu">地缘校验</span></td></tr>
+<tr><td class="tm">12/01 09:45</td><td>中国 11 月 <b>RatingDog 制造业 PMI 51.6</b>（连续 12 个月扩张），与官方 PMI 49.4 分化；A 股创业板跌 2.88%，国内风险偏好偏弱</td><td><span class="tag tag-neu">国内宏观</span></td></tr>
+</tbody>
+</table></div>
+<div class="quote">关键价格（<b>12/1–12/2 盘前</b>）：<b>COMEX 12月结算 $3,600.40（−1.03%）</b>· 伦敦现货金（日终口径 ~$3,654.62 / 盘中低 $3,587）· <b>10Y TIPS 2.88%（+11bp）</b>· 10Y 名义 5.0541% · 美元 104.719 · <b>Au99.99 779.99 元/克</b> · 沪金夜盘 <b>774.42 元/克</b> · 现货白银 ~$43.50（金银比 ~83）· USDCNY 6.7069。</div>
+<div class="quote blue"><b>本期数据源审计（逐项实测，不以标签替代）</b>：① <b>宏观与跨资产底座 ✅ 复用核验</b>——美元 104.719、10Y 5.0541%、ISM 55.4、JOLTS 773.9 万、USDCNY 6.7069、25 种商品 COT 净多砍 81% 均与同日铜/原油日报核验一致；② <b>外盘价格与实际利率 ✅ 公开直连</b>——COMEX 12 月结算 $3,600.40（Morningstar/CME 汇总）、XAU/USD 近 5 日收盘序列（Investing.com / FXNX）、10Y TIPS 2.88%（TradingEconomics / FRED）；③ <b>国内价格 ✅ 公开直连</b>——上金所官网（Au99.99 / Au(T+D) / 上海金早午盘基准）、沪金日盘与夜盘公开收盘稿；④ <b>机构与基本面 ✅ 公开直连</b>——大摩/瑞银/高盛/摩根大通 2027 展望、PBOC 10 月储备 2,435 吨（24 连买）、WGC 10 月与 11/20 当周 ETF 资金流、CFTC 11/24 净多 100,524 手；⑤ <b>缺口与口径冲突（透明披露）</b>：<b>12/1 COMEX 结算（$3,600.40，−1.03%）与 Investing.com XAU/USD 截点收盘（~$3,654.62，+0.77%）存在约 $54 差异</b>，源于 COMEX 13:30 美东结算与现货 17:00/次日截点时区差及日内宽幅震荡，正文已并列披露未择一掩盖；<b>GLD 12/1 精确单日吨数增减、COMEX 12/1 分仓注册/合格库存日度变动、SGE 12/1 递延费方向与交收量、Wind EDB 精确时序及知识星球实时原帖</b>本期无直连终端，未作编造。</div>
+</div>
+
+<!-- 五、昨天发生了什么 -->
+<div class="card">
+<h2><span class="no">五</span>昨天（12/1，周二）发生了什么（背景参照）</h2>
+<div class="table-scroll"><table>
+<thead><tr><th style="width:126px">维度</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td><b>价格表现</b></td><td><b>COMEX 12 月结算 $3,600.40（−$37.30 / −1.03%）</b>，精准回踩 $3,600 心理关口；现货盘中探 <b>$3,587</b> 后拉回；沪金日盘 ~782.68、夜盘收 <b>774.42（−0.50%）</b>；上金所 Au99.99 <b>779.99（−0.63%）</b></td></tr>
+<tr><td><b>利率与美元</b></td><td><b>10Y TIPS 实际利率 +11bp 至 2.88%</b>，10Y 名义美债破 <b>5.0541%</b>，美元指数 <b>104.719（+0.32%，18 个月新高）</b>；ISM 55.4 与 JOLTS 773.9 万几乎锁死下周 FOMC 加息</td></tr>
+<tr><td><b>资金与持仓</b></td><td>GLD 股价收在 <b>$330.94–$332.15</b>（AUM ~$1,200 亿），11 月整体延续西方 ETF 减仓格局（11/20 当周全球流出 −20.7 吨）；CFTC 净多 <b>100,524 手（−3.6%）</b></td></tr>
+<tr><td><b>央行与实物</b></td><td>PBOC 连续 <b>24 个月</b>增持（总储备 2,435 吨）构成长期底仓；上金所 Au99.99 折美元约 $3,617，对 COMEX 结算维持 <b>+$16.8/盎司</b> 温和正溢价</td></tr>
+<tr><td><b>关联品种</b></td><td>原油因霍尔木兹油轮触雷暴涨近 5%，但黄金避险未放大；现货白银稳在 <b>$43.20–$43.88</b>（较 11/25 低点 $38.09 显著修复），金银比回落至 ~83</td></tr>
+<tr><td><b>关键参照</b></td><td>11/30 是<b>“冲高 $3,704.59 失败回落”</b>（多头试探天花板遇阻）；12/1 是<b>“2.88% 实际利率砸盘但 $3,587–$3,600 承接出现”</b>。<b>两天合看：上不去 $3,700，也砸不穿 $3,550——黄金已从“单边杀跌”进入“利率压顶、买盘托底”的箱体拉锯。</b></td></tr>
+</tbody>
+</table></div>
+<div class="quote">关键参照：把三组变量并排放——<b>利率：10Y TIPS 2.88% + 美元 104.719</b>（极端利空）；<b>盘面：COMEX 跌 1% 至 $3,600.4 但现货尾盘拉回</b>（跌不动了）；<b>机构：大摩同日喊 $5,250 首选</b>（长线估值锚极高）。<b>这说明黄金正在对“下周 FOMC 加息”进行最后阶段的利空钝化——卖盘来自西方 ETF，买盘来自主权与逢低配置盘。</b></div>
+</div>
+
+<!-- 六、核心逻辑增强 vs 削弱对比 -->
+<div class="card">
+<h2><span class="no">六</span>核心逻辑增强 vs 削弱对比</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>核心逻辑</th><th>11/30 状态</th><th>12/1 状态</th><th style="width:110px">变化</th></tr></thead>
+<tbody>
+<tr><td><b>价格 / 技术面</b></td><td>早盘冲高 $3,704.59 后回落收 $3,625.68</td><td><b>COMEX 结算 $3,600.40（−1.03%）</b>，现货下探 $3,587 后尾盘拉回</td><td><span class="tag tag-neu">双向 →（$3,600 强换手）</span></td></tr>
+<tr><td><b>10Y TIPS 实际利率</b></td><td>约 2.77%（11 月底高位震荡）</td><td><b>飙升 +11bp 至 2.88%</b>，名义 10Y 破 5.054%</td><td><span class="tag tag-down">削弱 ↓↓（最大压制）</span></td></tr>
+<tr><td><b>美元指数</b></td><td>104.39</td><td><b>104.719（+0.32%，18 个月新高）</b></td><td><span class="tag tag-down">削弱 ↓↓</span></td></tr>
+<tr><td><b>美联储路径</b></td><td>加息预期升温（核心 PCE 3.3% 后）</td><td>ISM 55.4 + JOLTS 773.9 万，<b>下周加息几乎完全定价</b></td><td><span class="tag tag-down">削弱 ↓（但趋近利空出尽）</span></td></tr>
+<tr><td><b>西方 ETF 资金流</b></td><td>11/20 当周 −$21.49 亿（−20.7 吨）</td><td>GLD 承压震荡，<b>西方资金尚未回流</b></td><td><span class="tag tag-down">削弱 ↓</span></td></tr>
+<tr><td><b>CFTC 投机仓位</b></td><td>管理基金净多 100,524 手（−3.6%）</td><td>无新周报；较工业金属净多砍 81% 仍偏高</td><td><span class="tag tag-neu">持平 →（有残余多头风险）</span></td></tr>
+<tr><td><b>央行购金（PBOC）</b></td><td>10 月 +83 万盎司，24 连买至 2,435 吨</td><td>结构性底仓不变，<b>高利率下唯一不敏感买盘</b></td><td><span class="tag tag-up">增强 ↑（慢变量托底）</span></td></tr>
+<tr><td><b>亚洲/上海实物溢价</b></td><td>上海金维持小幅正溢价</td><td>Au99.99 折美元 $3,617，<b>对 COMEX 结算 +$16.8/盎司</b></td><td><span class="tag tag-up">增强 ↑（温和承接）</span></td></tr>
+<tr><td><b>地缘 / 油价传导</b></td><td>霍尔木兹局势钝化</td><td>三艘油轮触雷、油价 +4.8%，但<b>通胀担忧抵消避险</b></td><td><span class="tag tag-neu">双向 →（先压利率后看避险）</span></td></tr>
+<tr><td><b>机构 2027 预期</b></td><td>高盛 $4,650 / 瑞银 $5,000 / 摩通 $4,550</td><td><b>大摩 12/1 列为 2027 首选、看 $5,250</b></td><td><span class="tag tag-up">增强 ↑↑（中线共识极强）</span></td></tr>
+<tr><td><b>整体净影响</b></td><td colspan="2" style="text-align:center">—</td><td><span class="tag tag-gold">短空长多 → $3,500–$3,700 磨底，等 FOMC 落地</span></td></tr>
+</tbody>
+</table></div>
+<div class="quote">对比判断：<b>宏观三条全线转弱（实际利率 2.88%、美元 18 个月新高、加息定价），基本面/估值三条转强（央行 24 连买、亚洲温和正溢价、大摩 $5,250 首选）。</b>最核心的定价矛盾是：<b>油价暴涨 5% + 10Y TIPS 飙 11bp，黄金结算只跌了 1% 且尾盘拉回</b>——若放在传统实际利率框架下，这种利率脉冲足以让金价单日跌 3% 以上。<b>跌不动本身就是信号：短线利空已高度计价，但右侧反转仍需等待 12/5 非农与 12/9–10 FOMC 落地给出“加息靴子落地 + 实际利率见顶”的发令枪。</b></div>
+</div>
+
+<!-- 七、综合结论 -->
+<div class="card verdict">
+<h2><span class="no">七</span>综合结论</h2>
+<div class="main">今日黄金的运行主线 = <b>“2.88% 实际利率抽血，央行 24 连买死守——短线磨底，长线共识从未如此统一”</b>：12/1 <b>COMEX 12 月结算 $3,600.40（−1.03%）</b>、沪金夜盘 <b>774.42 元/克</b>，背后是 10Y TIPS 冲上 <b>2.88%</b>、美元创 18 个月新高 <b>104.719</b> 以及西方黄金 ETF 单周流出 20.7 吨；但另一侧，中国央行已连续 <b>24 个月</b>购金至 2,435 吨，大摩同日喊出 <b>$5,250（2027 首选）</b>，且现货在 $3,587 迅速获买盘承接。<b>这不是牛市终结，而是“美联储紧缩尾声”与“主权信用重构”的最后一次角力。</b></div>
+<ul>
+<li><span class="k">方向</span>：<b>短线震荡偏弱/筑底、中线坚决看多（不追高，逢深跌分批左侧布局）</b>。外盘核心箱体 <b>$3,500–$3,700</b>（$3,580–$3,600 为近期密集成交支撑，$3,426 为 11/25 极端低点防线；上方 $3,700–$3,705 为 11/30 遇阻强压）；沪金主力核心区间 <b>760–795 元/克</b>。</li>
+<li><span class="k">机构共识</span>：<b>四大外资行 2027 目标全在 $4,500–$5,250（大摩 $5,250 / 瑞银 $5,000 / 高盛 $4,650 / 摩根大通 $4,500–$4,600）</b>，较现价存在 +25%～+46% 空间。分歧只在时间轴——高盛与摩根大通提示上半年仍要忍受 ETF 流出与高利率折磨，大摩与瑞银则押注主权买盘提前启动。</li>
+<li><span class="k">资金与仓位视角</span>：黄金是少数没有被洗到净空的商品（CFTC 净多仍有 <b>10.05 万手</b>），这意味着<b>若非农/FOMC 再出鹰派意外，仍可能出现“最后一跌（洗多头）”</b>；但同时，白银从 $38.09 逼空反弹至 $43.5、金银比回落至 ~83，表明贵金属板块恐慌峰值已过。</li>
+<li><span class="k">风险点</span>：① <b>12/5 非农与 12/9–10 FOMC 若给出“不止加一次”的鹰派点阵图</b>，10Y TIPS 站稳 3.0% 上方，金价可能二次回踩 $3,450–$3,500；② <b>北美黄金 ETF 持续失血</b>（若周流出连续超 20 吨），将压制所有反弹高度；③ <b>中国央行月度购金数据（12 月初公布 11 月数据）若意外暂停</b>，将动摇当前最强托底叙事；④ <b>中东局势若从“油轮袭击”升级为全面封锁</b>，需区分“油价暴涨→通胀→实际利率飙升（先跌）”与“避险爆发（后涨）”的先后节奏。</li>
+<li><span class="k">本周关键</span>：① <b>12/5（周五）美国 11 月非农就业报告</b>；② <b>中国央行（PBOC）11 月黄金储备月度公告</b>（检验是否达成“25 连买”）；③ <b>10Y TIPS 实际利率能否在 2.9%–3.0% 遇阻回落</b>；④ <b>SPDR（GLD）周度持仓是否止跌回流</b>；⑤ <b>$3,580–$3,600 关口与沪金 770 元/克防守力度</b>。</li>
+<li><span class="k">操作倾向</span>：<b>绝不裸空黄金（中线赔率极差），也不在 $3,680–$3,700 追多</b>。短线交易者在 <b>$3,520–$3,580（沪金 760–772 元/克）分批左侧试多</b>，跌破 $3,480 减仓控风控；右侧加仓信号等 <b>FOMC 落地 + 美元跌破 103.5 / 10Y TIPS 回落至 2.7% 下方</b>；衍生品表达上，<b>卖出虚值看跌期权（Sell Put，行权价 $3,450–$3,500）赚取高波动率与时间价值，或构建牛市价差（Bull Call Spread）布局 2027Q1–Q2</b>，显著优于高资金成本下的重仓期货裸多。</li>
+</ul>
+</div>
+
+<!-- 八、近 5 日金价与实际利率跟踪 -->
+<div class="card">
+<h2><span class="no">八</span>金价走势与 2027 机构目标光谱 <span class="hint">Investing.com / 公开研报 · 11/25–12/1</span></h2>
+<div class="chart-title">伦敦现货金（XAU/USD）近 5 日收盘与盘中波动锚（美元/盎司）</div>
+<div class="chart-legend">
+<span><i style="background:#e8b84b"></i>XAU/USD 日终收盘（Investing.com 口径）</span>
+<span><i style="background:#e5484d"></i>COMEX 12月 12/1 结算锚（$3,600.4）</span>
+</div>
+<div class="chart-box"><canvas id="goldChart"></canvas></div>
+<div class="chart-note"><b>11/25 至 12/1 呈现典型的“深 V 探底 → $3,700 遇阻 → $3,600 拉锯”形态：</b>11/25 受核心 PCE（3.3%）冲击盘中一度砸穿 $3,500 至 <b>$3,426.7</b>，随后 11/27 空头回补拉回 <b>$3,652.3</b>；11/30 早盘冲高 <b>$3,704.6</b> 失败回落至 $3,625.7；12/1 在 10Y TIPS 飙升至 2.88% 背景下，COMEX 结算跌至 <b>$3,600.4</b>，但现货尾盘仍在 $3,587 获买盘拉起。<span class="gold">核心盯盘信号：只要 $3,550–$3,580 不被有效实体跌破，底部抬高结构即成立。</span></div>
+
+<div class="chart-title" style="margin-top:22px">2027 年末主流机构目标价光谱 vs 当前价位（美元/盎司）</div>
+<div class="chart-legend">
+<span><i style="background:#e8b84b"></i>机构 2027 年末目标价</span>
+<span><i style="background:#54a8ff"></i>12/1 COMEX 现价基准（$3,600）</span>
+</div>
+<div class="chart-box"><canvas id="targetChart"></canvas></div>
+<div class="chart-note"><b>极其罕见的单边看多光谱：</b>摩根大通（$4,550 中枢）、高盛（$4,650）、瑞银（$5,000）、摩根士丹利（$5,250）四家机构全部看高至现价上方 <b>+$950 至 +$1,650 美元</b>。这与铜（JPM $11,750 vs 瑞银 $15,500 的剧烈多空撕裂）和原油（全线看空 2027 至 $75–$89）形成鲜明对比——<b>黄金是四大品种中唯一“中线共识高度一致、仅差宏观发令枪”的资产。</b></div>
+</div>
+
+<div class="footer">生成时间：2026-12-02 08:55 · 数据截止 12/02 08:30 · 覆盖 12/1 全天与隔夜欧美收盘<br/>数据源：Morningstar/CME · Investing.com · TradingEconomics/FRED · 上海黄金交易所（SGE）· 上期所（SHFE）· WGC · CFTC · PBOC · 华尔街见闻 · 宏观核验底座<br/>注：GLD 12/1 精确单日吨数、COMEX 分仓库存日度变动、SGE 递延费方向无直连终端，已在第四部分审计段透明披露</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+if (typeof Chart !== 'undefined') {
+  const GRID = 'rgba(255,255,255,.06)', TICK = '#98a4b6';
+  new Chart(document.getElementById('goldChart'), {
+    type: 'line',
+    data: {
+      labels: ['11/25', '11/26', '11/27', '11/30', '12/1'],
+      datasets: [
+        {
+          label: 'XAU/USD 日终收盘',
+          data: [3574.45, 3566.30, 3652.33, 3625.68, 3654.62],
+          borderColor: '#e8b84b',
+          backgroundColor: 'rgba(232,184,75,.12)',
+          borderWidth: 2.5,
+          tension: 0.25,
+          pointRadius: 4,
+          pointBackgroundColor: '#e8b84b',
+          fill: true
+        },
+        {
+          label: 'COMEX 12月 12/1 结算锚',
+          data: [null, null, null, null, 3600.40],
+          borderColor: '#e5484d',
+          backgroundColor: '#e5484d',
+          pointRadius: 6,
+          pointStyle: 'rectRot',
+          showLine: false
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: TICK, font: { size: 11 } }, grid: { color: GRID } },
+        y: { min: 3520, max: 3700, ticks: { color: TICK, font: { size: 11 } }, grid: { color: GRID } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('targetChart'), {
+    type: 'bar',
+    data: {
+      labels: ['12/1 COMEX 现价', '摩根大通 (中枢)', '高盛 (下调后)', '瑞银 (CIO)', '摩根士丹利 (首选)'],
+      datasets: [{
+        label: '美元/盎司',
+        data: [3600.4, 4550, 4650, 5000, 5250],
+        backgroundColor: ['#54a8ff', 'rgba(232,184,75,.55)', 'rgba(232,184,75,.70)', 'rgba(232,184,75,.85)', '#e8b84b'],
+        borderColor: ['#54a8ff', '#e8b84b', '#e8b84b', '#e8b84b', '#f0c451'],
+        borderWidth: 1,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: TICK, font: { size: 11 } }, grid: { display: false } },
+        y: { min: 3000, max: 5500, ticks: { color: TICK, font: { size: 11 } }, grid: { color: GRID } }
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>

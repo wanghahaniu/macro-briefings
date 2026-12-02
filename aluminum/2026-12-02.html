@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>铝市日报 · 2026-12-02</title>
+<style>
+  :root{
+    --bg:#0f141b; --bg-grad:#0b0f16; --panel:#151c26; --panel2:#1a2230; --border:#242e3c;
+    --txt:#e9edf4; --sub:#98a4b6; --muted:#667184;
+    --up:#e5484d; --down:#2fb875; --cyan:#38bdf8; --accent:#7dd3fc; --gold:#e8b84b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:radial-gradient(1200px 600px at 50% -100px, #122636 0%, var(--bg-grad) 55%);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.75; padding:40px 20px 70px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto}
+
+  header{text-align:center;margin-bottom:34px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:2px;color:var(--accent);font-weight:600;text-transform:uppercase;margin-bottom:10px}
+  .eyebrow::before,.eyebrow::after{content:"";width:28px;height:1px;background:var(--accent);opacity:.5}
+  header h1{font-size:34px;font-weight:800;letter-spacing:1px;color:var(--txt);margin-bottom:6px}
+  header h1 .dot{color:var(--cyan)}
+  header .src{color:var(--sub);font-size:12.5px;line-height:1.9}
+  header .src .pill{display:inline-block;padding:1px 9px;border-radius:20px;background:rgba(56,189,248,.12);color:var(--accent);border:1px solid rgba(56,189,248,.32);font-size:11px;margin:0 3px}
+
+  .hero{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:28px}
+  .hero .kpi{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 22px;text-align:center;min-width:150px;flex:1;transition:transform .18s ease,border-color .18s ease}
+  .hero .kpi:hover{transform:translateY(-3px);border-color:var(--cyan)}
+  .hero .kpi .v{font-size:24px;font-weight:800;color:var(--accent);letter-spacing:.5px}
+  .hero .kpi .v.up{color:var(--up)}
+  .hero .kpi .v.gold{color:var(--gold)}
+  .hero .kpi .l{font-size:12px;color:var(--sub);margin-top:4px}
+
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:26px 28px;margin-bottom:22px;box-shadow:0 4px 24px rgba(0,0,0,.22)}
+  .card h2{font-size:18px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px;letter-spacing:.3px}
+  .card h2 .no{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#38bdf8,#0284c7);color:#06131f;font-size:14px;font-weight:800;box-shadow:0 2px 8px rgba(56,189,248,.35)}
+  .card h2 .hint{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:auto}
+
+  .reason{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start;padding:12px 14px;border-radius:11px;background:var(--panel2);border:1px solid transparent;transition:border-color .15s}
+  .reason:hover{border-color:var(--border)}
+  .reason .idx{flex:0 0 28px;height:28px;border-radius:8px;background:rgba(56,189,248,.16);color:var(--accent);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:2px}
+  .reason .txt{font-size:14.5px;color:#d2d9e4}
+  .reason .txt b{color:var(--accent)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+  thead th{color:var(--sub);font-weight:600;background:var(--panel2);font-size:12px;letter-spacing:.3px;position:sticky;top:0}
+  tbody tr{transition:background .12s}
+  tbody tr:hover{background:rgba(255,255,255,.02)}
+  td b{color:var(--txt)}
+  td .tm{font-variant-numeric:tabular-nums;color:var(--sub)}
+
+  .tag{display:inline-block;font-size:11px;padding:2px 10px;border-radius:20px;font-weight:600;white-space:nowrap;line-height:1.5}
+  .tag-up{background:rgba(229,72,77,.14);color:#ff7a7e;border:1px solid rgba(229,72,77,.42)}
+  .tag-down{background:rgba(47,184,117,.14);color:#4fd699;border:1px solid rgba(47,184,117,.42)}
+  .tag-neu{background:rgba(152,164,182,.12);color:var(--sub);border:1px solid var(--border)}
+  .tag-strong{background:rgba(229,72,77,.22);color:#ff7a7e;border:1px solid var(--up);font-weight:700}
+  .tag-gold{background:rgba(232,184,75,.14);color:var(--gold);border:1px solid rgba(232,184,75,.4)}
+
+  .quote{border-left:4px solid var(--cyan);background:var(--panel2);padding:14px 18px;border-radius:0 10px 10px 0;font-size:14px;color:#c9d0dc;margin:16px 0 4px}
+  .quote b{color:var(--accent)}
+  .quote.gold{border-left-color:var(--gold)}
+  .quote.gold b{color:var(--gold)}
+
+  .inst-card{display:flex;gap:14px;align-items:flex-start;padding:13px 15px;border-radius:11px;background:var(--panel2);border:1px solid var(--border);margin-bottom:12px}
+  .inst-card .org{flex:0 0 130px;font-size:13px;font-weight:800;color:var(--accent);line-height:1.5}
+  .inst-card .org .d{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+  .inst-card .view{font-size:13.5px;color:#d2d9e4}
+  .inst-card .view b{color:var(--accent)}
+
+  .zsxq{display:flex;flex-direction:column;gap:14px}
+  .z-card{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;position:relative}
+  .z-card .z-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .z-card .z-badge{font-size:11px;font-weight:700;padding:3px 11px;border-radius:6px;background:rgba(56,189,248,.16);color:var(--accent);border:1px solid rgba(56,189,248,.35);letter-spacing:.5px}
+  .z-card .z-group{font-size:13px;font-weight:700;color:var(--txt)}
+  .z-card .z-time{font-size:11px;color:var(--muted);margin-left:auto}
+  .z-card p{font-size:13.5px;color:#ccd4e0;line-height:1.8}
+  .z-card p b{color:var(--accent)}
+
+  .verdict{background:linear-gradient(135deg,#1a2230,#141a24);border:1px solid #243b52}
+  .verdict .main{font-size:15.5px;font-weight:700;color:var(--txt);margin-bottom:16px;padding:16px 18px;background:var(--panel2);border-radius:11px;border-left:4px solid var(--cyan);line-height:1.8}
+  .verdict .main b{color:var(--accent)}
+  .verdict ul{padding-left:4px;font-size:13.5px;color:#c9d0dc;list-style:none}
+  .verdict li{margin-bottom:11px;padding-left:22px;position:relative;line-height:1.75}
+  .verdict li::before{content:"";position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:2px;background:var(--cyan)}
+  .verdict li b{color:var(--up)}
+  .verdict li b.down{color:var(--down)}
+  .verdict li b.gold{color:var(--gold)}
+  .verdict li .k{font-weight:700;color:var(--txt)}
+
+  .chart-title{font-size:13.5px;font-weight:700;color:var(--txt);margin-bottom:8px}
+  .chart-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-bottom:10px}
+  .chart-legend span{display:inline-flex;align-items:center;gap:6px}
+  .chart-legend i{display:inline-block;width:12px;height:3px;border-radius:2px}
+  .chart-box{position:relative;height:240px;width:100%;margin-bottom:12px}
+  .chart-note{font-size:13px;color:#c9d0dc;background:var(--panel2);padding:13px 16px;border-radius:10px;border-left:3px solid var(--cyan);line-height:1.8}
+  .chart-note b{color:var(--txt)}
+  .chart-note .up{color:var(--up);font-weight:700}
+  .chart-note .down{color:var(--down);font-weight:700}
+  .chart-note .gold{color:var(--gold);font-weight:700}
+
+  .table-scroll{max-width:100%;min-width:0;overflow-x:auto}
+  .footer{text-align:center;color:var(--muted);font-size:11.5px;margin-top:14px;line-height:1.9}
+
+  @media (max-width:640px){
+    body{padding:24px 12px 50px}
+    .card{padding:20px 16px}
+    header h1{font-size:26px}
+    .hero .kpi{min-width:130px;padding:12px 14px}
+    .hero .kpi .v{font-size:20px}
+    .inst-card .org{flex-basis:95px}
+    .table-scroll table{min-width:600px}
+  }
+</style>
+</head>
+<body>
+<nav style="max-width:880px;margin:0 auto 22px;padding:10px 16px;background:rgba(21,28,38,.92);border:1px solid #242e3c;border-radius:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:13px"><a href="../index.html#overview" style="color:#7dd3fc;text-decoration:none;font-weight:700">← 返回三板块总站</a><span style="color:#475569">|</span><a href="../index.html#aluminum" style="color:#cbd5e1;text-decoration:none">铝市历史归档</a><a href="../index.html#gold" style="color:#cbd5e1;text-decoration:none">切换至黄金日报</a><a href="../index.html#macro" style="color:#cbd5e1;text-decoration:none">切换至宏观地缘</a><a href="2026-12-02.md" download style="margin-left:auto;color:#94a3b8;text-decoration:none">下载 Markdown</a></nav>
+<div class="wrap">
+<header>
+<div class="eyebrow">Aluminum Daily</div>
+<h1>铝市日报<span class="dot"> · </span>2026.12.02</h1>
+<div class="src">
+<span class="pill">LME · Westmetall</span><span class="pill">上期所 AL / AO</span><span class="pill">SMM · 百川</span><span class="pill">Platts · Fastmarkets</span>
+</div>
+</header>
+
+<div class="hero">
+<div class="kpi"><div class="v up">$2,832</div><div class="l">伦铝 3M（12/1 收 +42 / +1.51%）· 官方 Cash-3M +$87</div></div>
+<div class="kpi"><div class="v">7.49</div><div class="l">沪伦比（沪铝主力 ~21,200 ÷ 2,832 · 进口深亏）</div></div>
+<div class="kpi"><div class="v gold">+640</div><div class="l">SMM 华东 A00 升水（+630~+650）· 社库 42.7 万吨</div></div>
+<div class="kpi"><div class="v up">5,000+</div><div class="l">电解铝吨铝利润（5,000–6,700 元/吨 · 氧化铝 2,638）</div></div>
+</div>
+
+<!-- 一、核心结论 -->
+<div class="card">
+<h2><span class="no">一</span>核心结论：5 个最核心定价事实 <span class="hint">周三盘前版 · 覆盖 12/1 全天 + 隔夜 · 极低库存死撑近端，氧化铝塌陷放开远端</span></h2>
+<div class="reason"><div class="idx">1</div><div class="txt"><b>外盘涨价 + 库存 5 连降，但 LME 挤仓斜率正在悄悄降温</b>——12/1 <b>伦铝 3M 电子盘收涨 $42 至 $2,832/吨（+1.51%）</b>；LME 官方结算 Cash <b>$2,905</b> vs 3M <b>$2,818</b>，<b>Cash-3M 仍处 +$87/吨深度 Back</b>，但已较 11/26 峰值 <b>+$159.5</b> 与 11/30 的 <b>+$123</b> 连续三日收窄！同时 LME 注册库存再降 2,000 吨至 <b>213,025 吨</b>（近 5 日连降 −6,175 吨，数十年极低位）。<b>外盘极度紧张的事实没变，但最疯的近端逼仓正在边际缓和。</b></div></div>
+<div class="reason"><div class="idx">2</div><div class="txt"><b>海外区域溢价高到离谱，说明“外强内弱”是结构性的</b>——12/1 LME 区域溢价合约结算：<b>美国中西部完税溢价（Platts）Dec 26 报 $2,275/吨</b>（Nov 26 达 $2,319.79，Jan 27 贴水至 $2,065），<b>欧洲鹿特丹完税溢价（Fastmarkets）Dec 26 报 $455/吨</b>。对照国内沪铝主力仅 <b>21,175–21,210 元/吨</b>、沪伦比 <b>7.49</b>（远低于进口平衡线），<b>海外实货的溢价几乎把全球可流通原铝都吸向欧美，中国只能靠自身 4,500 万吨天花板下的内循环平衡。</b></div></div>
+<div class="reason"><div class="idx">3</div><div class="txt"><b>国内现货“极低社库 + 天价升水”死撑近端，但市场已在盯 12 月中旬累库拐点</b>——截至最新统计周期，SMM 国内电解铝锭社会库存仅 <b>42.7 万吨</b>（仅够数日刚需），推动 <b>SMM 华东 A00 现货高达 22,890–22,930 元/吨、升水 +630 至 +650 元/吨</b>，中原 <b>22,760 元/吨（+500）</b>，佛山 <b>22,850–22,960 元/吨</b>（到货略增、偏弱于华东）。<b>高升水 + 低社库让近月毫无下跌空间，但所有国内研究团队都在盯着同一根引线：12 月中旬后的季节性累库是否兑现。</b></div></div>
+<div class="reason"><div class="idx">4</div><div class="txt"><b>产业链“冰火两重天”：氧化铝过剩塌陷至 2,638 元，电解铝吃下 5,000–6,700 元/吨暴利</b>——氧化铝主力 AO2701 仅 <b>2,617–2,636 元/吨</b>，SMM 现货均价跌至 <b>2,638–2,640 元/吨</b>（山西/河南 ~2,665、广西 ~2,590、澳洲 FOB $406/吨），全市场持续累库、部分氧化铝厂已触边缘亏损；而几内亚铝土矿 CIF 仍僵持在 <b>$70–72/吨</b>。<b>原料成本塌陷叠加铝价坚挺，把国内电解铝吨铝利润推上 5,000–6,700 元/吨的历史暴利区——这也意味着一旦库存拐点出现，铝价向下的利润压缩空间极大。</b></div></div>
+<div class="reason"><div class="idx">5</div><div class="txt"><b>外资行 2027 一致看“短缺转过剩”，分歧在于过剩 41 万吨还是 150 万吨</b>——<b>高盛</b>将 2027 全球过剩预期上修至 <b>150 万吨</b>（均价 $2,700–$2,950）；<b>摩根大通</b>直指印尼产能放量将推升 2027 过剩至 <b>140 万吨</b>（年均 $3,075，但<b>年底跌向 $2,500</b>）；对面<b>麦格理</b>仅看 <b>41 万吨</b>温和过剩（2026 年 −82 万吨短缺），均价看 <b>$3,050</b>。<b>共识是“明年不再缺铝”，分歧卡在印尼爬产速度与成本支撑位。</b></div></div>
+</div>
+
+<!-- 二、海外与国内机构观点 -->
+<div class="card">
+<h2><span class="no">二</span>近 5 天海外与国内机构观点 <span class="hint">Reuters / SMM / 期货早评 · 逐条标日期</span></h2>
+<div class="inst-card"><div class="org">高盛<span class="d">11 月下旬 · 2027 展望</span></div><div class="view">将 2027 年全球原铝过剩预测大幅上修至 <b>150 万吨</b>，预计 2027 伦铝均价 <b>$2,700–$2,950/吨</b>。逻辑核心是高利润刺激全球复产与新增产能投放，2026 年的严重短缺难以延续。<b>明确给现价上方封顶。</b></div></div>
+<div class="inst-card"><div class="org">摩根大通<span class="d">11 月下旬 · 2027 展望</span></div><div class="view">对基础金属整体偏谨慎，虽因年初高基数给 2027 全年均价 <b>$3,075/吨</b>，但明确预测<b>年底将回落至 $2,500/吨</b>。核心空头论据是<b>印尼电解铝产能集中爬坡</b>，推动 2027 过剩扩大至 <b>140 万吨</b>。</div></div>
+<div class="inst-card"><div class="org">麦格理（Macquarie）<span class="d">11 月下旬 · 展望</span></div><div class="view">外资行中相对温和的一家：预计全球铝市由 <b>2026 年短缺 82 万吨</b>转为 <b>2027 年温和过剩 41 万吨</b>，2027 均价维持 <b>$3,050/吨</b>。因过剩量仅为高盛/摩通的三分之一，其给出的价格底明显更高。</div></div>
+<div class="inst-card"><div class="org">花旗 / ING<span class="d">11 月下旬</span></div><div class="view">认同长期新能源/电网需求韧性，但强调 <b>2027 中短期受供给恢复、宏观高利率与投机退潮压制</b>，难再现 2026 年中的单边脉冲行情。</div></div>
+<div class="inst-card"><div class="org">光大 / 中信 / 申万期货<span class="d">12/01–12/02 早评</span></div><div class="view">一致点出国内“现实强、预期弱”：<b>42.7 万吨极低社库 + 华东 +630~+650 升水</b>令沪铝抗跌性极强，但宏观偏鹰与资金流出令反弹乏力。策略上紧盯 <b>21,000 元/吨</b>整数关口，按区间震荡对待，警惕 12 月中旬累库拐点。</div></div>
+<div class="inst-card"><div class="org">SMM / 百川 / 新湖<span class="d">12/01 日评</span></div><div class="view">聚焦氧化铝拖累：前期检修产能（广西等）陆续恢复，<b>氧化铝全市场持续累库、现货跌至 2,638 元贴近成本线</b>；几内亚矿发运庞大未现断崖，仅靠矿商 $70–72 挺价减缓氧化铝跌速，<b>电解铝成本锚下移已成既定事实</b>。</div></div>
+<div class="quote gold">机构共识与分歧：<b>所有外资行一致看 2027 从短缺转过剩，但对过剩量差出 3.5 倍（麦格理 41 万吨 vs 高盛 150 万吨）。</b>更关键的是<b>时间差错位</b>：现货派（SMM/国内期市）看到的是“LME 库存 21.3 万吨 + 国内社库 42.7 万吨 + 华东 +640 升水”的极度现实紧缺；平衡表派（高盛/摩通）交易的是“氧化铝成本塌陷 + 5,000+ 吨铝暴利 + 2027 印尼放量”的远期过剩。<b>可操作共识：近端绝不做空（低库+高 Back），远端不追趋势多，结构上正套（买近抛远）与利润均值回归是核心主线。</b></div>
+</div>
+
+<!-- 三、产业链与资金面深度视角 -->
+<div class="card">
+<h2><span class="no">三</span>产业链与资金面深度视角 <span class="hint">铝土矿-氧化铝-电解铝传导 / 宏观与期权</span></h2>
+<div class="zsxq">
+<div class="z-card">
+<div class="z-head"><span class="z-badge">利润与成本锚</span><span class="z-group">吨铝暴利 5,000–6,700 元/吨：历史上不可持续的极值分配</span><span class="z-time">2026-12-01</span></div>
+<p>当前铝产业链利润高度畸形：上游几内亚铝土矿 <b>$70–72/吨</b>挺价、中游氧化铝跌至 <b>2,638 元/吨</b>面临边缘亏损，而下游电解铝坐享 <b>5,000–6,700 元/吨</b>超高利润（绿电/自备电厂更高）。<b>交易读数：只要电解铝利润超过 4,000 元，任何一点产能弹性（复产、超产、印尼爬坡、废铝替代）都会被开到极致；国内 4,500 万吨天花板锁住了本土增量，但锁不住氧化铝继续跌价与海外新增供给。</b></p>
+</div>
+<div class="z-card">
+<div class="z-head"><span class="z-badge">Orange期权 · 板块视角</span><span class="z-group">“工业类金属偏弱看待”，铝靠低库存抗跌但不改板块重心</span><span class="z-time">2026-12-01 17:32</span></div>
+<p>期权盘面已连续 <b>6 个交易日</b>维持有色金属整体偏弱定性；同期 CFTC 25 种商品净多 11 周砍掉 81%。<b>对铝的含义：12/1 伦铝 +1.51% 与伦铜 +1.41% 同步反弹，主因是美股 AI 风险偏好回暖 + 商品整体空头回补，并非铝的新增需求爆发。铝比铜抗跌（因为 LME 库存仅 21.3 万吨、没有美国百万吨回流雷），但上涨高度仍受宏观 10Y 5.05% 与强美元压制。</b></p>
+</div>
+<div class="z-card">
+<div class="z-head"><span class="z-badge">跨市结构</span><span class="z-group">美中西部溢价 $2,275 vs 沪伦比 7.49：内外彻底割裂</span><span class="z-time">2026-12-01</span></div>
+<p>美国中西部完税溢价 Dec 26 高达 <b>$2,275/吨</b>（但 Jan 27 已贴水至 <b>$2,065/吨</b>，呈现 −$210 的近高远低结构），欧洲鹿特丹 <b>$455/吨</b>。<b>读数：海外关税与区域短缺把现货溢价推到极限，但 Jan 27 溢价贴水 + LME Cash-3M 从 +$159.5 收窄至 +$87，都在发出同一个预警——海外近端紧张正在见顶。</b></p>
+</div>
+</div>
+</div>
+
+<!-- 四、今日实时快讯与时间线 -->
+<div class="card">
+<h2><span class="no">四</span>今日实时快讯与时间线 <span class="hint">倒序 · 12/1 09:00 → 12/2 08:00</span></h2>
+<div class="table-scroll"><table>
+<thead><tr><th style="width:86px">时间</th><th>事件</th><th style="width:92px">标签</th></tr></thead>
+<tbody>
+<tr><td class="tm">12/02 07:22</td><td>见闻早餐确认：<b>伦铝 3M 收涨 $42 至 $2,832/吨</b>，与伦铜（+1.41%）、美股、原油同涨；美元指数 104.719（18 个月高）、10Y 5.054%</td><td><span class="tag tag-up">收盘确认</span></td></tr>
+<tr><td class="tm">12/02 凌晨</td><td><b>LME 区域溢价结算</b>：美国中西部完税溢价 Dec 26 报 <b>$2,275/吨</b>（Jan 27 $2,065）、欧洲鹿特丹 Dec 26 报 <b>$455/吨</b></td><td><span class="tag tag-gold">海外溢价</span></td></tr>
+<tr><td class="tm">12/01 17:00</td><td><b>LME 官方铝数据（Westmetall）</b>：Cash <b>$2,905</b>、3M <b>$2,818</b>，<b>Cash-3M 收窄至 +$87</b>（11/30 +$123）；<b>LME 库存 −2,000 吨至 213,025 吨</b>（5 日连降）</td><td><span class="tag tag-strong">核心增量</span></td></tr>
+<tr><td class="tm">12/01 15:00</td><td>沪铝主力收盘 <b>21,175–21,210 元/吨</b>（震荡修复）；氧化铝主力 AO2701 收 <b>2,617–2,636 元/吨</b>，贴近成本线跌势放缓</td><td><span class="tag tag-neu">内盘日盘</span></td></tr>
+<tr><td class="tm">12/01 午间</td><td><b>SMM 现货报价</b>：华东 A00 <b>22,890–22,930 元/吨（升水 +630~+650）</b>；中原 22,760（+500）；佛山 22,850–22,960；氧化铝现货均价 <b>2,638–2,640 元/吨</b>、澳洲 FOB $406/吨</td><td><span class="tag tag-up">现货偏紧</span></td></tr>
+<tr><td class="tm">12/01 盘中</td><td>产业链数据跟踪：SMM 国内电解铝锭社会库存维持 <b>42.7 万吨</b>极低位；行业平均<b>吨铝利润 5,000–6,700 元/吨</b>；几内亚铝土矿到岸价僵持在 <b>$70–72/吨</b></td><td><span class="tag tag-neu">产业基本面</span></td></tr>
+<tr><td class="tm">12/01 09:45</td><td>中国 11 月 <b>RatingDog 制造业 PMI 51.6</b>（连续 12 个月扩张），与官方 PMI 49.4 分化；A 股创业板 −2.88%</td><td><span class="tag tag-neu">宏观</span></td></tr>
+</tbody>
+</table></div>
+<div class="quote">关键价格（<b>12/1 收盘</b>）：<b>伦铝 3M $2,832（+42）</b>· LME 官方 Cash $2,905 / 3M $2,818（Back +$87）· <b>LME 库存 213,025 吨（−2,000）</b>· 沪铝主力 ~21,200 · 沪伦比 7.49 · <b>华东 A00 22,890–22,930（升水 +630~+650）</b>· 国内社库 42.7 万吨 · <b>氧化铝现货 2,638 / AO 主力 ~2,630</b> · 澳洲 FOB $406 · 美中西部溢价 $2,275。</div>
+<div class="quote gold"><b>本期数据源审计（逐项实测，不以标签替代）</b>：① <b>外盘官方与收盘 ✅ 公开直连</b>——12/1 伦铝 3M $2,832（+42）取自华尔街见闻早餐核验；11/25–12/1 LME 官方 Cash/3M 结算价与库存精确序列取自 <b>Westmetall / LME 官网</b>；美中西部与欧洲溢价期货结算取自 <b>LME 官网</b>；② <b>国内现货与产业 ✅ 公开直连</b>——SMM 华东/中原/佛山 A00 现货与升水、42.7 万吨社库、氧化铝现货与 AO 主力、澳洲 FOB $406、几内亚矿 $70–72、吨铝利润 5,000–6,700 元取自 SMM/百川/新湖/光大/华泰公开日评汇总；③ <b>宏观与板块底座 ✅ 复用核验</b>——美元 104.719、10Y 5.054%、Orange 期权有色偏弱、COT 25 种商品净多砍 81% 与同日铜/原油日报核验一致；④ <b>缺口与口径冲突（透明披露）</b>：<b>LME 3M 电子盘收盘（$2,832）与 LME 官方环内结算（$2,818）差 $14 为正常时点差</b>；<b>上期所 AL2612/AL2701 精确逐合约结算价与夜盘持仓变动、LME 12/1 注销仓单精确占比与俄铝月度占比、SMM 铝棒单日加工费精确点位、日本 MJP 12/1 实时现货成交价</b>本期无直连终端，均未作编造。</div>
+</div>
+
+<!-- 五、昨天发生了什么 -->
+<div class="card">
+<h2><span class="no">五</span>昨天（12/1，周二）发生了什么（背景参照）</h2>
+<div class="table-scroll"><table>
+<thead><tr><th style="width:126px">维度</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td><b>外盘与结构</b></td><td><b>伦铝 3M 收涨 $42 至 $2,832/吨</b>；LME 官方 Cash $2,905（11/30 $2,929）、3M $2,818（11/30 $2,806），<b>Cash-3M 由 +$123 收窄至 +$87</b>，呈现“3M 涨、Cash 跌”的远端补涨、近端松动</td></tr>
+<tr><td><b>库存</b></td><td><b>LME 铝库存 −2,000 吨至 213,025 吨</b>，较 11/25 的 219,200 吨五连降 <b>−6,175 吨（−2.82%）</b>；国内 SMM 电解铝锭社库维持 <b>42.7 万吨</b>极低水平</td></tr>
+<tr><td><b>国内现货</b></td><td>沪铝主力 21,175–21,210 元/吨；<b>SMM 华东 A00 现货 22,890–22,930 元/吨（升水 +630~+650）</b>，中原 +500；华南佛山因到货增加略弱于华东</td></tr>
+<tr><td><b>上游成本</b></td><td><b>氧化铝主力 2,617–2,636 元/吨、SMM 现货均价 2,638–2,640 元/吨</b>，广西检修产能复产施压，氧化铝厂贴近成本线；几内亚铝土矿 $70–72/吨僵持；<b>电解铝吨铝利润 5,000–6,700 元/吨</b></td></tr>
+<tr><td><b>海外溢价</b></td><td>LME 美国中西部溢价 Dec 26 <b>$2,275/吨</b>（Jan 27 贴水至 $2,065），欧洲鹿特丹 Dec 26 <b>$455/吨</b>，维持历史极端高位</td></tr>
+<tr><td><b>关键参照</b></td><td>11/26–11/30 是<b>“LME Cash 逼近 $3,000、Cash-3M 爆拉至 +$159.5”</b>的极致挤仓；12/1 是<b>“LME 库存仍在降，但 Cash-3M 连缩三日至 +$87、美国溢价远月贴水 $210”</b>。<b>外盘最极端的挤仓斜率已经拐头，而国内氧化铝成本塌陷正在下方挖空远月估值。</b></td></tr>
+</tbody>
+</table></div>
+<div class="quote">关键参照：把三组数据并排放——<b>库存：LME 21.3 万吨 + 国内 42.7 万吨</b>（现实极紧）；<b>结构：LME Cash-3M 从 +$159.5 缩至 +$87、美溢价 Dec→Jan 贴水 −$210</b>（紧缺斜率降温）；<b>成本：氧化铝 2,638 元、吨铝利润 5,000+</b>（远月无成本护城河）。<b>这决定了铝当前的定价性格：近月跌不动，远月涨不远。</b></div>
+</div>
+
+<!-- 六、核心逻辑增强 vs 削弱对比 -->
+<div class="card">
+<h2><span class="no">六</span>核心逻辑增强 vs 削弱对比</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>核心逻辑</th><th>11/30 状态</th><th>12/1 状态</th><th style="width:110px">变化</th></tr></thead>
+<tbody>
+<tr><td><b>外盘价格（LME 3M）</b></td><td>官方 $2,806（月均 $2,946）</td><td><b>电子盘收 $2,832（+42）/ 官方 $2,818</b></td><td><span class="tag tag-up">增强 ↑（跟随风险偏好）</span></td></tr>
+<tr><td><b>LME 期限结构</b></td><td>Cash-3M +$123（11/26 峰 +$159.5）</td><td><b>Cash-3M 收窄至 +$87（三连缩）</b></td><td><span class="tag tag-down">削弱 ↓（挤仓边际降温）</span></td></tr>
+<tr><td><b>LME 显性库存</b></td><td>215,025 吨</td><td><b>213,025 吨（−2,000，5 日连降）</b></td><td><span class="tag tag-up">增强 ↑（数十年极低）</span></td></tr>
+<tr><td><b>国内社库与现货</b></td><td>社库低位、现货坚挺</td><td><b>社库 42.7 万吨、华东升水 +630~+650</b>（华南略弱）</td><td><span class="tag tag-up">增强 ↑（近月强托底）</span></td></tr>
+<tr><td><b>海外区域溢价</b></td><td>美中西部 Nov $2,319.8</td><td><b>美 Dec $2,275 / Jan $2,065</b>；欧 $455</td><td><span class="tag tag-neu">双向 →（绝对高但远月贴水）</span></td></tr>
+<tr><td><b>氧化铝 / 成本锚</b></td><td>现货偏弱、全市场累库</td><td><b>SMM 均价 2,638、广西复产、边缘亏损</b></td><td><span class="tag tag-down">削弱 ↓↓（成本塌陷）</span></td></tr>
+<tr><td><b>电解铝吨铝利润</b></td><td>历史高位</td><td><b>5,000–6,700 元/吨</b>（极值暴利区）</td><td><span class="tag tag-down">削弱 ↓（远期供给刺激）</span></td></tr>
+<tr><td><b>沪伦比 / 进口盈亏</b></td><td>比价偏低、进口亏损</td><td><b>沪伦比 7.49，进口窗口深度关闭</b></td><td><span class="tag tag-up">增强 ↑（内盘无进口冲击）</span></td></tr>
+<tr><td><b>宏观与板块资金</b></td><td>美元 104.39、Orange 看弱有色</td><td><b>美元 104.719、10Y 5.054%、Orange 连续 6 日偏弱</b></td><td><span class="tag tag-down">削弱 ↓↓</span></td></tr>
+<tr><td><b>机构 2027 共识</b></td><td>分歧于过剩幅度</td><td><b>高盛 150 万 / 摩通 140 万 / 麦格理 41 万过剩</b></td><td><span class="tag tag-down">削弱 ↓（一致看转过剩）</span></td></tr>
+<tr><td><b>整体净影响</b></td><td colspan="2" style="text-align:center">—</td><td><span class="tag tag-gold">现实极紧 vs 远期过剩 → 近强远弱，区间震荡</span></td></tr>
+</tbody>
+</table></div>
+<div class="quote">对比判断：<b>四条转强（外盘价格、LME 库存连降、国内极低社库高升水、进口深度关闭），五条转弱（LME Back 连缩、氧化铝成本塌陷、5,000+ 暴利刺激供给、强美元高利率、2027 一致转过剩）。</b>铝与铜今天的最大区别在于：<b>铜的“紧的那条腿”已经被 COMEX 折价扯开了口子，而铝的显性库存（LME 21.3 万 + 国内 42.7 万）依然铁板一块</b>；但铝的软肋在<b>成本端（氧化铝 2,638）与 12 月中旬的季节性累库拐点</b>。定性：<b>铝是当前有色里最抗跌的品种，但绝对不是能追涨的品种。</b></div>
+</div>
+
+<!-- 七、综合结论 -->
+<div class="card verdict">
+<h2><span class="no">七</span>综合结论</h2>
+<div class="main">今日铝的运行主线 = <b>“极低库存死撑近端，氧化铝塌陷放开远端——有色里最抗跌，但挤仓斜率已见顶”</b>：12/1 <b>伦铝 3M 收涨 $42 至 $2,832/吨</b>、LME 库存 5 连降至 <b>213,025 吨</b>、国内社库仅 <b>42.7 万吨</b>且华东升水高达 <b>+630~+650 元/吨</b>，令近端几乎跌不动；但同日 <b>LME Cash-3M 从 +$159.5 连缩至 +$87</b>、美国溢价远月贴水 $210、氧化铝跌至 <b>2,638 元</b>把电解铝推上 <b>5,000–6,700 元/吨暴利</b>。<b>近端是现实的硬支撑，远端是过剩与利润回归的硬压制。</b></div>
+<ul>
+<li><span class="k">方向</span>：<b>宽幅区间震荡、近强远弱（不空近月，反弹轻空远月）</b>。伦铝 3M 核心区间 <b>$2,740–$2,900</b>（$2,880–$2,920 为 11 月均价与强压区）；沪铝主力核心区间 <b>20,800–21,700 元/吨</b>（21,000 为多空关键心理防线，上方 21,600–21,800 缺乏现货下游承接）。</li>
+<li><span class="k">机构共识</span>：<b>外资行 100% 认同 2027 从短缺转过剩</b>，分歧只在幅度——高盛（150 万吨过剩，均价 $2,700–$2,950）与摩根大通（140 万吨过剩，年底看 $2,500）最空；麦格理（41 万吨过剩，均价 $3,050）最温和。国内期货则强调短期低库存抗跌、紧盯 12 月中旬累库拐点。</li>
+<li><span class="k">产业与板块视角</span>：<b>氧化铝 2,638 元已贴近成本线、下跌斜率收敛</b>，但累库未止，无法为电解铝提供成本推动；在 <b>5,000–6,700 元/吨</b>暴利下，电解铝估值已严重透支基本面。横向对比铜，铝更适合作为有色组合里的<b>多配对冲腿（多铝空铜，尤其在 COMEX 铜转折价后）</b>。</li>
+<li><span class="k">风险点</span>：① <b>12 月中旬国内季节性累库拐点</b>——若社库从 42.7 万吨连续两周累库且华东升水跌破 +300，近端支撑将瞬间瓦解；② <b>海外关税或地缘突发（中东能源/海湾电解铝物流）</b>——若霍尔木兹升级波及海湾原铝出口，海外溢价与 LME Back 将二次爆发；③ <b>几内亚铝土矿政策突袭</b>——若配额/出口限制实质落地，氧化铝成本锚将暴力上移；④ <b>12/5 非农与 12/9–10 FOMC</b> 带来的宏观系统性波动。</li>
+<li><span class="k">本周关键</span>：① <b>周四 SMM 国内铝锭+铝棒社会库存</b>（验证 42.7 万吨是否见底拐头）；② <b>LME Cash-3M 是否跌破 +$70</b>（确认外盘挤仓退潮）；③ <b>华东 A00 升水能否守住 +500 上方</b>；④ <b>氧化铝 AO2701 在 2,600 元成本线的支撑强度</b>；⑤ <b>沪铝 21,000 元整数关口持仓变化</b>。</li>
+<li><span class="k">操作倾向</span>：<b>绝不追多、不空近月、偏好结构与跨品种套利</b>。单边上，沪铝主力 <b>21,500–21,700 分批轻空远月（2702/2703），止损 22,000</b>；<b>月间正套（多近月空远月）继续持有，但若周四社库转累或华东升水跌破 +400 立即止盈</b>；<b>跨品种可关注“多铝空铜”</b>（铝有 21.3 万 LME + 42.7 万国内双低库护体，铜的美国溢价已转折价）；氧化铝 <b>2,600 下方不追空</b>（逼近成本线，盈亏比恶化）。</li>
+</ul>
+</div>
+
+<!-- 八、LME 期限结构与库存跟踪 -->
+<div class="card">
+<h2><span class="no">八</span>LME 期限结构与库存跟踪（近 5 天） <span class="hint">Westmetall / LME 官方结算 · 11/25–12/1</span></h2>
+<div class="chart-title">LME 铝官方 Cash vs 3M 结算价（美元/吨）——看 Cash-3M 挤仓收窄</div>
+<div class="chart-legend">
+<span><i style="background:#e5484d"></i>LME 官方 Cash 结算</span>
+<span><i style="background:#38bdf8"></i>LME 官方 3M 结算</span>
+</div>
+<div class="chart-box"><canvas id="lmePriceChart"></canvas></div>
+<div class="chart-note"><b>极具信号意义的背离：</b>11/26–11/27 LME Cash 一度飙至 <b>$2,980–$2,983</b>，把 Cash-3M 推上 <b>+$159.5 / +$147.5</b> 的极端挤仓区；但 11/30–12/1 呈现<b>“Cash 连跌（$2,983 → $2,929 → $2,905）、3M 反而反弹（$2,806 → $2,818，电子盘 $2,832）”</b>，导致 Cash-3M 连缩三日至 <b>+$87</b>。<span class="gold">结论：外盘正在从“现货逼仓驱动”切换为“宏观风险偏好驱动”，后续持续性明显弱于上周。</span></div>
+
+<div class="chart-title" style="margin-top:22px">LME 注册铝库存近 5 日轨迹（吨）</div>
+<div class="chart-legend">
+<span><i style="background:#e8b84b"></i>LME 总库存（吨）</span>
+</div>
+<div class="chart-box"><canvas id="lmeStockChart"></canvas></div>
+<div class="chart-note"><b>库存 5 日连降（219,200 → 213,025 吨，累计 −6,175 吨 / −2.82%）：</b>与 LME 铜库存自 10 月中飙升 +35% 至 35.2 万吨截然相反，LME 铝库存正处于数十年极低位且仍在去化，叠合国内 <b>42.7 万吨</b>超低社库，这正是铝在有色板块中抗跌的核心护城河。</div>
+</div>
+
+<div class="footer">生成时间：2026-12-02 08:55 · 数据截止 12/02 08:30 · 覆盖 12/1 全天与隔夜欧美收盘<br/>数据源：Westmetall / LME 官方 · 华尔街见闻早餐 · 上期所（SHFE）· SMM · 百川 · Platts / Fastmarkets · 公开外资与国内期货研报<br/>注：SHFE 精确逐合约结算/夜盘 OI、LME 注销仓单精确占比及俄铝占比、铝棒单日加工费无直连终端，已在第四部分审计段透明披露</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+if (typeof Chart !== 'undefined') {
+  const GRID = 'rgba(255,255,255,.06)', TICK = '#98a4b6';
+  const DAYS = ['11/25', '11/26', '11/27', '11/30', '12/1'];
+  new Chart(document.getElementById('lmePriceChart'), {
+    type: 'line',
+    data: {
+      labels: DAYS,
+      datasets: [
+        {
+          label: 'LME 官方 Cash',
+          data: [2849, 2980, 2983, 2929, 2905],
+          borderColor: '#e5484d',
+          backgroundColor: 'rgba(229,72,77,.08)',
+          borderWidth: 2.5,
+          tension: 0.25,
+          pointRadius: 4,
+          pointBackgroundColor: '#e5484d'
+        },
+        {
+          label: 'LME 官方 3M',
+          data: [2760, 2820.5, 2835.5, 2806, 2818],
+          borderColor: '#38bdf8',
+          backgroundColor: 'rgba(56,189,248,.10)',
+          borderWidth: 2.5,
+          tension: 0.25,
+          pointRadius: 4,
+          pointBackgroundColor: '#38bdf8',
+          fill: '-1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: TICK, font: { size: 11 } }, grid: { color: GRID } },
+        y: { min: 2720, max: 3020, ticks: { color: TICK, font: { size: 11 } }, grid: { color: GRID } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('lmeStockChart'), {
+    type: 'line',
+    data: {
+      labels: DAYS,
+      datasets: [{
+        label: 'LME 铝库存（吨）',
+        data: [219200, 216650, 215625, 215025, 213025],
+        borderColor: '#e8b84b',
+        backgroundColor: 'rgba(232,184,75,.12)',
+        borderWidth: 2.4,
+        tension: 0.2,
+        pointRadius: 4,
+        pointBackgroundColor: '#e8b84b',
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: TICK, font: { size: 11 } }, grid: { color: GRID } },
+        y: { min: 210000, max: 221000, ticks: { color: TICK, font: { size: 11 } }, grid: { color: GRID } }
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>
