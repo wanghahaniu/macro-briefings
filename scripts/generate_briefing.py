@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
 """
-每日「宏观/地缘 × AI × 大宗商品」外文交叉热点云端生成脚本（方案 A：免费五层 RSS 抓源 + Gemini 模型自动降级）
-- 零额外搜索费用：直接并发抓取五层外文高质量 RSS 源（FT / CNBC / Al Jazeera / OilPrice / EIA / CSIS / Google News Reuters&Bloomberg 等）
-- 智能模型发现与降级：自动尝试可用且有额度的 Gemini Flash / Flash-Lite 模型，支持纯 JSON 输出
-- 确定性渲染：
-  1) briefings/YYYY-MM-DD.html（7 段式编辑风简报页）
-  2) briefings/YYYY-MM-DD.md（Obsidian 兼容 Markdown 存档）
-  3) data/archive.js（自动更新归档索引顶部记录）
+每日「宏观/地缘 · AI/前沿科技与加密安全 · 大宗商品」外文多源交叉深度简报云端生成脚本
+- 第一阶段：并发抓取五层外文免费 RSS 源（覆盖宏观/地缘、原油/大宗、AI/科技、密码学/比特币与金融市场），并对非付费墙原文并发抓取正文段落
+- 第二阶段：调用可用免费 Gemini 模型，按具体细分事件聚类，严格按“多源交叉热度”自然选取 2–3 个当日最强细分热点（不人为偏科），强制每条观点附带具名人物、原文显著金句（中英对照）与硬数据依据
+- 第三阶段：确定性渲染为 7 段式 HTML 简报页（含暖金边原句摘录块与可点击原文链接）、Obsidian Markdown 与 data/archive.js
 """
 
 from __future__ import annotations
@@ -18,7 +15,6 @@ import json
 import os
 import re
 import sys
-import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -31,32 +27,50 @@ ROOT = Path(__file__).resolve().parent.parent
 BRIEFINGS_DIR = ROOT / "briefings"
 ARCHIVE_JS = ROOT / "data" / "archive.js"
 
-# 五层外文免费 RSS 源头清单
+# 五层外文免费 RSS 源头清单（tuple: tier, name, url, fetch_fulltext）
+# 均衡覆盖：宏观/地缘、原油/大宗、AI/半导体、加密/密码学与金融市场
 RSS_FEEDS = [
-    ("L1 深度分析", "Financial Times", "https://www.ft.com/world?format=rss"),
-    ("L1 深度分析", "The Economist", "https://www.economist.com/finance-and-economics/rss.xml"),
-    ("L2 通讯社", "Reuters (via Google News)", "https://news.google.com/rss/search?q=site:reuters.com+(oil+OR+OPEC+OR+Hormuz+OR+geopolitics+OR+commodities)+when:3d&hl=en-US&gl=US&ceid=US:en"),
-    ("L2 通讯社", "Bloomberg (via Google News)", "https://news.google.com/rss/search?q=site:bloomberg.com+(crude+oil+OR+AI+energy+OR+Fed+OR+copper+OR+OPEC)+when:3d&hl=en-US&gl=US&ceid=US:en"),
-    ("L2 财经快讯", "CNBC Energy & World", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19836768"),
-    ("L2 财经快讯", "CNBC World", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362"),
-    ("L3 区域媒体", "Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml"),
-    ("L3 区域媒体", "The National (via Google News)", "https://news.google.com/rss/search?q=site:thenationalnews.com+(oil+OR+OPEC+OR+Iran+OR+AI+energy)+when:3d&hl=en-US&gl=US&ceid=US:en"),
-    ("L4 顶级智库", "CSIS", "https://www.csis.org/analysis/feed"),
-    ("L4 顶级智库", "Atlantic Council", "https://www.atlanticcouncil.org/feed/"),
-    ("L5 垂直数据", "OilPrice.com", "https://oilprice.com/rss/main"),
-    ("L5 垂直数据", "EIA Today in Energy", "https://www.eia.gov/rss/todayinenergy.xml"),
-    ("L5 垂直数据", "AI & Energy (via Google News)", "https://news.google.com/rss/search?q=(AI+data+center+energy+OR+natural+gas+OR+copper+OR+Pax+Silica)+when:3d&hl=en-US&gl=US&ceid=US:en"),
+    # L1 深度分析
+    ("L1 深度分析", "Financial Times World", "https://www.ft.com/world?format=rss", False),
+    ("L1 深度分析", "The Economist Finance", "https://www.economist.com/finance-and-economics/rss.xml", False),
+    # L2 通讯社与财经快讯（跨赛道均衡）
+    ("L2 通讯社", "Reuters Geo & Oil (Google News)", "https://news.google.com/rss/search?q=site:reuters.com+(oil+OR+OPEC+OR+Hormuz+OR+Iran+OR+geopolitics+OR+commodities)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
+    ("L2 通讯社", "Reuters AI & Crypto (Google News)", "https://news.google.com/rss/search?q=site:reuters.com+(AI+OR+bitcoin+OR+quantum+OR+cryptography+OR+semiconductor+OR+Fed)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
+    ("L2 通讯社", "Bloomberg Macro/AI/Crypto (Google News)", "https://news.google.com/rss/search?q=site:bloomberg.com+(oil+OR+AI+OR+bitcoin+OR+quantum+OR+Fed+OR+copper+OR+gold)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
+    ("L2 财经快讯", "CNBC Energy", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19836768", True),
+    ("L2 财经快讯", "CNBC Technology", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19854910", True),
+    ("L2 财经快讯", "CNBC Finance & Markets", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664", True),
+    # L3 区域与垂直行业媒体
+    ("L3 区域媒体", "Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml", True),
+    ("L3 区域媒体", "The National (Google News)", "https://news.google.com/rss/search?q=site:thenationalnews.com+(oil+OR+OPEC+OR+Iran+OR+AI)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
+    ("L3 科技/加密媒体", "CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/", True),
+    ("L3 科技/加密媒体", "TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/", True),
+    # L4 顶级智库
+    ("L4 顶级智库", "CSIS", "https://www.csis.org/analysis/feed", True),
+    ("L4 顶级智库", "Atlantic Council", "https://www.atlanticcouncil.org/feed/", True),
+    # L5 垂直行业与硬数据
+    ("L5 垂直数据", "OilPrice.com", "https://oilprice.com/rss/main", True),
+    ("L5 垂直数据", "EIA Today in Energy", "https://www.eia.gov/rss/todayinenergy.xml", True),
+    ("L5 垂直数据", "AI Quantum & Bitcoin (Google News)", "https://news.google.com/rss/search?q=(AI+cryptography+OR+quantum+bitcoin+OR+Anthropic+encryption+OR+AI+data+center+power)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
 ]
 
-SYSTEM_PROMPT = """你是一位服务于顶级宏观对冲基金与地缘研究团队的情报分析师。
-你的任务是基于提供给你的五层外文实时资讯素材（来自 FT、Economist、Reuters、Bloomberg、CNBC、Al Jazeera、The National、CSIS、Atlantic Council、OilPrice、EIA 等），筛选当日最值得深研的 2–3 个「多源交叉覆盖的细分热点」。
+SYSTEM_PROMPT = """你是一位服务于顶级宏观对冲基金与地缘科技研究团队的情报分析师。
+你的任务是基于提供给你的五层外文实时资讯与原文正文摘录，筛选当日最值得深研的 **2–3 个「多源交叉覆盖的细分热点」**（硬性要求至少 2 篇、最佳 3 篇）。
 
-核心选题原则（极其重要）：
-1. **领域范围**：聚焦「宏观/地缘」「AI」「大宗商品（尤其原油/能源/金属）」三大领域。
-2. **什么是“交叉热点”**：指**信源交叉（Multi-source Convergence）**，而不是强行把不同领域拼在一起！必须先将素材按**具体细分事件**聚类，优先挑选**同时被多家（≥ 3 家）不同外文源头、尤其是跨不同层级或不同立场（如通讯社 + 区域媒体 + 智库/垂直数据）共同报道的单一细分话题**。
-3. **切口要细、深挖透彻**：就像围绕“某一句关键表态 + 某次具体冲突/会议/政策”展开 6 源细读那样，聚焦具体细分事件，严禁写成泛泛的大行业综述，也严禁为了跨界而硬凑不相关的话题。
-4. **事实严谨**：所有数据、价格、人物姓名、机构观点必须严格基于提供的实时新闻素材，禁止编造；同一细分事件若不同外文口径存在差异，必须在 caveat 中并列说明，绝不强行合并。
-5. **输出格式**：全部使用简体中文撰写（专有名词、机构名、原话关键短语可保留英文对照），必须严格输出合法 JSON（不要包含 ```json 代码块围栏或额外解释文字）。
+核心原则（必须严格执行，违反即不合格）：
+1. **客观按多源交叉热度自然选题，不人为偏科**：
+   - 覆盖「宏观与地缘」「AI 前沿/密码学与比特币/算力」「大宗商品与能源」三大方向。
+   - 先对素材按**具体细分事件**聚类，优先挑选**同时被 ≥ 3 家不同外文源头共同报道的当日重大细分事件**（例如今天若 AI 破解加密/比特币安全、或美联储利率、或中东原油冲突同时成为多源热议焦点，必须如实入选，不要每天只写中东原油！）。
+2. **禁止空泛套话，每一条观点必须有具象化抓手与显著原文**：
+   - **KPI 卡与归档标签（`kpis` / `kpi_chips`）**：必须写**具体数字、价格、涨跌幅、百分比或明确时间/体量**（例如 `Brent $92.06 (+1.4%)`、`BTC $89,200 (-3.8%)`、`10Y 5.05%`、`SPR 1982年低位`），严禁写“海湾出口下滑”“油轮袭击风险”“AI电力缺口”这种没有数字的空泛词组！
+   - **03 不同观点（`views`，必须 4 条）**：
+     - `who`：**严禁**写“能源分析师”“市场观察派”“行业观察家”这类空洞泛称！必须写原文中**具名人物 + 机构**（如 `Fatih Birol · IEA 执行干事`、`Vitalik Buterin`、`Goldman Sachs 大宗团队`），若原文为匿名官员须注明媒体与身份（如 `Reuters 援引的 OPEC+ 核心代表`）。
+     - `excerpt`：**必填！**直接从素材正文中摘取 1–2 句**最显著、深刻、有体感的关键原话或核心论断**，格式为 `英文原句（精准中文译文）`，让读者一眼看到原文锋芒！
+     - `claim`（50–95 字）：深入拆解其底层逻辑与市场传导机制，绝不写 6 字口号。
+     - `basis`（40–80 字）：必须落到具体的数字、法案名、库存/价格变化、技术论文或历史先例。
+   - **04 依据（`versus_left` / `versus_right`）**：要点必须带具体诉求、数字或机制，`note` 必须引用原文关键表态或数据佐证。
+3. **事实严谨、口径透明**：所有数据、人名、英文原句与 URL 必须严格来自提供的素材，禁止编造；同一事件不同外文口径差异必须在 `caveat` 并列说明。
+4. **输出格式**：全部使用简体中文撰写（专有名词、机构名与关键英文原句保留对照），必须严格输出合法 JSON（不要包含 ```json 围栏或多余文字）。
 """
 
 
@@ -66,8 +80,45 @@ def strip_html(text: str) -> str:
     return re.sub(r"\s+", " ", clean).strip()
 
 
-def fetch_single_feed(feed_tuple: tuple[str, str, str]) -> list[dict]:
-    tier, name, url = feed_tuple
+def extract_article_body(url: str, max_chars: int = 1800) -> str:
+    """轻量抓取非付费墙文章的 <p> 正文段落，提取具名人物、硬数据与显著原话。"""
+    if not url or not url.startswith("http"):
+        return ""
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+            "Accept-Language": "en-US,en;q=0.9",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=7) as resp:
+            ctype = resp.headers.get("Content-Type", "")
+            if "html" not in ctype.lower():
+                return ""
+            raw = resp.read(280_000).decode("utf-8", errors="ignore")
+        raw = re.sub(r"<(script|style|noscript|nav|footer|header|aside)[^>]*>.*?</\1>", " ", raw, flags=re.S | re.I)
+        paras = re.findall(r"<p[^>]*>(.*?)</p>", raw, flags=re.S | re.I)
+        good: list[str] = []
+        total = 0
+        for p in paras:
+            t = strip_html(p)
+            if len(t) < 45:
+                continue
+            low = t.lower()
+            if any(skip in low for skip in ("cookie", "subscribe", "sign up", "all rights reserved", "privacy policy", "javascript", "newsletter")):
+                continue
+            good.append(t)
+            total += len(t)
+            if total >= max_chars:
+                break
+        return " ".join(good)[:max_chars]
+    except Exception:
+        return ""
+
+
+def fetch_single_feed(feed_tuple: tuple[str, str, str, bool]) -> list[dict]:
+    tier, name, url, allow_fulltext = feed_tuple
     req = urllib.request.Request(
         url,
         headers={
@@ -79,9 +130,8 @@ def fetch_single_feed(feed_tuple: tuple[str, str, str]) -> list[dict]:
         with urllib.request.urlopen(req, timeout=8) as resp:
             raw = resp.read()
         root = ET.fromstring(raw)
-        # 兼容 RSS 2.0 (<item>) 与 Atom (<entry>)
         entries = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
-        for entry in entries[:6]:
+        for entry in entries[:4]:
             title_el = entry.find("title")
             if title_el is None:
                 title_el = entry.find("{http://www.w3.org/2005/Atom}title")
@@ -91,10 +141,17 @@ def fetch_single_feed(feed_tuple: tuple[str, str, str]) -> list[dict]:
             pub_el = entry.find("pubDate")
             if pub_el is None:
                 pub_el = entry.find("{http://www.w3.org/2005/Atom}updated")
+            link_el = entry.find("link")
+            if link_el is None:
+                link_el = entry.find("{http://www.w3.org/2005/Atom}link")
 
             title = strip_html(title_el.text if title_el is not None else "")
-            desc = strip_html(desc_el.text if desc_el is not None else "")[:280]
+            desc = strip_html(desc_el.text if desc_el is not None else "")[:380]
             pub = strip_html(pub_el.text if pub_el is not None else "")[:32]
+            link = ""
+            if link_el is not None:
+                link = (link_el.text or link_el.attrib.get("href") or "").strip()
+
             if title:
                 items.append({
                     "tier": tier,
@@ -102,6 +159,9 @@ def fetch_single_feed(feed_tuple: tuple[str, str, str]) -> list[dict]:
                     "title": title,
                     "summary": desc,
                     "published": pub,
+                    "url": link,
+                    "allow_fulltext": allow_fulltext,
+                    "body": "",
                 })
     except Exception as exc:
         print(f"[rss] 跳过 {name}: {exc}", file=sys.stderr)
@@ -110,30 +170,44 @@ def fetch_single_feed(feed_tuple: tuple[str, str, str]) -> list[dict]:
 
 def harvest_five_tier_news() -> str:
     all_items: list[dict] = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
         for batch in pool.map(fetch_single_feed, RSS_FEEDS):
             all_items.extend(batch)
 
-    print(f"[rss] 共抓取五层外文资讯 {len(all_items)} 条")
-    lines = []
-    for idx, it in enumerate(all_items[:60], 1):
-        lines.append(
-            f"{idx}. [{it['tier']} | {it['source']} | {it['published']}] {it['title']} — {it['summary']}"
+    fulltext_targets = [it for it in all_items if it["allow_fulltext"] and it["url"]][:28]
+
+    def enrich(item: dict) -> None:
+        item["body"] = extract_article_body(item["url"], max_chars=1700)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+        list(pool.map(enrich, fulltext_targets))
+
+    enriched_count = sum(1 for it in fulltext_targets if it["body"])
+    print(f"[rss] 共抓取五层外文资讯 {len(all_items)} 条，成功提取原文正文 {enriched_count}/{len(fulltext_targets)} 篇")
+
+    blocks = []
+    for idx, it in enumerate(all_items[:65], 1):
+        snippet = it["body"] if it["body"] else it["summary"]
+        url_part = f" | URL: {it['url']}" if it["url"] else ""
+        blocks.append(
+            f"{idx}. [{it['tier']} | {it['source']} | {it['published']}{url_part}]\n"
+            f"   标题: {it['title']}\n"
+            f"   内容: {snippet}"
         )
-    return "\n".join(lines)
+    return "\n\n".join(blocks)
 
 
 def build_user_prompt(target_date: str, focus: str, news_digest: str) -> str:
-    return f"""今天是 {target_date}。本期重点关注方向：{focus}
+    return f"""今天是 {target_date}。本期关注范围：{focus}
 
-以下是刚刚从五层外文信源实时抓取的最新资讯素材（共 {len(news_digest.splitlines())} 条）：
+以下是刚刚从五层外文信源实时抓取的资讯与原文正文素材：
 ---
 {news_digest}
 ---
 
-请严格基于以上真实素材，先按具体细分事件聚类，挑出被最多外文源头交叉覆盖的 2–3 个细分热点（默认 3 个，若当天高质量多源重叠事件仅 2 个则输出 2 个；id 依次为 "t1", "t2", "t3"，num 依次为 "01", "02", "03"），严格按以下 JSON 结构返回：
+请严格基于以上真实素材，先按具体细分事件聚类，客观挑出当日被最多外文源头交叉覆盖的 **2–3 个细分热点**（**必须至少 2 篇、建议 3 篇**；如素材中出现 AI/密码学/比特币安全、美联储宏观、中东原油等重大多源热点，务必均衡覆盖，不要偏科单一领域；id 依次为 "t1", "t2", "t3"，num 依次为 "01", "02", "03"），严格按以下 JSON 结构返回：
 {{
-  "focus_summary": "一句话概括本期多源聚焦的细分热点主线（20-35字）",
+  "focus_summary": "一句话概括本期多源聚焦的 2–3 个细分热点主线（20-40字）",
   "topics": [
     {{
       "id": "t1",
@@ -142,34 +216,41 @@ def build_user_prompt(target_date: str, focus: str, news_digest: str) -> str:
       "tags": ["地缘", "原油"],
       "crossLabel": "地缘/原油 · 5源交叉",
       "title": "具体细分事件主标题：核心博弈或分歧副标题",
-      "sub": "围绕……（具体细分事件），综合 Reuters、Bloomberg、Al Jazeera、OilPrice 等多源细读。",
-      "verdict": "一句话结论（80-130字，直接给出定性判断与外文真正分歧点）",
+      "sub": "围绕……（具体细分事件），综合 Reuters、CNBC、Al Jazeera、OilPrice 等多源细读。",
+      "verdict": "一句话结论（90-140字，直接给出定性判断与外文真正分歧点）",
       "quote": {{
-        "text": "最具代表性的原话或核心报道判断",
-        "src": "人物/机构 · 日期 · 转引自某媒体"
+        "text": "最具代表性的原文核心原话（英文原句 + 中文翻译）",
+        "src": "具名人物/机构 · 日期 · 转引自某媒体"
       }},
-      "baseline_intro": "事实基线综述段落（80-150字）",
+      "baseline_intro": "事实基线综述段落（100-160字，点明关键时间线、具体价格/数据与触发事件）",
       "kpis": [
-        {{"k": "指标名", "v": "核心数值", "d": "一句话补充说明", "src": "信源名", "warn": true, "tone": "up"}}
+        {{"k": "具体指标名", "v": "必须带具体数字/价格/百分比", "d": "一句话补充说明", "src": "信源名", "warn": true, "tone": "up"}}
       ],
       "caveat": "口径差异声明（说明不同媒体/时点口径或纸面与实物背离）",
       "consensus_lead": "共识引导语",
       "consensus": [
-        {{"bold": "共识核心句。", "detail": "展开说明。"}}
+        {{"bold": "共识核心句。", "detail": "展开说明（35-65字，含具体机构、数字或事实）。"}}
       ],
-      "views_lead": "分歧引导语",
+      "views_lead": "分歧引导语（点明各方争论的唯一核心轴）",
       "views": [
-        {{"stance": "立场短标签", "who": "人物/机构", "claim": "核心主张", "basis": "支撑依据", "src": "信源"}}
+        {{
+          "stance": "立场短标签（6-10字）",
+          "who": "具名人物 · 所属机构（严禁写“市场分析师”“行业观察家”）",
+          "excerpt": "直接摘录文章里 1–2 句最显著深刻的英文原话（附精准中文译文），45-120字",
+          "claim": "对该立场的深度拆解与传导逻辑（55-95字）",
+          "basis": "具体数据、法案/论文名、价格涨跌或历史先例依据（45-80字）",
+          "src": "信源名"
+        }}
       ],
       "versus_title": "核心博弈对照——A方 vs B方",
-      "versus_left": {{"title": "左方诉求/多空一方", "items": ["要点1", "要点2", "要点3"], "note": "补充注释"}},
-      "versus_right": {{"title": "右方诉求/多空另一方", "items": ["要点1", "要点2", "要点3"], "note": "补充注释"}},
-      "controversy": "一个关键事实争议（60-120字，如无则留空字符串）",
+      "versus_left": {{"title": "左方诉求/多空一方", "items": ["带具体条件或数字的要点1", "要点2", "要点3"], "note": "摘引原文关键表态或硬数据佐证（45-85字）"}},
+      "versus_right": {{"title": "右方诉求/多空另一方", "items": ["带具体条件或数字的要点1", "要点2", "要点3"], "note": "摘引原文关键表态或硬数据佐证（45-85字）"}},
+      "controversy": "一个关键的事实或口径争议（70-130字，点名矛盾双方与具体原话）",
       "split_lead": "多空压力测试引导语",
       "support_title": "支撑「某主流判断」",
-      "support": [{{"h": "支撑标题", "p": "具体论据"}}],
+      "support": [{{"h": "支撑标题", "p": "具体论据与数据（45-80字）"}}],
       "contra_title": "反证「另一面风险」",
-      "contra": [{{"h": "反证标题", "p": "具体论据"}}],
+      "contra": [{{"h": "反证标题", "p": "具体论据与数据（45-80字）"}}],
       "paths_lead": "三条核心演化路径引导语",
       "paths": [
         {{
@@ -177,25 +258,26 @@ def build_user_prompt(target_date: str, focus: str, news_digest: str) -> str:
           "title": "路径名称",
           "likely": true,
           "who": "主张机构/派别",
-          "trigger": "触发条件",
+          "trigger": "具体触发条件",
           "mechanism": "传导机制",
           "end": "终点状态",
-          "flaw": "成立依赖/脆弱点"
+          "flaw": "成立依赖/脆弱点（45-80字）"
         }}
       ],
       "sources": [
-        {{"tier": "L2 通讯社", "name": "Reuters / Bloomberg", "contrib": "具体贡献了什么信息"}}
+        {{"tier": "L2 财经快讯", "name": "CNBC — 文章短标题", "url": "素材中真实URL（没有则留空字符串）", "contrib": "具体贡献了哪条数据、人物原话或观点"}}
       ],
-      "kpi_chips": ["归档卡片短KPI 1", "归档卡片短KPI 2", "归档卡片短KPI 3"]
+      "kpi_chips": ["必须带数字的短KPI 1（如 Brent $92.06）", "带数字的短KPI 2", "带数字的短KPI 3"]
     }}
   ]
 }}
 
-要求：
+硬性质量红线：
+- topics 数量必须是 2 或 3（绝不能只返回 1 篇）。
 - tags 只能从 ["地缘", "原油", "宏观", "AI", "大宗商品"] 中选择 1-3 个最贴合该细分事件的标签。
-- crossLabel 格式为「所属细分赛道 · N源交叉」（N 为该话题实际交叉覆盖的独立外文源头数量）。
-- kpis 固定 4 项；tone 可为 "up"、"ok" 或 ""。
-- consensus 3-4 条；views 4 条；support 与 contra 各 2-3 条；paths 3 条（仅 1 条 likely=true）；sources 4-6 条（务必列出实际交叉报道该细分事件的多家不同层级源头）。
+- crossLabel 格式为「所属细分赛道 · N源交叉」。
+- `views` 必须 4 条，每条必须有高质量的 `excerpt`（摘自素材原文的具体深刻中英对照原句）和具体的 `who`（具名人物或明确官方/机构）。
+- kpis 固定 4 项且尽量含具体数字/价格/百分比；consensus 3-4 条；support 与 contra 各 2-3 条；paths 3 条（仅 1 条 likely=true）；sources 4-6 条。
 """
 
 
@@ -230,15 +312,25 @@ def render_topic_html(t: dict, target_date: str, is_first: bool) -> str:
         f"""        <li><strong>{esc(c.get('bold', ''))}</strong>{esc(c.get('detail', ''))}</li>"""
         for c in t.get("consensus", [])
     )
-    views_html = "\n".join(
-        f"""        <div class="view">
+
+    view_cards = []
+    for v in t.get("views", []):
+        excerpt_text = (v.get("excerpt") or "").strip().strip('“”"')
+        excerpt_html = (
+            f'          <blockquote class="v-excerpt">“{esc(excerpt_text)}”</blockquote>\n'
+            if excerpt_text
+            else ""
+        )
+        view_cards.append(
+            f"""        <div class="view">
           <span class="stance">{esc(v.get('stance', ''))}</span>
           <div class="who">{esc(v.get('who', ''))}</div>
-          <p class="claim">{esc(v.get('claim', ''))}</p>
+{excerpt_html}          <p class="claim">{esc(v.get('claim', ''))}</p>
           <div class="basis"><b>依据：</b>{esc(v.get('basis', ''))}<span class="src-tag">{esc(v.get('src', ''))}</span></div>
         </div>"""
-        for v in t.get("views", [])
-    )
+        )
+    views_html = "\n".join(view_cards)
+
     vl = t.get("versus_left", {})
     vr = t.get("versus_right", {})
     vl_items = "\n".join(f"            <li>{esc(x)}</li>" for x in vl.get("items", []))
@@ -272,12 +364,23 @@ def render_topic_html(t: dict, target_date: str, is_first: bool) -> str:
       </div>"""
         for p in t.get("paths", [])
     )
-    sources_html = "\n".join(
-        f"""        <li><span class="tier-badge">{esc(s.get('tier', ''))}</span><strong>{esc(s.get('name', ''))}</strong>（{esc(s.get('contrib', ''))}）</li>"""
-        for s in t.get("sources", [])
-    )
+
+    source_lis = []
+    for s in t.get("sources", []):
+        s_url = (s.get("url") or "").strip()
+        s_name = esc(s.get("name", ""))
+        name_html = (
+            f'<a href="{esc(s_url)}" target="_blank" rel="noopener noreferrer"><strong>{s_name}</strong></a>'
+            if s_url.startswith("http")
+            else f"<strong>{s_name}</strong>"
+        )
+        source_lis.append(
+            f"""        <li><span class="tier-badge">{esc(s.get('tier', ''))}</span>{name_html}（{esc(s.get('contrib', ''))}）</li>"""
+        )
+    sources_html = "\n".join(source_lis)
 
     q = t.get("quote", {})
+    q_text = (q.get("text") or "").strip().strip('“”"')
     return f"""
 <div id="{tid}" class="topic-panel{active}">
   <header class="mast">
@@ -311,7 +414,7 @@ def render_topic_html(t: dict, target_date: str, is_first: bool) -> str:
     <section id="{tid}-s1">
       <div class="sec-head"><span class="sec-num">1</span><h2>事实基线</h2></div>
       <blockquote class="quote">
-        <p>“{esc(q.get('text', ''))}”</p>
+        <p>“{esc(q_text)}”</p>
         <span class="src">{esc(q.get('src', ''))}</span>
       </blockquote>
       <p>{esc(t.get('baseline_intro', ''))}</p>
@@ -382,20 +485,40 @@ def render_topic_html(t: dict, target_date: str, is_first: bool) -> str:
 
     <section id="{tid}-s7">
       <div class="sec-head"><span class="sec-num">7</span><h2>来源</h2></div>
-      <p class="sec-lead">按五层源头库归类，标注每篇信源的具体贡献。</p>
+      <p class="sec-lead">按五层源头库归类，标注每篇信源的具体贡献与原文链接。</p>
       <ol class="sources">
 {sources_html}
       </ol>
-      <footer class="note">本篇由云端定时简报流水线于 {esc(target_date)} 生成，多源口径并列呈现，仅供研究参考。</footer>
+      <footer class="note">本篇由云端定时简报流水线于 {esc(target_date)} 细读多源外文正文后生成，不同口径并列呈现，仅供研究参考。</footer>
     </section>
   </div></main>
 </div>"""
 
 
+EXTRA_CSS = """
+  /* ===== 观点卡片原文金句摘录块 ===== */
+  .view blockquote.v-excerpt {
+    margin: 4px 0 6px;
+    padding: 8px 12px;
+    background: var(--paper);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 6px 6px 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--navy-2);
+    font-style: italic;
+  }
+  ol.sources a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+  ol.sources a:hover { color: var(--rust); }
+"""
+
+
 def render_full_html(payload: dict, target_date: str) -> str:
     ref_html = (BRIEFINGS_DIR / "2026-12-01.html").read_text(encoding="utf-8")
-    style_match = re.search(r"<style>.*?</style>", ref_html, re.S)
-    style_block = style_match.group(0) if style_match else ""
+    style_match = re.search(r"<style>(.*?)</style>", ref_html, re.S)
+    base_css = style_match.group(1) if style_match else ""
+    if "v-excerpt" not in base_css:
+        base_css = base_css + EXTRA_CSS
 
     topics = payload.get("topics", [])
     tabs_html = "\n".join(
@@ -411,8 +534,8 @@ def render_full_html(payload: dict, target_date: str) -> str:
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>宏观·地缘·原油·AI 外文深度简报 · {esc(target_date)}</title>
-{style_block}
+<title>宏观·地缘·AI·大宗 外文深度简报 · {esc(target_date)}</title>
+<style>{base_css}</style>
 </head>
 <body>
 
@@ -420,7 +543,7 @@ def render_full_html(payload: dict, target_date: str) -> str:
   <div class="wrap topbar-inner">
     <div class="brand-wrap">
       <a class="back-link" href="../index.html">← 归档主页</a>
-      <div class="brand">MACRO · GEO · OIL · AI <span>// {esc(target_date)}</span></div>
+      <div class="brand">MACRO · GEO · AI · OIL <span>// {esc(target_date)}</span></div>
     </div>
     <div class="topic-tabs" role="tablist">
 {tabs_html}
@@ -480,7 +603,7 @@ def render_markdown(payload: dict, target_date: str) -> str:
         "themes: [地缘政治, 原油, 宏观, AI, 大宗商品]",
         "---",
         "",
-        f"# 宏观·地缘·原油·AI 每日深度简报（{target_date}）",
+        f"# 宏观·地缘·AI·大宗 每日深度简报（{target_date}）",
         "",
         f"> {payload.get('focus_summary', '')}",
         "",
@@ -489,7 +612,7 @@ def render_markdown(payload: dict, target_date: str) -> str:
         lines.extend([
             "---", "",
             f"## 热点 {t.get('num', '')}：{t.get('title', '')}", "",
-            f"- **交叉标签**：`{t.get('crossLabel', '')}`",
+            f"- **多源标签**：`{t.get('crossLabel', '')}`",
             f"- **一句话结论**：{t.get('verdict', '')}", "",
             "### 01 事实基线",
             f"> “{t.get('quote', {}).get('text', '')}” —— {t.get('quote', {}).get('src', '')}", "",
@@ -502,12 +625,13 @@ def render_markdown(payload: dict, target_date: str) -> str:
             lines.append(f"{idx}. **{c.get('bold', '')}** {c.get('detail', '')}")
         lines.extend(["", "### 03 不同观点"])
         for v in t.get("views", []):
-            lines.append(f"- **{v.get('who', '')}（{v.get('stance', '')}）**：{v.get('claim', '')} 依据：{v.get('basis', '')}（{v.get('src', '')}）")
+            ex = f"\n  > 原文摘录：“{v.get('excerpt', '')}”" if v.get("excerpt") else ""
+            lines.append(f"- **{v.get('who', '')}（{v.get('stance', '')}）**：{v.get('claim', '')}{ex}\n  - 依据：{v.get('basis', '')}（{v.get('src', '')}）")
         lines.extend(["", "### 04 依据（核心博弈对照）"])
         vl = t.get("versus_left", {})
         vr = t.get("versus_right", {})
-        lines.append(f"- **{vl.get('title', '')}**：" + "；".join(vl.get("items", [])))
-        lines.append(f"- **{vr.get('title', '')}**：" + "；".join(vr.get("items", [])))
+        lines.append(f"- **{vl.get('title', '')}**：" + "；".join(vl.get("items", [])) + (f"（注：{vl.get('note')}）" if vl.get("note") else ""))
+        lines.append(f"- **{vr.get('title', '')}**：" + "；".join(vr.get("items", [])) + (f"（注：{vr.get('note')}）" if vr.get("note") else ""))
         lines.extend(["", "### 05 最大支撑与反证"])
         lines.append("- **支撑**：" + "；".join(f"{i.get('h', '')}（{i.get('p', '')}）" for i in t.get("support", [])))
         lines.append("- **反证**：" + "；".join(f"{i.get('h', '')}（{i.get('p', '')}）" for i in t.get("contra", [])))
@@ -520,7 +644,9 @@ def render_markdown(payload: dict, target_date: str) -> str:
             )
         lines.extend(["", "### 07 来源"])
         for s in t.get("sources", []):
-            lines.append(f"- `[{s.get('tier', '')}]` **{s.get('name', '')}**：{s.get('contrib', '')}")
+            u = (s.get("url") or "").strip()
+            name_md = f"[{s.get('name', '')}]({u})" if u.startswith("http") else f"**{s.get('name', '')}**"
+            lines.append(f"- `[{s.get('tier', '')}]` {name_md}：{s.get('contrib', '')}")
         lines.append("")
     return "\n".join(lines)
 
@@ -546,7 +672,7 @@ def update_archive_js(payload: dict, target_date: str) -> None:
     new_entry = {
         "date": target_date,
         "issue": issue_label,
-        "focus": payload.get("focus_summary", "宏观/地缘 × AI × 大宗商品交叉热点"),
+        "focus": payload.get("focus_summary", "宏观/地缘、AI/加密安全、大宗商品多源交叉热点"),
         "file": f"briefings/{target_date}.html",
         "markdown": f"briefings/{target_date}.md",
         "topics": [
@@ -554,7 +680,7 @@ def update_archive_js(payload: dict, target_date: str) -> None:
                 "id": t["id"],
                 "num": t["num"],
                 "title": t["title"],
-                "tags": t.get("tags", ["地缘", "原油"]),
+                "tags": t.get("tags", ["地缘", "宏观"]),
                 "crossLabel": t.get("crossLabel", ""),
                 "verdict": t.get("verdict", ""),
                 "kpis": t.get("kpi_chips", [f"{k.get('k','')} {k.get('v','')}" for k in t.get("kpis", [])[:3]]),
@@ -574,7 +700,6 @@ def discover_candidate_models(client: genai.Client, preferred: str | None) -> li
     candidates: list[str] = []
     if preferred:
         candidates.append(preferred)
-    # 优先尝试当前轻量/高额度 Flash 系列
     defaults = [
         "gemini-3.8-flash-lite",
         "gemini-3.8-flash",
@@ -587,7 +712,6 @@ def discover_candidate_models(client: genai.Client, preferred: str | None) -> li
         if m not in candidates:
             candidates.append(m)
 
-    # 动态探测账号下支持 generateContent 的其余可用模型
     try:
         discovered = []
         for m in client.models.list():
@@ -641,7 +765,10 @@ def main() -> None:
 
     tz_cn = dt.timezone(dt.timedelta(hours=8))
     target_date = os.environ.get("BRIEFING_DATE", "").strip() or dt.datetime.now(tz_cn).strftime("%Y-%m-%d")
-    focus = os.environ.get("BRIEFING_FOCUS", "").strip() or "宏观/地缘、AI、大宗商品（优先筛选多家外文源头交叉覆盖的原油与地缘细分事件）"
+    focus = (
+        os.environ.get("BRIEFING_FOCUS", "").strip()
+        or "全球宏观与地缘、AI前沿（含密码学/比特币安全/算力）、大宗商品与能源——严格按外文多源交叉热度自然筛选2-3个细分热点"
+    )
     preferred_model = os.environ.get("GEMINI_MODEL", "").strip() or None
     skip_if_exists = os.environ.get("SKIP_IF_EXISTS", "").strip().lower() == "true"
 
@@ -649,7 +776,7 @@ def main() -> None:
         print(f"[macro-briefings] {target_date} 简报已存在，本次定时兜底自动跳过。")
         return
 
-    print(f"[macro-briefings] 正在生成 {target_date} 简报 | 关注方向: {focus}")
+    print(f"[macro-briefings] 正在生成 {target_date} 简报 | 关注范围: {focus}")
     news_digest = harvest_five_tier_news()
     if not news_digest.strip():
         raise RuntimeError("五层外文 RSS 源均未返回数据，请检查网络连通性。")

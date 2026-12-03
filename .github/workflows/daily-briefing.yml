@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       focus:
-        description: "本期重点关注领域（留空默认：宏观/地缘、AI、大宗商品中多源交叉覆盖的细分热点，优先原油与能源）"
+        description: "本期重点关注领域（留空默认：全球宏观/地缘、AI前沿与密码/比特币安全、大宗商品——按外文多源交叉热度自然筛选2-3篇）"
         required: false
-        default: "宏观/地缘、AI、大宗商品（优先筛选多家外文源头交叉覆盖的原油与地缘细分事件）"
+        default: "全球宏观与地缘、AI前沿（含密码学/比特币安全/算力）、大宗商品与能源——严格按外文多源交叉热度自然筛选2-3个细分热点"
       date:
         description: "指定日期 YYYY-MM-DD（留空默认当前北京时间日期）"
         required: false
