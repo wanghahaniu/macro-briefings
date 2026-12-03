@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>宏观地缘 · 黄金 · 铝市 · 碳酸锂 | 四板块独立日更研究总站</title>
+<title>宏观·地缘·AI·大宗 外文深度简报站</title>
 <style>
   :root {
     --ink: #1c1917;
@@ -16,12 +16,6 @@
     --rust: #9c3b24;
     --rust-soft: #f8efe9;
     --gold: #c9a27a;
-    --gold-deep: #b88214;
-    --gold-soft: #fdf6e7;
-    --cyan-deep: #0369a1;
-    --cyan-soft: #eef8fe;
-    --purple-deep: #6d28d9;
-    --purple-soft: #f3efff;
     --line: #e6e1d8;
     --chip: #efece6;
     --support: #1f4d3a;
@@ -34,29 +28,29 @@
     background: var(--paper);
     color: var(--ink);
     font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-    font-size: 15px;
+    font-size: 15.5px;
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
   /* ===== 顶部刊头 ===== */
   header.hero {
     background: var(--navy);
     color: #f4f1ea;
-    padding: 36px 0 30px;
+    padding: 44px 0 36px;
     border-bottom: 3px solid var(--rust);
   }
   .hero-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     flex-wrap: wrap;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
   .eyebrow {
-    font-size: 11.5px;
+    font-size: 12px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--gold);
@@ -65,8 +59,7 @@
   }
   .view-switch {
     display: flex;
-    gap: 7px;
-    flex-wrap: wrap;
+    gap: 8px;
   }
   .view-btn {
     appearance: none;
@@ -83,64 +76,56 @@
   }
   .view-btn:hover { border-color: var(--gold); color: #fff; }
   .view-btn.active { background: var(--rust); border-color: var(--rust); color: #fff; }
-  .view-btn[data-view="goldView"].active { background: #b88214; border-color: #b88214; color: #fff; }
-  .view-btn[data-view="aluminumView"].active { background: #0369a1; border-color: #0369a1; color: #fff; }
-  .view-btn[data-view="lithiumView"].active { background: #6d28d9; border-color: #6d28d9; color: #fff; }
 
   header.hero h1 {
-    font-size: 28px;
+    font-size: 30px;
     line-height: 1.28;
-    margin: 0 0 8px;
+    margin: 0 0 10px;
     font-weight: 750;
     letter-spacing: -0.01em;
   }
   .hero-sub {
     color: #b7c0c8;
-    font-size: 14.5px;
-    margin: 0 0 20px;
-    max-width: 820px;
+    font-size: 15px;
+    margin: 0 0 22px;
+    max-width: 780px;
   }
   .hero-stats {
     display: flex;
-    gap: 12px;
+    gap: 14px;
     flex-wrap: wrap;
   }
   .stat-pill {
     background: rgba(255,255,255,0.06);
     border: 1px solid rgba(255,255,255,0.12);
     border-radius: 8px;
-    padding: 7px 13px;
-    font-size: 12.5px;
+    padding: 8px 14px;
+    font-size: 13px;
     color: #dce2e8;
-    cursor: pointer;
-    transition: border-color 0.15s;
   }
-  .stat-pill:hover { border-color: var(--gold); }
-  .stat-pill b { color: var(--gold); font-size: 14px; margin-right: 4px; font-variant-numeric: tabular-nums; }
-  .stat-pill .dot-r { color: #f87171; }
-  .stat-pill .dot-g { color: #f0c451; }
-  .stat-pill .dot-c { color: #7dd3fc; }
-  .stat-pill .dot-p { color: #c4b5fd; }
+  .stat-pill b { color: var(--gold); font-size: 15px; margin-right: 4px; font-variant-numeric: tabular-nums; }
 
-  /* ===== 工具栏 ===== */
+  /* ===== 筛选条 ===== */
   .toolbar {
     background: var(--card);
     border-bottom: 1px solid var(--line);
     position: sticky;
     top: 0;
     z-index: 10;
-    display: none;
   }
-  .toolbar.visible { display: block; }
   .toolbar-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
-    padding: 11px 0;
+    padding: 12px 0;
   }
-  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
   .f-pill {
     appearance: none;
     border: 1px solid var(--line);
@@ -168,140 +153,12 @@
   }
   .search-box:focus { border-color: var(--navy); background: #fff; }
 
-  /* ===== 主视图 ===== */
-  .main-view { display: none; padding: 28px 0 64px; }
+  /* ===== 主视图切换 ===== */
+  .main-view { display: none; padding: 32px 0 72px; }
   .main-view.active { display: block; }
 
-  /* ===== 今日三板块总览 ===== */
-  .pillar-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
-    margin-bottom: 24px;
-  }
-  .pillar-card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    border-top: 4px solid var(--navy);
-    box-shadow: 0 4px 16px rgba(28,39,51,0.04);
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
-  }
-  .pillar-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 26px rgba(28,39,51,0.08);
-  }
-  .pillar-card.macro { border-top-color: var(--rust); }
-  .pillar-card.gold { border-top-color: var(--gold-deep); }
-  .pillar-card.aluminum { border-top-color: var(--cyan-deep); }
-  .pillar-card.lithium { border-top-color: var(--purple-deep); }
-
-  .p-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  .p-badge {
-    font-size: 12px;
-    font-weight: 800;
-    padding: 3px 10px;
-    border-radius: 99px;
-  }
-  .p-badge.macro { background: var(--rust-soft); color: var(--rust); }
-  .p-badge.gold { background: var(--gold-soft); color: var(--gold-deep); }
-  .p-badge.aluminum { background: var(--cyan-soft); color: var(--cyan-deep); }
-  .p-badge.lithium { background: var(--purple-soft); color: var(--purple-deep); }
-  .p-date { font-size: 12.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-
-  .p-title {
-    font-size: 16.5px;
-    line-height: 1.45;
-    font-weight: 750;
-    color: var(--navy);
-    margin: 0 0 12px;
-  }
-  .p-kpis {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-  .p-kpi {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 8px 10px;
-  }
-  .p-kpi .kv { font-size: 15px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
-  .p-kpi .kl { font-size: 11.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
-  .p-summary {
-    font-size: 13.5px;
-    color: var(--muted);
-    margin: 0 0 16px;
-    flex: 1;
-  }
-  .p-summary b { color: var(--ink); }
-  .p-actions {
-    border-top: 1px dashed var(--line);
-    padding-top: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-  }
-  .btn-read {
-    text-decoration: none;
-    font-weight: 700;
-    color: #fff;
-    background: var(--navy);
-    padding: 6px 13px;
-    border-radius: 8px;
-    transition: opacity 0.15s;
-  }
-  .btn-read:hover { opacity: 0.88; }
-  .btn-read.macro { background: var(--rust); }
-  .btn-read.gold { background: var(--gold-deep); }
-  .btn-read.aluminum { background: var(--cyan-deep); }
-  .btn-read.lithium { background: var(--purple-deep); }
-  .btn-archive {
-    background: none;
-    border: none;
-    font-family: inherit;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--muted);
-    cursor: pointer;
-    padding: 4px 2px;
-  }
-  .btn-archive:hover { color: var(--navy); text-decoration: underline; }
-
-  .decouple-note {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-left: 4px solid var(--navy);
-    border-radius: 0 10px 10px 0;
-    padding: 14px 18px;
-    font-size: 13.5px;
-    color: var(--muted);
-  }
-  .decouple-note b { color: var(--navy); }
-  .decouple-note code {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    padding: 1px 6px;
-    border-radius: 4px;
-    font-size: 12.5px;
-    color: var(--ink);
-  }
-
-  /* ===== 宏观地缘归档 ===== */
-  .issue-block { margin-bottom: 34px; }
+  /* ===== 按期归档 ===== */
+  .issue-block { margin-bottom: 36px; }
   .issue-head {
     display: flex;
     align-items: baseline;
@@ -310,24 +167,42 @@
     flex-wrap: wrap;
     border-bottom: 2px solid var(--navy);
     padding-bottom: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
-  .issue-date-wrap { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  .issue-date { font-size: 21px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
-  .issue-num { font-size: 12px; font-weight: 700; background: var(--rust); color: #fff; padding: 2px 8px; border-radius: 4px; }
-  .issue-num.gold { background: var(--gold-deep); }
-  .issue-num.aluminum { background: var(--cyan-deep); }
-  .issue-num.lithium { background: var(--purple-deep); }
+  .issue-date-wrap { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .issue-date {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .issue-num {
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--rust);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
   .issue-focus { font-size: 14px; color: var(--muted); }
-  .issue-open { text-decoration: none; font-size: 13.5px; font-weight: 700; color: var(--rust); }
+  .issue-open {
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--rust);
+  }
   .issue-open:hover { text-decoration: underline; }
 
-  .topic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
   .topic-card {
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 18px;
+    padding: 20px;
     display: flex;
     flex-direction: column;
     transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
@@ -339,121 +214,65 @@
     border-color: var(--navy-2);
     box-shadow: 0 8px 24px rgba(28, 39, 51, 0.08);
   }
-  .tc-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-  .tc-num { font-size: 12px; font-weight: 800; color: var(--rust); }
-  .tc-cross { font-size: 11.5px; font-weight: 700; color: var(--navy-2); background: var(--chip); padding: 2px 8px; border-radius: 99px; }
-  .tc-title { font-size: 16.5px; line-height: 1.42; font-weight: 750; color: var(--navy); margin: 0 0 8px; }
-  .tc-verdict { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; flex: 1; }
-  .tc-kpis { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .kpi-chip { font-size: 11.5px; font-weight: 600; color: var(--ink); background: var(--paper); border: 1px solid var(--line); padding: 2px 8px; border-radius: 4px; }
-  .tc-foot { border-top: 1px dashed var(--line); padding-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--faint); }
-  .tc-foot span.go { color: var(--rust); font-weight: 700; }
-
-  /* ===== 黄金 / 铝独立归档卡片 ===== */
-  .desk-card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 22px 24px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 16px rgba(28,39,51,0.04);
-  }
-  .desk-top {
+  .tc-meta {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--line);
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
   }
-  .desk-bias {
+  .tc-num {
     font-size: 12px;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 99px;
-    background: var(--chip);
-    color: var(--navy);
+    font-weight: 800;
+    color: var(--rust);
+    font-variant-numeric: tabular-nums;
   }
-  .desk-headline {
-    font-size: 18px;
+  .tc-cross {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--navy-2);
+    background: var(--chip);
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+  .tc-title {
+    font-size: 17px;
+    line-height: 1.42;
     font-weight: 750;
     color: var(--navy);
+    margin: 0 0 10px;
+  }
+  .tc-verdict {
+    font-size: 13.5px;
+    color: var(--muted);
     margin: 0 0 14px;
-    line-height: 1.45;
+    flex: 1;
   }
-  .desk-kpi-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-bottom: 16px;
+  .tc-kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
   }
-  .desk-kpi-box {
+  .kpi-chip {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
     background: var(--paper);
     border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 10px 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
   }
-  .desk-kpi-box .v { font-size: 18px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
-  .desk-kpi-box .d { font-size: 11.5px; font-weight: 600; color: var(--muted); }
-  .desk-kpi-box .l { font-size: 12px; color: var(--faint); margin-top: 2px; }
-
-  .desk-split {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .desk-note {
-    background: var(--paper);
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 13.5px;
-    color: var(--ink);
-  }
-  .desk-note b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 4px; }
-  .desk-action {
-    font-size: 13.5px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    background: var(--support-soft);
-    color: var(--support);
-    margin-bottom: 14px;
-  }
-  .desk-foot {
+  .tc-foot {
+    border-top: 1px dashed var(--line);
+    padding-top: 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
+    font-size: 12.5px;
+    color: var(--faint);
   }
-  .desk-links { display: flex; gap: 10px; align-items: center; }
-  .link-md { font-size: 13px; color: var(--muted); text-decoration: none; font-weight: 600; }
-  .link-md:hover { color: var(--navy); text-decoration: underline; }
-
-  /* ===== 五层源头库 ===== */
-  .method-banner {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-left: 4px solid var(--navy);
-    border-radius: 0 8px 8px 0;
-    padding: 18px 22px;
-    margin-bottom: 22px;
-  }
-  .method-banner h2 { margin: 0 0 6px; font-size: 19px; color: var(--navy); }
-  .method-banner p { margin: 0; font-size: 14px; color: var(--muted); }
-  .tier-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; }
-  .tier-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-  .tier-code { font-size: 12.5px; font-weight: 800; color: #fff; background: var(--rust); padding: 2px 10px; border-radius: 99px; }
-  .tier-name { font-size: 17px; font-weight: 750; color: var(--navy); margin: 0; }
-  .tier-role { font-size: 12px; font-weight: 700; color: var(--support); background: var(--support-soft); padding: 2px 9px; border-radius: 99px; }
-  .tier-desc { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; }
-  .src-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .src-item { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; }
-  .src-item .sname { font-weight: 750; font-size: 14px; color: var(--navy); margin-bottom: 3px; }
-  .src-item .sfocus { font-size: 13px; color: var(--ink); margin-bottom: 2px; }
-  .src-item .sbias { font-size: 12px; color: var(--faint); }
+  .tc-foot span.go { color: var(--rust); font-weight: 700; }
 
   .empty-state {
     background: var(--card);
@@ -463,21 +282,74 @@
     text-align: center;
     color: var(--muted);
   }
+
+  /* ===== 五层源头库视图 ===== */
+  .method-banner {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--navy);
+    border-radius: 0 8px 8px 0;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+  }
+  .method-banner h2 { margin: 0 0 6px; font-size: 19px; color: var(--navy); }
+  .method-banner p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+  .tier-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+  .tier-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .tier-code {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--rust);
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+  .tier-name { font-size: 18px; font-weight: 750; color: var(--navy); margin: 0; }
+  .tier-role { font-size: 12.5px; font-weight: 700; color: var(--support); background: var(--support-soft); padding: 2px 9px; border-radius: 99px; }
+  .tier-desc { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+
+  .src-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .src-item {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 11px 14px;
+  }
+  .src-item .sname { font-weight: 750; font-size: 14.5px; color: var(--navy); margin-bottom: 3px; }
+  .src-item .sfocus { font-size: 13px; color: var(--ink); margin-bottom: 3px; }
+  .src-item .sbias { font-size: 12px; color: var(--faint); }
+
   footer.site-foot {
     border-top: 1px solid var(--line);
-    padding: 20px 0 36px;
-    font-size: 12.5px;
+    padding: 22px 0 42px;
+    font-size: 13px;
     color: var(--faint);
     text-align: center;
   }
 
-  @media (max-width: 960px) {
-    .pillar-grid, .topic-grid { grid-template-columns: 1fr; }
-    .desk-kpi-row { grid-template-columns: repeat(2, 1fr); }
-    .desk-split, .src-grid { grid-template-columns: 1fr; }
+  @media (max-width: 900px) {
+    .topic-grid { grid-template-columns: 1fr; }
+    .src-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
-    header.hero h1 { font-size: 22px; }
+    header.hero h1 { font-size: 24px; }
     .search-box { width: 100%; }
   }
 </style>
@@ -487,24 +359,19 @@
 <header class="hero">
   <div class="wrap">
     <div class="hero-top">
-      <p class="eyebrow">MACRO &amp; GEOPOLITICS · GOLD · ALUMINUM · LITHIUM // INDEPENDENT DAILY DESKS</p>
-      <div class="view-switch" id="viewSwitch">
-        <button class="view-btn active" data-view="overviewView" data-hash="overview">今日总览</button>
-        <button class="view-btn" data-view="macroView" data-hash="macro">宏观 · 地缘</button>
-        <button class="view-btn" data-view="goldView" data-hash="gold">黄金日报</button>
-        <button class="view-btn" data-view="aluminumView" data-hash="aluminum">铝市日报</button>
-        <button class="view-btn" data-view="lithiumView" data-hash="lithium">碳酸锂日报</button>
-        <button class="view-btn" data-view="sourceView" data-hash="sources">五层源头库</button>
+      <p class="eyebrow">MACRO · GEOPOLITICS · AI · COMMODITIES // DAILY BRIEFING</p>
+      <div class="view-switch">
+        <button class="view-btn active" data-view="archiveView">每日简报归档</button>
+        <button class="view-btn" data-view="sourceView">五层外文源头库</button>
       </div>
     </div>
-    <h1>宏观地缘 · 黄金 · 铝市 · 碳酸锂 独立日更研究总站</h1>
-    <p class="hero-sub">四个研究板块采用<strong>完全解耦的独立目录与数据索引</strong>（<code>archive.js</code> / <code>gold-archive.js</code> / <code>aluminum-archive.js</code> / <code>lithium-archive.js</code>），每日各自更新、互不影响；突出定价事实、共识分歧、长周期推演与可审计信源。</p>
+    <h1>宏观 · 地缘 · AI · 大宗商品 多源交叉深度简报站</h1>
+    <p class="hero-sub">每日聚焦宏观/地缘、AI、大宗商品领域中<strong>被多家外文源头交叉覆盖的 2–3 个细分热点</strong>，基于五层信源体系细读，固定输出「事实基线 → 共识 → 分歧 → 依据 → 支撑与反证 → 推演路径 → 可审计来源」七段式情报简报。</p>
     <div class="hero-stats" id="heroStats"></div>
   </div>
 </header>
 
-<!-- 宏观地缘工具栏 -->
-<div class="toolbar" id="macroToolbar">
+<div class="toolbar" id="archiveToolbar">
   <div class="wrap toolbar-inner">
     <div class="filter-pills" id="filterPills">
       <button class="f-pill active" data-tag="全部">全部象限</button>
@@ -514,46 +381,16 @@
       <button class="f-pill" data-tag="AI">AI</button>
       <button class="f-pill" data-tag="大宗商品">大宗商品</button>
     </div>
-    <input type="search" id="macroSearch" class="search-box" placeholder="搜索宏观/地缘标题、机构...">
+    <input type="search" id="searchInput" class="search-box" placeholder="搜索标题、关键词、机构...">
   </div>
 </div>
 
-<!-- 视图 0：今日三板块总览 -->
-<main id="overviewView" class="main-view active">
-  <div class="wrap">
-    <div class="pillar-grid" id="pillarGrid"></div>
-    <div class="decouple-note">
-      <b>四板块独立更新机制说明：</b>
-      ① <b>宏观 · 地缘</b>：<code>briefings/</code> + <code>data/archive.js</code>；
-      ② <b>黄金日报</b>：<code>gold/</code> + <code>data/gold-archive.js</code>；
-      ③ <b>铝市日报</b>：<code>aluminum/</code> + <code>data/aluminum-archive.js</code>；
-      ④ <b>碳酸锂日报</b>：<code>lithium/</code> + <code>data/lithium-archive.js</code>。
-      每天任意更新其中一个板块，绝不会覆盖或影响另外三个板块。
-    </div>
-  </div>
+<!-- 视图 1：每日简报归档 -->
+<main id="archiveView" class="main-view active">
+  <div class="wrap" id="archiveContainer"></div>
 </main>
 
-<!-- 视图 1：宏观 · 地缘归档 -->
-<main id="macroView" class="main-view">
-  <div class="wrap" id="macroContainer"></div>
-</main>
-
-<!-- 视图 2：黄金日报独立归档 -->
-<main id="goldView" class="main-view">
-  <div class="wrap" id="goldContainer"></div>
-</main>
-
-<!-- 视图 3：铝市日报独立归档 -->
-<main id="aluminumView" class="main-view">
-  <div class="wrap" id="aluminumContainer"></div>
-</main>
-
-<!-- 视图 4：碳酸锂日报独立归档 -->
-<main id="lithiumView" class="main-view">
-  <div class="wrap" id="lithiumContainer"></div>
-</main>
-
-<!-- 视图 4：五层源头库 -->
+<!-- 视图 2：五层外文源头库 -->
 <main id="sourceView" class="main-view">
   <div class="wrap">
     <div class="method-banner">
@@ -566,146 +403,35 @@
 
 <footer class="site-foot">
   <div class="wrap">
-    三板块独立日更研究总站 · 纯静态 HTML/CSS/JS 零构建依赖 · 兼容本地打开与 GitHub Pages
+    静态简报站点 · 纯 HTML/CSS/JS 零构建依赖 · 支持本地双击阅读与 GitHub Pages 一键发布
   </div>
 </footer>
 
-<!-- 四份完全解耦的数据索引，互不影响 -->
 <script src="data/archive.js"></script>
-<script src="data/gold-archive.js"></script>
-<script src="data/aluminum-archive.js"></script>
-<script src="data/lithium-archive.js"></script>
 <script>
-  const macroArchive = window.BRIEFING_ARCHIVE || [];
-  const goldArchive = window.GOLD_ARCHIVE || [];
-  const aluminumArchive = window.ALUMINUM_ARCHIVE || [];
-  const lithiumArchive = window.LITHIUM_ARCHIVE || [];
+  const archive = window.BRIEFING_ARCHIVE || [];
   const sourceLib = window.SOURCE_LIBRARY || [];
 
-  const latestMacro = macroArchive[0] || null;
-  const latestGold = goldArchive[0] || null;
-  const latestAluminum = aluminumArchive[0] || null;
-  const latestLithium = lithiumArchive[0] || null;
-
-  // 顶部四板块状态条
+  // 渲染顶部统计
+  const totalIssues = archive.length;
+  const totalTopics = archive.reduce((sum, item) => sum + item.topics.length, 0);
+  const totalSources = sourceLib.reduce((sum, t) => sum + t.items.length, 0);
   document.getElementById('heroStats').innerHTML = `
-    <div class="stat-pill" onclick="switchView('macroView')"><span class="dot-r">●</span> 宏观地缘：<b>${macroArchive.length}</b>期（${latestMacro ? latestMacro.date : '—'}）</div>
-    <div class="stat-pill" onclick="switchView('goldView')"><span class="dot-g">●</span> 黄金日报：<b>${goldArchive.length}</b>期（${latestGold ? latestGold.date : '—'}）</div>
-    <div class="stat-pill" onclick="switchView('aluminumView')"><span class="dot-c">●</span> 铝市日报：<b>${aluminumArchive.length}</b>期（${latestAluminum ? latestAluminum.date : '—'}）</div>
-    <div class="stat-pill" onclick="switchView('lithiumView')"><span class="dot-p">●</span> 碳酸锂：<b>${lithiumArchive.length}</b>期（${latestLithium ? latestLithium.date : '—'}）</div>
+    <div class="stat-pill"><b>${totalIssues}</b>期日更归档</div>
+    <div class="stat-pill"><b>${totalTopics}</b>篇交叉热点深研</div>
+    <div class="stat-pill"><b>5</b>层 / <b>${totalSources}</b>组精选外文源头</div>
   `;
 
-  // 渲染「今日三板块总览」
-  function renderOverview() {
-    const grid = document.getElementById('pillarGrid');
-    const cards = [];
-
-    // 1. 宏观地缘卡片
-    if (latestMacro) {
-      const t = latestMacro.topics[0];
-      cards.push(`
-        <article class="pillar-card macro">
-          <div class="p-head">
-            <span class="p-badge macro">板块一 · 宏观 / 地缘</span>
-            <span class="p-date">${latestMacro.date} · ${latestMacro.issue}</span>
-          </div>
-          <h3 class="p-title">${t ? t.title : latestMacro.focus}</h3>
-          <div class="p-kpis">
-            ${(t && t.kpis ? t.kpis.slice(0, 4) : []).map(k => `
-              <div class="p-kpi"><div class="kv">${k}</div><div class="kl">本期关键信号</div></div>
-            `).join('')}
-          </div>
-          <p class="p-summary"><b>核心研判：</b>${t ? t.verdict : latestMacro.focus}</p>
-          <div class="p-actions">
-            <a class="btn-read macro" href="${latestMacro.file}">阅读本期地缘简报 →</a>
-            <button class="btn-archive" onclick="switchView('macroView')">全部 ${macroArchive.length} 期</button>
-          </div>
-        </article>
-      `);
-    }
-
-    // 2. 黄金日报卡片
-    if (latestGold) {
-      cards.push(`
-        <article class="pillar-card gold">
-          <div class="p-head">
-            <span class="p-badge gold">板块二 · 黄金日报</span>
-            <span class="p-date">${latestGold.date} · ${latestGold.issue}</span>
-          </div>
-          <h3 class="p-title">${latestGold.headline}</h3>
-          <div class="p-kpis">
-            ${latestGold.kpis.map(k => `
-              <div class="p-kpi"><div class="kv">${k.value}</div><div class="kl">${k.label} · ${k.delta}</div></div>
-            `).join('')}
-          </div>
-          <p class="p-summary"><b>共识与分歧：</b>${latestGold.consensus}</p>
-          <div class="p-actions">
-            <a class="btn-read gold" href="${latestGold.file}">打开黄金交易看板 →</a>
-            <button class="btn-archive" onclick="switchView('goldView')">全部 ${goldArchive.length} 期</button>
-          </div>
-        </article>
-      `);
-    }
-
-    // 3. 铝市日报卡片
-    if (latestAluminum) {
-      cards.push(`
-        <article class="pillar-card aluminum">
-          <div class="p-head">
-            <span class="p-badge aluminum">板块三 · 铝市日报</span>
-            <span class="p-date">${latestAluminum.date} · ${latestAluminum.issue}</span>
-          </div>
-          <h3 class="p-title">${latestAluminum.headline}</h3>
-          <div class="p-kpis">
-            ${latestAluminum.kpis.map(k => `
-              <div class="p-kpi"><div class="kv">${k.value}</div><div class="kl">${k.label} · ${k.delta}</div></div>
-            `).join('')}
-          </div>
-          <p class="p-summary"><b>共识与分歧：</b>${latestAluminum.divergence}</p>
-          <div class="p-actions">
-            <a class="btn-read aluminum" href="${latestAluminum.file}">打开铝市交易看板 →</a>
-            <button class="btn-archive" onclick="switchView('aluminumView')">全部 ${aluminumArchive.length} 期</button>
-          </div>
-        </article>
-      `);
-    }
-
-    // 4. 碳酸锂日报卡片
-    if (latestLithium) {
-      cards.push(`
-        <article class="pillar-card lithium">
-          <div class="p-head">
-            <span class="p-badge lithium">板块四 · 碳酸锂日报</span>
-            <span class="p-date">${latestLithium.date} · ${latestLithium.issue}</span>
-          </div>
-          <h3 class="p-title">${latestLithium.headline}</h3>
-          <div class="p-kpis">
-            ${latestLithium.kpis.map(k => `
-              <div class="p-kpi"><div class="kv">${k.value}</div><div class="kl">${k.label} · ${k.delta}</div></div>
-            `).join('')}
-          </div>
-          <p class="p-summary"><b>核心分歧：</b>${latestLithium.divergence}</p>
-          <div class="p-actions">
-            <a class="btn-read lithium" href="${latestLithium.file}">打开碳酸锂交易看板 →</a>
-            <button class="btn-archive" onclick="switchView('lithiumView')">全部 ${lithiumArchive.length} 期</button>
-          </div>
-        </article>
-      `);
-    }
-
-    grid.innerHTML = cards.join('');
-  }
-
-  // 渲染「宏观地缘」完整归档
+  // 渲染归档列表
   let currentTag = '全部';
   let currentQuery = '';
 
-  function renderMacro() {
-    const container = document.getElementById('macroContainer');
+  function renderArchive() {
+    const container = document.getElementById('archiveContainer');
     const q = currentQuery.trim().toLowerCase();
     let html = '';
 
-    macroArchive.forEach(issue => {
+    archive.forEach(issue => {
       const matched = issue.topics.filter(t => {
         const tagOk = currentTag === '全部' || t.tags.includes(currentTag);
         const queryOk = !q ||
@@ -715,6 +441,7 @@
           t.kpis.some(k => k.toLowerCase().includes(q));
         return tagOk && queryOk;
       });
+
       if (matched.length === 0) return;
 
       html += `
@@ -736,7 +463,9 @@
                 </div>
                 <h3 class="tc-title">${t.title}</h3>
                 <p class="tc-verdict">${t.verdict}</p>
-                <div class="tc-kpis">${t.kpis.map(k => `<span class="kpi-chip">${k}</span>`).join('')}</div>
+                <div class="tc-kpis">
+                  ${t.kpis.map(k => `<span class="kpi-chip">${k}</span>`).join('')}
+                </div>
                 <div class="tc-foot">
                   <span>交叉细读 ${t.sourcesCount}+ 信源</span>
                   <span class="go">进入 7 段式深研 →</span>
@@ -748,56 +477,13 @@
       `;
     });
 
-    container.innerHTML = html || `<div class="empty-state">未找到匹配「${currentTag}${q ? ' · ' + q : ''}」的宏观/地缘简报。</div>`;
-  }
-
-  // 通用渲染「黄金 / 铝」交易台独立归档
-  function renderDeskArchive(list, containerId, theme) {
-    const container = document.getElementById(containerId);
-    if (!list.length) {
-      container.innerHTML = `<div class="empty-state">暂无归档报告。</div>`;
-      return;
-    }
-    const labelMap = { gold: '打开黄金完整日报看板 →', aluminum: '打开铝市完整日报看板 →', lithium: '打开碳酸锂完整日报看板 →' };
-    const label = labelMap[theme] || '打开完整日报看板 →';
-    container.innerHTML = list.map(item => `
-      <article class="desk-card">
-        <div class="desk-top">
-          <div class="issue-date-wrap">
-            <span class="issue-date">${item.date}</span>
-            <span class="issue-num ${theme}">${item.issue}</span>
-          </div>
-          <span class="desk-bias">${item.bias}</span>
-        </div>
-        <h3 class="desk-headline">${item.headline}</h3>
-        <div class="desk-kpi-row">
-          ${item.kpis.map(k => `
-            <div class="desk-kpi-box">
-              <div class="v">${k.value}</div>
-              <div class="d">${k.delta}</div>
-              <div class="l">${k.label}</div>
-            </div>
-          `).join('')}
-        </div>
-        <div class="desk-split">
-          <div class="desk-note"><b>机构共识</b>${item.consensus}</div>
-          <div class="desk-note"><b>核心分歧</b>${item.divergence}</div>
-        </div>
-        <div class="desk-action"><b>操作倾向：</b>${item.action}</div>
-        <div class="desk-foot">
-          <div class="tc-kpis" style="margin:0">${(item.tags || []).map(t => `<span class="kpi-chip">#${t}</span>`).join('')}</div>
-          <div class="desk-links">
-            <a class="link-md" href="${item.markdown}" download>下载 Markdown</a>
-            <a class="btn-read ${theme}" href="${item.file}">${label}</a>
-          </div>
-        </div>
-      </article>
-    `).join('');
+    container.innerHTML = html || `<div class="empty-state">未找到匹配「${currentTag}${q ? ' · ' + q : ''}」的简报话题。</div>`;
   }
 
   // 渲染五层源头库
   function renderSources() {
-    document.getElementById('sourceContainer').innerHTML = sourceLib.map(tier => `
+    const container = document.getElementById('sourceContainer');
+    container.innerHTML = sourceLib.map(tier => `
       <section class="tier-card">
         <div class="tier-head">
           <span class="tier-code">${tier.tier}</span>
@@ -818,59 +504,35 @@
     `).join('');
   }
 
-  // 视图切换（支持 URL Hash）
-  const hashToView = {
-    overview: 'overviewView',
-    macro: 'macroView',
-    gold: 'goldView',
-    aluminum: 'aluminumView',
-    lithium: 'lithiumView',
-    sources: 'sourceView'
-  };
-
-  function switchView(viewId, updateHash = true) {
-    document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
-    document.querySelectorAll('.main-view').forEach(v => v.classList.toggle('active', v.id === viewId));
-    document.getElementById('macroToolbar').classList.toggle('visible', viewId === 'macroView');
-    if (updateHash) {
-      const btn = document.querySelector(`.view-btn[data-view="${viewId}"]`);
-      if (btn && btn.dataset.hash) history.replaceState(null, '', '#' + btn.dataset.hash);
-    }
-  }
-
-  document.querySelectorAll('.view-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchView(btn.dataset.view));
-  });
-
+  // 筛选交互
   document.querySelectorAll('.f-pill').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.f-pill').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentTag = btn.dataset.tag;
-      renderMacro();
+      renderArchive();
     });
   });
 
-  document.getElementById('macroSearch').addEventListener('input', e => {
+  document.getElementById('searchInput').addEventListener('input', e => {
     currentQuery = e.target.value;
-    renderMacro();
+    renderArchive();
   });
 
-  window.addEventListener('hashchange', () => {
-    const h = location.hash.replace('#', '');
-    if (hashToView[h]) switchView(hashToView[h], false);
+  // 顶部视图切换
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.main-view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.view;
+      document.getElementById(target).classList.add('active');
+      document.getElementById('archiveToolbar').style.display = target === 'archiveView' ? 'block' : 'none';
+    });
   });
 
-  // 初始化
-  renderOverview();
-  renderMacro();
-  renderDeskArchive(goldArchive, 'goldContainer', 'gold');
-  renderDeskArchive(aluminumArchive, 'aluminumContainer', 'aluminum');
-  renderDeskArchive(lithiumArchive, 'lithiumContainer', 'lithium');
+  renderArchive();
   renderSources();
-
-  const initHash = location.hash.replace('#', '');
-  if (hashToView[initHash]) switchView(hashToView[initHash], false);
 </script>
 </body>
 </html>
