@@ -2,8 +2,10 @@ name: Daily Macro Briefing (Cloud Auto)
 
 on:
   schedule:
-    # 北京时间（UTC+8）每个工作日周一至周五 早上 08:13 = UTC 00:13（错峰分钟，避开整点/半点队列拥堵）
-    - cron: "13 0 * * 1-5"
+    # 主触发：北京时间周一至周五 07:43 = UTC 周日至周四 23:43（彻底避开 UTC 00:00 零点拥堵高峰）
+    - cron: "43 23 * * 0-4"
+    # 兜底触发：北京时间周一至周五 09:17 = UTC 周一至周五 01:17（若当天已生成则脚本自动跳过）
+    - cron: "17 1 * * 1-5"
   workflow_dispatch:
     inputs:
       focus:
@@ -40,6 +42,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           BRIEFING_FOCUS: ${{ github.event.inputs.focus }}
           BRIEFING_DATE: ${{ github.event.inputs.date }}
+          SKIP_IF_EXISTS: ${{ github.event_name == 'schedule' && 'true' || 'false' }}
         run: python scripts/generate_briefing.py
 
       - name: Commit and push to GitHub Pages
