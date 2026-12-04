@@ -28,21 +28,24 @@ BRIEFINGS_DIR = ROOT / "briefings"
 ARCHIVE_JS = ROOT / "data" / "archive.js"
 
 # 五层外文免费 RSS 源头清单（tuple: tier, name, url, fetch_fulltext）
-# 均衡覆盖：宏观/地缘、原油/大宗、AI/半导体、加密/密码学与金融市场
+# 铁律：使用“大类头版 + 宽泛赛道词”，绝不写死特定单一事件词，确保真正搅动全球股市/大宗/科技的大事件自然浮现
 RSS_FEEDS = [
-    # L1 深度分析
+    # L1 深度分析与全球头版
     ("L1 深度分析", "Financial Times World", "https://www.ft.com/world?format=rss", False),
     ("L1 深度分析", "The Economist Finance", "https://www.economist.com/finance-and-economics/rss.xml", False),
-    # L2 通讯社与财经快讯（跨赛道均衡）
-    ("L2 通讯社", "Reuters Geo & Oil (Google News)", "https://news.google.com/rss/search?q=site:reuters.com+(oil+OR+OPEC+OR+Hormuz+OR+Iran+OR+geopolitics+OR+commodities)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
-    ("L2 通讯社", "Reuters AI & Crypto (Google News)", "https://news.google.com/rss/search?q=site:reuters.com+(AI+OR+bitcoin+OR+quantum+OR+cryptography+OR+semiconductor+OR+Fed)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
-    ("L2 通讯社", "Bloomberg Macro/AI/Crypto (Google News)", "https://news.google.com/rss/search?q=site:bloomberg.com+(oil+OR+AI+OR+bitcoin+OR+quantum+OR+Fed+OR+copper+OR+gold)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
-    ("L2 财经快讯", "CNBC Energy", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19836768", True),
+    ("L1 深度分析", "The Guardian Business & Tech", "https://www.theguardian.com/uk/business/rss", True),
+    ("L1 深度分析", "The Guardian US News", "https://www.theguardian.com/us-news/rss", True),
+    # L2 通讯社与财经头版（覆盖美股、国会听证、央行、AI巨头、能源大宗）
+    ("L2 财经快讯", "CNBC Top News", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114", True),
     ("L2 财经快讯", "CNBC Technology", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19854910", True),
     ("L2 财经快讯", "CNBC Finance & Markets", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664", True),
-    # L3 区域与垂直行业媒体
+    ("L2 财经快讯", "CNBC Energy", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19836768", True),
+    ("L2 通讯社", "Reuters Top Markets & Tech (Google News)", "https://news.google.com/rss/search?q=site:reuters.com+(markets+OR+Nvidia+OR+Congress+OR+Fed+OR+tariffs+OR+semiconductor)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
+    ("L2 通讯社", "Reuters Energy & Geopolitics (Google News)", "https://news.google.com/rss/search?q=site:reuters.com+(oil+OR+copper+OR+gold+OR+OPEC+OR+sanctions+OR+export+controls)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
+    ("L2 通讯社", "Bloomberg Top News (Google News)", "https://news.google.com/rss/search?q=site:bloomberg.com+(stocks+OR+AI+OR+Nvidia+OR+oil+OR+copper+OR+Fed+OR+bitcoin)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
+    # L3 华盛顿政策、区域与垂直行业媒体
+    ("L3 政策媒体", "Politico / Axios (Google News)", "https://news.google.com/rss/search?q=(site:politico.com+OR+site:axios.com)+(China+OR+AI+OR+Nvidia+OR+hearing+OR+tariffs+OR+energy)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
     ("L3 区域媒体", "Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml", True),
-    ("L3 区域媒体", "The National (Google News)", "https://news.google.com/rss/search?q=site:thenationalnews.com+(oil+OR+OPEC+OR+Iran+OR+AI)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
     ("L3 科技/加密媒体", "CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/", True),
     ("L3 科技/加密媒体", "TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/", True),
     # L4 顶级智库
@@ -51,7 +54,6 @@ RSS_FEEDS = [
     # L5 垂直行业与硬数据
     ("L5 垂直数据", "OilPrice.com", "https://oilprice.com/rss/main", True),
     ("L5 垂直数据", "EIA Today in Energy", "https://www.eia.gov/rss/todayinenergy.xml", True),
-    ("L5 垂直数据", "AI Quantum & Bitcoin (Google News)", "https://news.google.com/rss/search?q=(AI+cryptography+OR+quantum+bitcoin+OR+Anthropic+encryption+OR+AI+data+center+power)+when:2d&hl=en-US&gl=US&ceid=US:en", False),
 ]
 
 SYSTEM_PROMPT = """你是一位服务于顶级宏观对冲基金与地缘科技研究团队的情报分析师。
@@ -197,9 +199,42 @@ def harvest_five_tier_news() -> str:
     return "\n\n".join(blocks)
 
 
-def build_user_prompt(target_date: str, focus: str, news_digest: str) -> str:
-    return f"""今天是 {target_date}。本期关注范围：{focus}
+def get_recent_titles(target_date: str, max_days: int = 2) -> list[str]:
+    """读取最近 1-2 期已写过的热点标题，防止连续两天重复炒冷饭。"""
+    try:
+        content = ARCHIVE_JS.read_text(encoding="utf-8")
+        marker = "window.BRIEFING_ARCHIVE = "
+        split_marker = "\n// 升级版五层外文源头库"
+        raw_array = content[content.index(marker) + len(marker) : content.index(split_marker)].strip().rstrip(";")
+        json_like = re.sub(r'([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)(\s*:)', r'\1"\2"\3', raw_array)
+        archive_list = json.loads(json_like)
+        titles: list[str] = []
+        seen_dates = 0
+        for entry in archive_list:
+            if entry.get("date") == target_date:
+                continue
+            for t in entry.get("topics", []):
+                if t.get("title"):
+                    titles.append(f"[{entry.get('date')}] {t['title']}")
+            seen_dates += 1
+            if seen_dates >= max_days:
+                break
+        return titles
+    except Exception:
+        return []
 
+
+def build_user_prompt(target_date: str, focus: str, news_digest: str, recent_titles: list[str]) -> str:
+    dedup_block = ""
+    if recent_titles:
+        joined = "\n".join(f"- {t}" for t in recent_titles)
+        dedup_block = f"""
+【跨日去重硬规则】最近两天已经写过以下热点：
+{joined}
+严禁重复炒冷饭！除非过去 24 小时内出现了全新的重大转折（如新听证会、新法案、价格暴涨暴跌），否则必须优先挑选**今日新爆发、正在实质搅动股市/大宗/科技板块的头号多源事件**！
+"""
+    return f"""今天是 {target_date}。本期关注范围：{focus}
+{dedup_block}
 以下是刚刚从五层外文信源实时抓取的资讯与原文正文素材：
 ---
 {news_digest}
@@ -782,7 +817,12 @@ def main() -> None:
         raise RuntimeError("五层外文 RSS 源均未返回数据，请检查网络连通性。")
 
     client = genai.Client(api_key=api_key)
-    raw_text = call_gemini_with_fallback(client, build_user_prompt(target_date, focus, news_digest), preferred_model)
+    recent_titles = get_recent_titles(target_date, max_days=2)
+    raw_text = call_gemini_with_fallback(
+        client,
+        build_user_prompt(target_date, focus, news_digest, recent_titles),
+        preferred_model,
+    )
 
     payload = extract_json(raw_text)
     if not payload.get("topics"):
