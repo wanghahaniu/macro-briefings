@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宏观·地缘·AI·大宗 外文深度简报 · 2026-12-11</title>
+<style>
+  :root {
+    --ink: #1c1917;
+    --muted: #6b655e;
+    --faint: #90897f;
+    --paper: #f7f5f1;
+    --card: #ffffff;
+    --navy: #1c2733;
+    --navy-2: #2a3a4a;
+    --rust: #9c3b24;
+    --rust-soft: #f8efe9;
+    --gold: #c9a27a;
+    --line: #e6e1d8;
+    --chip: #efece6;
+    --support: #1f4d3a;
+    --support-soft: #eef4f0;
+    --contra: #8a3a1c;
+    --contra-soft: #f8efe9;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== 顶栏：每日情报刊头 + 话题切换 ===== */
+  .topbar {
+    background: #131c25;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 12px 0;
+  }
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .back-link {
+    text-decoration: none;
+    color: #c9a27a;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid rgba(201,162,122,0.4);
+    padding: 4px 10px;
+    border-radius: 99px;
+    transition: all 0.16s ease;
+  }
+  .back-link:hover {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .brand {
+    color: #f4f1ea;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .brand span { color: var(--gold); }
+  .topic-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .topic-btn {
+    appearance: none;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.04);
+    color: #c8d0d8;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .topic-btn:hover {
+    border-color: var(--gold);
+    color: #fff;
+  }
+  .topic-btn.active {
+    background: var(--rust);
+    border-color: var(--rust);
+    color: #fff;
+  }
+  .topic-btn .t-tag {
+    opacity: 0.78;
+    margin-right: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== 话题容器 ===== */
+  .topic-panel { display: none; }
+  .topic-panel.active { display: block; }
+
+  /* ===== 顶部结论带 ===== */
+  header.mast {
+    background: var(--navy);
+    color: #f4f1ea;
+    padding: 44px 0 38px;
+  }
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .eyebrow {
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin: 0;
+  }
+  .cross-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #f4f1ea;
+    background: rgba(201,162,122,0.18);
+    border: 1px solid rgba(201,162,122,0.45);
+    padding: 2px 9px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+  }
+  header.mast h1 {
+    font-size: 30px;
+    line-height: 1.32;
+    font-weight: 700;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    color: #b7c0c8;
+    font-size: 14.5px;
+    margin: 0 0 24px;
+  }
+  .verdict {
+    background: rgba(255,255,255,0.05);
+    border-left: 3px solid var(--gold);
+    padding: 16px 20px;
+    border-radius: 0 6px 6px 0;
+  }
+  .verdict .tag {
+    display: inline-block;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .verdict p { margin: 0; font-size: 16.5px; line-height: 1.65; color: #f4f1ea; }
+
+  /* ===== 目录导航 ===== */
+  nav.toc {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  nav.toc .wrap { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+  nav.toc a {
+    text-decoration: none;
+    color: var(--navy-2);
+    font-size: 13.5px;
+    padding: 5px 11px;
+    border-radius: 99px;
+    background: var(--chip);
+    font-weight: 600;
+  }
+  nav.toc a:hover { background: var(--navy); color: #fff; }
+  nav.toc a .n { color: var(--rust); margin-right: 4px; }
+  nav.toc a:hover .n { color: #e7b59a; }
+
+  main { padding: 10px 0 72px; }
+  section { padding-top: 38px; }
+
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
+  .sec-num {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    font-size: 13px;
+    color: #fff;
+    background: var(--rust);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    position: relative; top: 1px;
+  }
+  h2 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .sec-lead { color: var(--muted); margin: -4px 0 18px; font-size: 14.5px; }
+  h3 { font-size: 17px; margin: 24px 0 10px; }
+
+  /* ===== 引用块 ===== */
+  blockquote.quote {
+    margin: 0 0 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--navy);
+    padding: 16px 22px;
+    border-radius: 0 8px 8px 0;
+  }
+  blockquote.quote p {
+    margin: 0;
+    font-size: 17.5px;
+    line-height: 1.55;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  blockquote.quote .src { display: block; margin-top: 8px; font-size: 12.5px; color: var(--faint); font-weight: 500; }
+
+  /* ===== 事实条 ===== */
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0 4px; }
+  .fact {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .fact .k { font-size: 11.5px; color: var(--faint); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .fact .v { font-size: 20px; font-weight: 750; margin: 4px 0 3px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--navy); }
+  .fact .d { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .fact.warn { border-top: 3px solid var(--rust); }
+  .fact .v.up { color: var(--rust); }
+  .fact .v.ok { color: var(--support); }
+
+  /* ===== 共识列表 ===== */
+  ol.consensus { list-style: none; padding: 0; margin: 0; counter-reset: c; }
+  ol.consensus li {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 18px 14px 58px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  ol.consensus li::before {
+    counter-increment: c;
+    content: counter(c, decimal-leading-zero);
+    position: absolute;
+    left: 16px; top: 15px;
+    font-weight: 800;
+    color: var(--rust);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  ol.consensus li strong { color: var(--navy); }
+
+  /* ===== 分歧卡片 ===== */
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .view {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .view .stance {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--rust);
+  }
+  .view .who { font-weight: 700; font-size: 15.5px; color: var(--navy); }
+  .view .claim { margin: 0; font-size: 15px; }
+  .view .basis { font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 4px; }
+  .view .basis b { color: var(--ink); font-weight: 650; }
+
+  /* ===== 对照矩阵 ===== */
+  .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .side { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+  .side h4 { margin: 0 0 10px; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .side.left h4 { color: var(--navy); }
+  .side.right h4 { color: var(--rust); }
+  .side ul { margin: 0; padding-left: 18px; }
+  .side li { margin-bottom: 5px; font-size: 15px; }
+  .side .note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+  /* ===== 支撑 / 反证 ===== */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .col { border-radius: 8px; padding: 6px 18px 14px; }
+  .col.support { background: var(--support-soft); }
+  .col.contra { background: var(--contra-soft); }
+  .col h3 { margin-top: 12px; }
+  .col.support h3 { color: var(--support); }
+  .col.contra h3 { color: var(--contra); }
+  .col .item { background: var(--card); border-radius: 6px; padding: 12px 14px; margin-bottom: 8px; }
+  .col .item .h { font-weight: 700; font-size: 15px; margin-bottom: 3px; }
+  .col .item p { margin: 0; font-size: 14.5px; color: #3a3733; }
+
+  /* ===== 推演路径 ===== */
+  .path {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .path .head-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+  .path .idx {
+    font-weight: 800; font-size: 14px; color: #fff; background: var(--navy);
+    width: 26px; height: 26px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .path.likely .idx { background: var(--rust); }
+  .path h3 { margin: 0; font-size: 17px; }
+  .badge {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+    background: var(--rust); color: #fff; padding: 2px 8px; border-radius: 99px;
+  }
+  .chain { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; align-items: stretch; }
+  .chain .step {
+    flex: 1; min-width: 160px;
+    background: var(--chip); border-radius: 6px; padding: 9px 12px; font-size: 14px;
+  }
+  .chain .step .lbl { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+  .path .who { font-size: 13px; color: var(--muted); }
+  .path .flaw { font-size: 14px; margin: 4px 0 0; }
+  .path .flaw b { color: var(--rust); }
+
+  /* ===== 来源 ===== */
+  ol.sources { padding-left: 20px; }
+  ol.sources li { margin-bottom: 7px; font-size: 14.5px; }
+  ol.sources strong { color: var(--navy); }
+  .tier-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--navy);
+    color: #fff;
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+  .src-tag {
+    font-size: 11.5px; color: var(--faint); font-weight: 600;
+    background: var(--chip); padding: 1px 6px; border-radius: 4px;
+    white-space: nowrap; margin-left: 4px;
+  }
+  .caveat {
+    background: var(--card); border: 1px dashed var(--line); border-radius: 8px;
+    padding: 12px 16px; font-size: 13.5px; color: var(--muted); margin-top: 14px;
+  }
+  footer.note { color: var(--faint); font-size: 12.5px; margin-top: 32px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+  @media (max-width: 760px) {
+    .facts, .views, .versus, .split { grid-template-columns: 1fr; }
+    header.mast h1 { font-size: 24px; }
+    .chain { flex-direction: column; }
+  }
+
+  /* ===== 观点卡片原文金句摘录块 ===== */
+  .view blockquote.v-excerpt {
+    margin: 4px 0 6px;
+    padding: 8px 12px;
+    background: var(--paper);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 6px 6px 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--navy-2);
+    font-style: italic;
+  }
+  ol.sources a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+  ol.sources a:hover { color: var(--rust); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand-wrap">
+      <a class="back-link" href="../index.html">← 归档主页</a>
+      <div class="brand">MACRO · GEO · AI · OIL <span>// 2026-12-11</span></div>
+    </div>
+    <div class="topic-tabs" role="tablist">
+      <button class="topic-btn active" data-target="t1"><span class="t-tag">01</span>美以政局变动与原油重挫破85</button>
+      <button class="topic-btn" data-target="t2"><span class="t-tag">02</span>AI债务基建暴雷与电网延期危机</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="t1" class="topic-panel active">
+  <header class="mast">
+    <div class="wrap">
+      <div class="eyebrow-row">
+        <p class="eyebrow">热点 01 · 外文多源综合简报 · 2026-12-11</p>
+        <span class="cross-pill">地缘/原油 · 5源交叉</span>
+      </div>
+      <h1>内塔尼亚胡遭罢免与美众院逼停对伊战事：布油跳水跌破85美元击穿地缘溢价</h1>
+      <p class="sub">围绕以色列内阁更迭与美国国会决议引发的停火降温预期，综合 Financial Times、CNBC、Bloomberg、Al Jazeera 与 The Guardian 等多源细读。</p>
+      <div class="verdict">
+        <span class="tag">一句话结论</span>
+        <p>布伦特原油在以色列议会罢免内塔尼亚胡及美国众议院第四次通过决议迫使特朗普结束伊朗战争的双重政治冲击下，单日暴跌超4%并击穿85美元关口。尽管伊朗宣布自2027年1月起对停靠以色列港口船舶封锁霍尔木兹海峡24个月、IEA亦削减2027年供应预期130万桶/日，但高盛与大宗交易盘坚决交易中东局势去升级与波斯湾出口适应能力，地缘风险溢价遭遇剧烈去杠杆。</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="wrap">
+      <a href="#t1-s1"><span class="n">01</span>事实基线</a>
+      <a href="#t1-s2"><span class="n">02</span>共识</a>
+      <a href="#t1-s3"><span class="n">03</span>不同观点</a>
+      <a href="#t1-s4"><span class="n">04</span>依据</a>
+      <a href="#t1-s5"><span class="n">05</span>支撑与反证</a>
+      <a href="#t1-s6"><span class="n">06</span>推演路径</a>
+      <a href="#t1-s7"><span class="n">07</span>来源</a>
+    </div>
+  </nav>
+
+  <main><div class="wrap">
+    <section id="t1-s1">
+      <div class="sec-head"><span class="sec-num">1</span><h2>事实基线</h2></div>
+      <blockquote class="quote">
+        <p>“Oil prices fell sharply on Friday as political developments in the U.S. and Israel raised hopes of a de-escalation in the Iran conflict.（受美以两国政局变动提振伊朗冲突去升级希望影响，周五原油价格大幅跳水。）”</p>
+        <span class="src">CNBC 能源组 · 2026-12-11 · 转引自 CNBC</span>
+      </blockquote>
+      <p>2026年12月11日，全球原油市场遭遇地缘预期重大反转。以色列议会以58-50票通过对埃森科特（Gadi Eisenkot）新联盟的信任投票，正式终结内塔尼亚胡政权；与此同时，美国众议院第四次通过决议强制要求特朗普结束对伊战争。受此影响，布伦特原油盘中暴跌4%，跌破85美元大关，创下8月下旬以来最低水平。</p>
+      <div class="facts">
+        <div class="fact warn">
+          <div class="k">布伦特原油价格</div>
+          <div class="v">跌破 $85.00 (-4%)</div>
+          <div class="d">创2026年8月下旬以来新低<span class="src-tag">Bloomberg / CNBC</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">以色列议会信任投票</div>
+          <div class="v">58 - 50 票</div>
+          <div class="d">埃森科特组阁成功罢免内塔尼亚胡<span class="src-tag">Al Jazeera</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">IEA 2027原油供应削减</div>
+          <div class="v up">-130万桶/日</div>
+          <div class="d">因油轮袭击风险与缺乏配额目标下调<span class="src-tag">CNBC / IEA</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">伊朗霍尔木兹最新封锁期</div>
+          <div class="v up">长达 24 个月</div>
+          <div class="d">针对2027年1月起靠泊以色列港口船舶<span class="src-tag">Al Jazeera</span></div>
+        </div>
+      </div>
+      <div class="caveat"><b>口径差异，不强行合并。</b>纸面政局与实物航运存在严重错位：金融衍生品市场正在依据以色列更迭温和派埃森科特及美国国会反战决议大幅抽离地缘溢价；但实物层面，白宫明确反对众议院决议并指其危及美军任务，伊朗海事局亦正式下达针对以色列关联船只的长达24个月海峡禁令，供给侧结构性风险并未实际消解。</div>
+    </section>
+
+    <section id="t1-s2">
+      <div class="sec-head"><span class="sec-num">2</span><h2>共识</h2></div>
+      <p class="sec-lead">主流多源信源在以下核心事实层面达成一致：</p>
+      <ol class="consensus">
+        <li><strong>美以政治转折成为油价暴跌的第一触发点。</strong>CNBC与彭博均确认，以色列内塔尼亚胡下台与美国众议院推动反战决议，彻底引爆市场对中东战火迅速降温的预期。</li>
+        <li><strong>全球原油近月基本面正在滑向供过于求预期。</strong>金融时报与彭博指出，大宗交易员将注意力从地缘断供转向宏观疲软与过剩，促使多头头寸出现踩踏式平仓。</li>
+        <li><strong>波斯湾出口展现出超预期的抗打击韧性。</strong>高盛大宗商品团队测算，尽管油轮遇袭加剧，波斯湾原油出口量在12月仍将逆势环比增加，运输路线适应性极强。</li>
+      </ol>
+    </section>
+
+    <section id="t1-s3">
+      <div class="sec-head"><span class="sec-num">3</span><h2>不同观点</h2></div>
+      <p class="sec-lead">各方对于中东冲突是否真正进入“不可逆的去升级拐点”存在根本分歧：</p>
+      <div class="views">
+        <div class="view">
+          <span class="stance">政治停火派</span>
+          <div class="who">Gadi Eisenkot · 以色列新总理联合政府</div>
+          <blockquote class="v-excerpt">“Eisenkot ousts Netanyahu and reverses judicial reforms, signaling major recalibration in regional escalation.（埃森科特罢免内塔尼亚胡并迅速推翻司法改革，释放区域对峙重大重新校准信号。）”</blockquote>
+          <p class="claim">以色列国内政治重心转向恢复民主体制与战事止损，新联盟缺乏维持对外高烈度长期消耗战的政治意愿，将寻求与华盛顿协调达成停火框架。</p>
+          <div class="basis"><b>依据：</b>议会58-50推翻内阁，且迅速撤销争议司法法案，特拉维夫 secular 力量全面反弹。<span class="src-tag">Financial Times / Al Jazeera</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">强硬反抗派</span>
+          <div class="who">Benjamin Netanyahu · 以色列前总理</div>
+          <blockquote class="v-excerpt">“Netanyahu promised a daily struggle to topple this evil, leftist and dangerous government, saying it would fall much faster than you think.（内塔尼亚胡誓言开展日常斗争推翻这个邪恶、左翼且危险的政府，称其垮台速度将远超想象。）”</blockquote>
+          <p class="claim">新政府极为脆弱，右翼势力将在卡普兰广场等核心地带掀起街头风暴与政治阻击，以色列战略上对伊朗的敌对惯性与政权更迭目标不会轻易逆转。</p>
+          <div class="basis"><b>依据：</b>大西洋理事会分析指出，以色列防范性打击伊朗的既定战略已深入军情系统，难以因换届而中断。<span class="src-tag">Al Jazeera / Atlantic Council</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">供给断裂警示派</span>
+          <div class="who">Fatih Birol / IEA 能源评估组 · 国际能源署</div>
+          <blockquote class="v-excerpt">“The IEA cut its 2027 global oil supply forecast by 1.3 million barrels per day, citing rising security risks.（国际能源署将2027年全球石油供应预测大幅下调130万桶/日，理由是安全风险持续上升。）”</blockquote>
+          <p class="claim">市场短期低估了物理封锁的长期后遗症，油轮持续遇袭叠加关键海峡法制化禁令，正在对2027年全球有效供给造成永久性压制。</p>
+          <div class="basis"><b>依据：</b>伊朗海峡管理局明确发布通告，2027年1月起凡经停以色列港口货轮均面临长达24个月海峡禁行惩罚。<span class="src-tag">CNBC / IEA</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">供应链脱敏派</span>
+          <div class="who">Goldman Sachs 大宗商品研究团队</div>
+          <blockquote class="v-excerpt">“Persian Gulf energy suppliers have adapted to shipping risks, and crude exports from the Gulf are expected to rise in December.（波斯湾能源供应商已逐渐适应航运风险，12月海湾地区原油出口量预计仍将环比攀升。）”</blockquote>
+          <p class="claim">油运物流通过转运港调配、暗影船队与离岸过驳已建立抗风险网络，断供恐慌被金融投机过度放大，基本面过剩正夺回定价权。</p>
+          <div class="basis"><b>依据：</b>高盛跟踪波斯湾实物装船数据显示，12月原油离岸装运总量显著超越11月受袭高峰期水平。<span class="src-tag">OilPrice.com</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t1-s4">
+      <div class="sec-head"><span class="sec-num">4</span><h2>依据</h2></div>
+      <h3>核心博弈对照——去升级多头撤离 vs 结构性封锁反扑</h3>
+      <div class="versus">
+        <div class="side left">
+          <h4>空方依据：地缘溢价出清与过剩复苏</h4>
+          <ul>
+            <li>以国内阁换届，极右翼内塔尼亚胡被58-50票罢免下台</li>
+            <li>美国众院4次推进反战决议，白宫动武面临国会停摆掣肘</li>
+            <li>高盛实物数据显示波斯湾12月出口量逆势环比增加</li>
+          </ul>
+          <p class="note">交易员迅速削减风险敞口，布油单日跌超4%滑向84美元区间，抹去自8月以来的全部风险溢价。</p>
+        </div>
+        <div class="side right">
+          <h4>多方抗辩：物理封禁延长与长周期断供</h4>
+          <ul>
+            <li>伊朗 Gulf Strait Authority 颁布针对以港口船只24个月通行禁令</li>
+            <li>IEA因海峡冲突直接抹去2027年130万桶/日供给增量</li>
+            <li>白宫发表强硬反对声明，称国会撤军决议将对美军构成即时实质风险</li>
+          </ul>
+          <p class="note">大西洋理事会与IEA均强调，战火去升级与海上通行权完全恢复之间仍隔着巨大的执行壁垒与民兵报复风险。</p>
+        </div>
+      </div>
+      <h3>一个关键的事实争议</h3>
+      <p>波斯湾油运到底是在恢复还是在窒息？高盛坚称海湾供应商已有效适应风险、12月出口逆势攀升；但IEA官方大幅调降2027年供给预期130万桶/日，且伊朗正式宣布自2027年1月起实施长达24个月的定向封航，双方对实物风险常态化的评估截然对立。</p>
+    </section>
+
+    <section id="t1-s5">
+      <div class="sec-head"><span class="sec-num">5</span><h2>最大支撑 与 反证</h2></div>
+      <p class="sec-lead">原油资产价格下破85美元后的多空压力测试：</p>
+      <div class="split">
+        <div class="col support">
+          <h3>支撑「油价中枢进一步下移破80」</h3>
+          <div class="item"><div class="h">美以政治合力形成压制</div><p>埃森科特组阁与美众议院连番通过反战决议，彻底击碎中东战火无限扩大的叙事基础。</p></div>
+          <div class="item"><div class="h">宏观需求与供给过剩压制</div><p>英国10月GDP停滞，全球科技板块重挫削弱风险偏好，实物买盘对高油价缺乏承接意愿。</p></div>
+        </div>
+        <div class="col contra">
+          <h3>反证「地缘反扑引发油价报复性反弹」</h3>
+          <div class="item"><div class="h">内塔尼亚胡街头政治倒戈</div><p>内塔尼亚胡定于特拉维夫组织大规模反扑，以色列国内政局动荡或逼迫军方继续强硬行动。</p></div>
+          <div class="item"><div class="h">伊朗24个月封锁令生效在即</div><p>针对靠泊以色列船舶的长效2年海峡禁令若被严格武力执行，将迫使全球航运体系再度改道绕行。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t1-s6">
+      <div class="sec-head"><span class="sec-num">6</span><h2>推演路径</h2></div>
+      <p class="sec-lead">未来1-3个月中东地缘与原油供给格局的三种演化路径：</p>
+      <div class="path likely">
+        <div class="head-row"><span class="idx">1</span><h3>地缘溢价加速消退，油价回归75-80美元基本面区间</h3><span class="badge">外文主流 · 最可能</span></div>
+        <div class="who">高盛 / 彭博宏观交易组</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>埃森科特内阁与美方达成非正式缓和默契，波斯湾航道护航取得实质成效</div>
+          <div class="step"><span class="lbl">机制</span>投机多头彻底撤退，非OPEC供给平稳入市，市场重心全面转向2027年过剩预期</div>
+          <div class="step"><span class="lbl">终点</span>Brent在80美元下方横盘震荡，通胀上行压力显著缓解</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>依赖以色列新政府在内塔尼亚胡强硬抗议下能稳固执政，且伊朗民兵不对航道发起盲目反击。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">2</span><h3>停火决议遭白宫否决，战火外溢至非以色列船只</h3></div>
+        <div class="who">IEA / 能源安全强硬派</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>白宫行使否决权推翻众议院决议，伊朗革命卫队扣押违反24个月禁令的第三方油轮</div>
+          <div class="step"><span class="lbl">机制</span>航运保险费率再度飙升300%，海运船东拒绝经由阿曼湾入港，实物断供现实迫近</div>
+          <div class="step"><span class="lbl">终点</span>布油迅速反扑并重新收复95美元上方关口</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>美国国会两党反战情绪高涨且面临政府停摆危机，白宫全面扩大中东军事行动的国内政治成本过高。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">3</span><h3>以国内乱撕裂内阁，政局真空引发地缘误判</h3></div>
+        <div class="who">大西洋理事会中东项目组</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>内塔尼亚胡支持者与埃森科特支持者在特拉维夫爆发剧烈街头冲突导致组阁瓦解</div>
+          <div class="step"><span class="lbl">机制</span>以色列出现权力真空，军方维持自动驾驶式的对外威慑打击，中东摩擦陷入无序常态化</div>
+          <div class="step"><span class="lbl">终点</span>油价在83-92美元区间呈现超高波动率的剧烈锯齿走势</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>特拉维夫世俗派与司法改革反对派群众基础雄厚，反战及恢复经济呼声占据主流。</p>
+      </div>
+    </section>
+
+    <section id="t1-s7">
+      <div class="sec-head"><span class="sec-num">7</span><h2>来源</h2></div>
+      <p class="sec-lead">按五层源头库归类，标注每篇信源的具体贡献与原文链接。</p>
+      <ol class="sources">
+        <li><span class="tier-badge">L1 深度分析</span><a href="https://www.ft.com/content/d4c838ac-6443-4d6e-ad47-88dd5a71d62d?syn-25a6b1a6=1" target="_blank" rel="noopener noreferrer"><strong>Financial Times — FirstFT: Investors bet against ‘the house’</strong></a>（报道埃森科特成功罢免内塔尼亚胡及英伟达商业模式调整引发的市场博弈）</li>
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/11/oil-price-today-wti-brent.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Oil prices fall 4% as political shifts raise hopes of de-escalation</strong></a>（提供油价盘中重挫4%、美以政治变动推升去升级预期的核心价格数据）</li>
+        <li><span class="tier-badge">L2 通讯社</span><a href="https://news.google.com/rss/articles/CBMitAFBVV95cUxObHlza1FfNi1wNUZrcWo1VHR0YUFxelpKTWFteEJ3RnkzWGxMN0N4Y25HeWpiZFZ0SkNWWkduejY5VGpPUWpMVVBWMXlvQWlwN0l3cnlYc1VBWVZ5ZWxrX04za2hTdi1FaWdHeThJbjZZSHNrM0JOS0dDSHVLVlltcG5ZU1RmdTRya3RqWnZGdUlEZlUwREhNTjhRR1Zrd0xwSGhzUzQwUzczRDRtZTdtLTFwc2w?oc=5" target="_blank" rel="noopener noreferrer"><strong>Bloomberg — Brent Oil Dives Below $85 as Surplus Outlook Compounds Tech Rout</strong></a>（确认布伦特原油跌破85美元、市场过剩情绪与科技板块暴跌产生宏观共振）</li>
+        <li><span class="tier-badge">L3 区域媒体</span><a href="https://www.aljazeera.com/news/2026/12/11/ousted-israeli-pm-netanyahu-calls-for-protests-against-eisenkot?traffic_source=rss" target="_blank" rel="noopener noreferrer"><strong>Al Jazeera — Unseated Israeli PM Netanyahu calls for protests against Eisenkot</strong></a>（提供以色列议会58-50信任投票细节及内塔尼亚胡号召周六在卡普兰街抗议的具体表态）</li>
+        <li><span class="tier-badge">L3 区域媒体</span><a href="https://www.aljazeera.com/news/2026/12/11/irans-24-month-hormuz-ban-on-ships-visiting-israeli-ports-what-we-know?traffic_source=rss" target="_blank" rel="noopener noreferrer"><strong>Al Jazeera — Iran’s 24-month Hormuz ban on ships visiting Israeli ports</strong></a>（披露伊朗海峡管理局自2027年1月起对停靠以色列港口船舶封锁海峡24个月的官方公告）</li>
+        <li><span class="tier-badge">L5 垂直数据</span><a href="https://oilprice.com/Latest-Energy-News/World-News/Goldman-Sachs-Sees-Gulf-Oil-Exports-Rising-Despite-Attacks.html" target="_blank" rel="noopener noreferrer"><strong>OilPrice.com — Goldman Sachs Sees Gulf Oil Exports Rising Despite Attacks</strong></a>（提供高盛关于12月波斯湾原油出口量逆势环比回升的实物研判与航运适应性依据）</li>
+      </ol>
+      <footer class="note">本篇由云端定时简报流水线于 2026-12-11 细读多源外文正文后生成，不同口径并列呈现，仅供研究参考。</footer>
+    </section>
+  </div></main>
+</div>
+
+<div id="t2" class="topic-panel">
+  <header class="mast">
+    <div class="wrap">
+      <div class="eyebrow-row">
+        <p class="eyebrow">热点 02 · 外文多源综合简报 · 2026-12-11</p>
+        <span class="cross-pill">AI/信贷基建 · 5源交叉</span>
+      </div>
+      <h1>英伟达系 Nscale 千亿算力叫停与得州推迟18个AI项目：AI债务狂欢引爆信贷市场警报</h1>
+      <p class="sub">围绕英伟达合作方算力基地停工、得州电网推迟18个AI中心与巨额发债反噬，综合 CNBC、Reuters、Bloomberg、The Guardian 与 OilPrice 等多源细读。</p>
+      <div class="verdict">
+        <span class="tag">一句话结论</span>
+        <p>人工智能资本开支叙事正遭遇“电力物理天花板”与“债务偿付不可承受之重”的双重围剿。英伟达持股的算力巨头 Nscale 在签下千亿美元AI大单后因资金链断裂被迫暂停西弗吉尼亚旗舰园区建设，路透社拉响AI发债狂潮冲击信贷市场的警报；与此同时得州电网（ERCOT）因用电激增3倍压力正式推迟18个AI数据中心并网，爱尔兰全国23%电力被数据中心吞噬推升居民电价至全欧最贵。市场恐慌正由单一芯片监管蔓延为全面AI基建估值踩踏。</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="wrap">
+      <a href="#t2-s1"><span class="n">01</span>事实基线</a>
+      <a href="#t2-s2"><span class="n">02</span>共识</a>
+      <a href="#t2-s3"><span class="n">03</span>不同观点</a>
+      <a href="#t2-s4"><span class="n">04</span>依据</a>
+      <a href="#t2-s5"><span class="n">05</span>支撑与反证</a>
+      <a href="#t2-s6"><span class="n">06</span>推演路径</a>
+      <a href="#t2-s7"><span class="n">07</span>来源</a>
+    </div>
+  </nav>
+
+  <main><div class="wrap">
+    <section id="t2-s1">
+      <div class="sec-head"><span class="sec-num">1</span><h2>事实基线</h2></div>
+      <blockquote class="quote">
+        <p>“Nscale signed $100 billion in AI deals. Now it’s scrambling for financing, pausing construction at its flagship West Virginia AI campus.（Nscale签署了1000亿美元的AI协议，如今却因四处寻求融资而被迫叫停其位于西弗吉尼亚的旗舰AI园区建设。）”</p>
+        <span class="src">CNBC 科技组 · 2026-12-11 · 转引自 CNBC</span>
+      </blockquote>
+      <p>2026年12月11日，全球科技股与信贷市场发生剧烈共振。受英伟达股价连续两日大跌（单日再跌超5%并抹去近期全部涨幅）带动，英伟达支持的AI算力新贵 Nscale 因再融资受阻宣布叫停西弗吉尼亚旗舰算力中心施工。同日，得州电网（ERCOT）宣布推迟18个大型AI项目入网，路透社与彭博社接连警示无节制的AI债务激增正全面冲击信贷利差与债券市场。</p>
+      <div class="facts">
+        <div class="fact warn">
+          <div class="k">Nscale AI签署协议体量</div>
+          <div class="v">$1000 亿美元 (停工)</div>
+          <div class="d">因寻求紧急融资叫停西弗吉尼亚旗舰园区<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">英伟达单日股价跌幅</div>
+          <div class="v">下跌 &gt; 5.0%</div>
+          <div class="d">两周内完全抹去此前全部涨幅<span class="src-tag">CNBC / TechCrunch</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">得州电网推迟项目数</div>
+          <div class="v up">18 个大型AI项目</div>
+          <div class="d">ERCOT警告2032年电力负荷将激增3倍<span class="src-tag">Bloomberg / OilPrice</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">爱尔兰数据中心耗电占比</div>
+          <div class="v up">全国 23% / 都柏林 50%</div>
+          <div class="d">推升居民电价至欧洲最高引发强烈民怨<span class="src-tag">The Guardian</span></div>
+        </div>
+      </div>
+      <div class="caveat"><b>口径差异，不强行合并。</b>算力订单数字与资产负债表存在致命错觉：此前科技巨头动辄公布千亿美元级AI大单（如 Nscale 的1000亿美元合同），但在高利率宏观环境下，民营新创企业实际依靠高杠杆循环发债维系开支；一旦二级市场科技股破位且电网物理审批卡死，纸面AI订单将迅速沦为沉没资产与坏账风险。</div>
+    </section>
+
+    <section id="t2-s2">
+      <div class="sec-head"><span class="sec-num">2</span><h2>共识</h2></div>
+      <p class="sec-lead">主流财经与科技信源在以下关键研判上形成共识：</p>
+      <ol class="consensus">
+        <li><strong>AI基建盲目扩张正遭到公共电网系统的强力拦截。</strong>彭博与OilPrice确认得州ERCOT因水力能源与负荷三倍激增警告推迟18个AI中心，卫报亦披露都柏林半数电力被数据中心榨干。</li>
+        <li><strong>超大规模AI融资链条开始断裂并外溢至信用评级。</strong>路透社深度指出，科技企业此前沉迷的“AI债务狂欢”（AI debt binge）正在引爆传统信贷市场的恶化避险。</li>
+        <li><strong>英伟达单一硬件光环无法掩盖生态伙伴的现金流荒。</strong>CNBC与TechCrunch指出，即便黄仁勋赴国会提出反走私方案并降薪至1美元，市场焦点已转移至客户与基建商的真实支付能力上。</li>
+      </ol>
+    </section>
+
+    <section id="t2-s3">
+      <div class="sec-head"><span class="sec-num">3</span><h2>不同观点</h2></div>
+      <p class="sec-lead">华尔街与科技产业对“AI Capex 是必经阵痛还是即将破裂的庞氏信贷泡沫”爆发激辩：</p>
+      <div class="views">
+        <div class="view">
+          <span class="stance">信贷暴雷警告派</span>
+          <div class="who">Jeffrey Gundlach · DoubleLine Capital 首席执行官</div>
+          <blockquote class="v-excerpt">“AI debt binge is starting to rattle credit markets as investors face classic signs of credit deterioration amid aggressive borrowing.（在激进借贷背景下，AI债务狂欢正开始扰动信贷市场，投资者面临经典的信贷恶化征兆。）”</blockquote>
+          <p class="claim">在美联储加息且上调终端利率背景下，依赖高息发债垫资百亿美元购买GPU的基建初创公司将最先出现债务违约，导致高收益利差急剧走阔。</p>
+          <div class="basis"><b>依据：</b>Nscale坐拥千亿纸面合同却连第一期施工资金都无法闭环，西弗吉尼亚项目被迫就地停工。<span class="src-tag">Reuters / CNBC</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">物理基建硬约束派</span>
+          <div class="who">Pablo Vegas · 得州可靠性委员会 (ERCOT) 评估团队</div>
+          <blockquote class="v-excerpt">“Demand for electricity in Texas could grow threefold by 2032 due to data centers, forcing grid delays on 18 AI projects.（受数据中心激增影响，到2032年得州电力需求恐将增长三倍，迫使电网推迟18个AI项目。）”</blockquote>
+          <p class="claim">算力的极限从来不是芯片设计，而是变压器与输电线路；地方电网与社区水资源已无法承受科技巨头无节制的负荷索取，强监管与接入延迟已成定局。</p>
+          <div class="basis"><b>依据：</b>ERCOT完成数据中心对能源与水资源冲击的专项审查，正式出台并网延迟令。<span class="src-tag">Bloomberg / OilPrice.com</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">电力通胀民意反噬派</span>
+          <div class="who">Lesley Cowper · 爱尔兰克莱尔郡居民代表及能源观察群体</div>
+          <blockquote class="v-excerpt">“Half of Dublin’s electricity and 23% of Ireland’s is swallowed by tech units. My energy bills are through the roof.（都柏林一半的电力和爱尔兰23%的电力被科技机房吞噬，我的能源账单早已高到破表。）”</blockquote>
+          <p class="claim">数据中心与居民争夺基本公用事业资源，导致电价跃居全欧最高，正在欧洲与美国地方州引发强烈政治反弹与严苛法案立法浪潮。</p>
+          <div class="basis"><b>依据：</b>爱尔兰中央统计局与卫报实地调查证实，家庭电费支出逼近历史极值，反数据中心示威升级。<span class="src-tag">The Guardian</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">长期需求辩护派</span>
+          <div class="who">Bill Gates · 微软联合创始人 / 科技投资者</div>
+          <blockquote class="v-excerpt">“Quantumania and AI discoveries are prompting companies to upgrade digital defenses as cyberattacks will be happening every week.（量子计算与AI的突破正在促使企业升级数字防御，未来每周都将发生新型网络攻击。）”</blockquote>
+          <p class="claim">当前的算力停滞只是基建周期的短期阵痛；随着自主AI与未来破译带来的网络防御需求爆炸，企业对高阶算力的真实刚需只增不减。</p>
+          <div class="basis"><b>依据：</b>盖茨在科技峰会警告AI泛化下的安全升级浪潮将迫使全球财富500强维持高额技术开支。<span class="src-tag">CNBC</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t2-s4">
+      <div class="sec-head"><span class="sec-num">4</span><h2>依据</h2></div>
+      <h3>核心博弈对照——万亿算力Capex幻想 vs 物理电力与资产负债表清算</h3>
+      <div class="versus">
+        <div class="side left">
+          <h4>乐观预期：AI超级周期下的无限算力扩张</h4>
+          <ul>
+            <li>初创云与CSP签下千亿级别算力长期租赁协议</li>
+            <li>网络安全防御与大模型迭代带来每星期指数级算力缺口</li>
+            <li>英伟达主动配合国会情报调查并整改芯片流向，扫清合规障碍</li>
+          </ul>
+          <p class="note">科技多头认为当前科技股跌破黄仁勋涨幅是上车机会，AI长期复合增长率将熨平短期资金链摩擦。</p>
+        </div>
+        <div class="side right">
+          <h4>悲观清算：电网拒绝供电与发债无以为继</h4>
+          <ul>
+            <li>得州直接叫停推迟18个AI数据中心，爱尔兰电价达全欧最贵引发民意抗议</li>
+            <li>Nscale千亿AI项目因再融资无门在西弗吉尼亚就地停摆</li>
+            <li>冈拉克等华尔街信贷巨头警示发债恶化，高息债务成本击穿IRR</li>
+          </ul>
+          <p class="note">彭博与路透社头条警告，信贷市场正在对AI垃圾债关闭大门，无盈利算力包袱将引发一连串资产计提减值。</p>
+        </div>
+      </div>
+      <h3>一个关键的事实争议</h3>
+      <p>AI数据中心究竟是推动经济的先进生产力，还是拖垮公用事业与信贷评级的吞噬怪兽？科技风投坚信千亿美元订单代表真实算力饥渴；但得州ERCOT直接推迟18个项目、爱尔兰因数据中心吃掉23%电力导致家庭电费欧洲最高，公用事业管理机构与民众正将AI基建视为破坏民生与电网稳健的负外部性源头。</p>
+    </section>
+
+    <section id="t2-s5">
+      <div class="sec-head"><span class="sec-num">5</span><h2>最大支撑 与 反证</h2></div>
+      <p class="sec-lead">科技板块与信贷市场在估值挤水分下的多空压力测试：</p>
+      <div class="split">
+        <div class="col support">
+          <h3>支撑「AI Capex 泡沫破裂与科技股深度回调」</h3>
+          <div class="item"><div class="h">高杠杆资金链率先断裂</div><p>Nscale西弗吉尼亚旗舰基地停工表明，二线算力租赁商无法承受当前资本市场融资冻结。</p></div>
+          <div class="item"><div class="h">得州电力指标卡死算力落地</div><p>ERCOT直接延缓18个项目入网，意味着未来2年GPU即使交付也无法在得州通电点亮。</p></div>
+        </div>
+        <div class="col contra">
+          <h3>反证「公用事业重构驱动新一轮硬核基建投资」</h3>
+          <div class="item"><div class="h">能源与电力股迎来重估溢价</div><p>CNBC指出电力基建与公用事业股正在成为AI下半场核心赢家，资金将完成板块内高低切换。</p></div>
+          <div class="item"><div class="h">政府主导软国有化托底</div><p>Axios报道白宫正在推进AI软国有化与安全许可整合，关键国防与主权算力将获得国家信用兜底。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t2-s6">
+      <div class="sec-head"><span class="sec-num">6</span><h2>推演路径</h2></div>
+      <p class="sec-lead">未来6-12个月AI基础设施与信贷市场的演化推演：</p>
+      <div class="path likely">
+        <div class="head-row"><span class="idx">1</span><h3>AI债务泡沫局部出清，算力基建转向公用事业严监管</h3><span class="badge">外文主流 · 最可能</span></div>
+        <div class="who">DoubleLine / 彭博宏观信用组</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>类似Nscale的高负债算力初创企业发生债务违约，电网接入审批周期拉长至36个月以上</div>
+          <div class="step"><span class="lbl">机制</span>市场剔除单纯倒卖GPU的二道贩子，科技巨头被迫动用自由现金流自建闭环微电网，估值倍数大幅下修</div>
+          <div class="step"><span class="lbl">终点</span>纳斯达克完成15-20%的估值去杠杆，高质低杠杆基建商重掌定价权</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>依赖美联储维持高利率环境，若宏观断崖逼迫美联储紧急转向放水，债务出清将被再次推迟。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">2</span><h3>信贷全面冻结波及科技巨头，硬件供应链陷入长鞭效应寒冬</h3></div>
+        <div class="who">路透信贷市场追踪团队</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>算力债务违约蔓延至一线Tier-2数据中心，华尔街投行全面收紧AI设备抵押贷款</div>
+          <div class="step"><span class="lbl">机制</span>千亿级AI采购订单大规模取消或延后，英伟达及台积电供应链出现巨额库存积压与减值计提</div>
+          <div class="step"><span class="lbl">终点</span>半导体板块经历类似2000年思科式的深度去泡沫清算</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>微软、谷歌、Meta等超大规模云服务商仍保有千亿美元以上净现金储备，具备托底核心供应链的财力。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">3</span><h3>能源暴利催生闭环核能与微网革命，AI物理瓶颈被迅速化解</h3></div>
+        <div class="who">硅谷加速主义与能源科技风投</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>科技巨头联合SMR（小型模块化核反应堆）及地热开发商绕过公共电网并网直供</div>
+          <div class="step"><span class="lbl">机制</span>算力中心脱离地方公共电网独立运营，彻底平息家庭电价民怨，恢复满负荷投资</div>
+          <div class="step"><span class="lbl">终点</span>算力Capex重回指数级增长轨道，科技股反转再创新高</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>SMR与自备电网的环保审批与建设周期至少需要5-7年，无法解救12个月内的流动性与并网干涸危机。</p>
+      </div>
+    </section>
+
+    <section id="t2-s7">
+      <div class="sec-head"><span class="sec-num">7</span><h2>来源</h2></div>
+      <p class="sec-lead">按五层源头库归类，标注每篇信源的具体贡献与原文链接。</p>
+      <ol class="sources">
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/11/the-tech-download-nscale-financing.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Nvidia-backed Nscale signed $100 billion in AI deals. Now it’s scrambling for financing</strong></a>（提供Nscale签署千亿美元协议却因融资难叫停西弗吉尼亚旗舰基地建设的核心独家事实）</li>
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/10/stock-market-today-live-updates.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Stock futures little changed after AI funding fears ripple through global markets</strong></a>（报道AI融资恐慌席卷全球市场、英伟达股价连续大跌超5%的市场波动数据）</li>
+        <li><span class="tier-badge">L2 通讯社</span><a href="https://news.google.com/rss/articles/CBMipgFBVV95cUxNYnRwUExsamI2Y0Z4eXUtYUFwdzh3OEVrblhaellyUXZZWjlyQ295UThKSm5QdW1EQXlxM0lGOGRTMXBrNnhFRUxCUFFBY3lnSEdObGVBQUU4cmc3VzRLMmNLdnhJMllDdVk1cE9taFg1OERHMUZROUFzUFFZcG40azNDd3hFbzJHSFZxaXdxWHQyR2pORWVpNS1CRG9faUk1MWhMdWJn?oc=5" target="_blank" rel="noopener noreferrer"><strong>Reuters — AI debt binge is starting to rattle credit markets</strong></a>（提供AI发债狂潮开始剧烈扰动传统信贷市场与信用利差的专业分析）</li>
+        <li><span class="tier-badge">L2 通讯社</span><a href="https://news.google.com/rss/articles/CBMisAFBVV95cUxQOVlxZXJLMF9SaEVOblI4UnpZd3E5T1ZjMzFSSWVNeENBZXN6bjh3SEwtcVQydUNTSnZNdzN5WVZnX0J3eEhxU2hKZ3VBWVFwUlBKVDQtNXNtbjE1YVV3c1JMUktlajFnUGFxdHZFOEl1Ui10UmNfYUhyVWVQZ3Q2bHVLY2RrbmdXTlpGRElkQXFuNmlXX0FMcUR0Nl85c3dUOU5CVWVLcU5FOWMtbmZZSA?oc=5" target="_blank" rel="noopener noreferrer"><strong>Bloomberg — Texas Grid Delays 18 AI Projects, Adding to Data Center Concerns</strong></a>（独家披露得克萨斯电网（ERCOT）正式推迟18个大型AI数据中心并网申请）</li>
+        <li><span class="tier-badge">L1 深度分析</span><a href="https://www.theguardian.com/world/2026/dec/11/ireland-expensive-household-electricity-europe-datacentres" target="_blank" rel="noopener noreferrer"><strong>The Guardian — Ireland has the most expensive household electricity in Europe. Experts blame datacentres</strong></a>（提供都柏林50%、爱尔兰23%电力被数据中心吞噬，导致居民电价欧洲最高的详实数据与民意反弹原话）</li>
+        <li><span class="tier-badge">L5 垂直数据</span><a href="https://oilprice.com/Latest-Energy-News/World-News/Data-Center-Boom-Could-Triple-Texas-Electricity-Demand-by-2032.html" target="_blank" rel="noopener noreferrer"><strong>OilPrice.com — Data Center Boom Could Triple Texas Electricity Demand by 2032</strong></a>（提供ERCOT本周完成的专题审查数据：2032年数据中心将使该州电力负荷增长3倍）</li>
+      </ol>
+      <footer class="note">本篇由云端定时简报流水线于 2026-12-11 细读多源外文正文后生成，不同口径并列呈现，仅供研究参考。</footer>
+    </section>
+  </div></main>
+</div>
+
+<script>
+  const btns = document.querySelectorAll('.topic-btn');
+  const panels = document.querySelectorAll('.topic-panel');
+  const validIds = Array.from(panels).map(p => p.id);
+
+  function activateTopic(targetId, shouldScrollTop = false) {
+    const valid = document.getElementById(targetId);
+    if (!valid || !valid.classList.contains('topic-panel')) return;
+    btns.forEach(b => b.classList.toggle('active', b.dataset.target === targetId));
+    panels.forEach(p => p.classList.toggle('active', p.id === targetId));
+    if (shouldScrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.target;
+      history.replaceState(null, '', '#' + id);
+      activateTopic(id, true);
+    });
+  });
+
+  function syncFromHash() {
+    const hash = window.location.hash.replace('#', '');
+    if (!hash) return;
+    const topicId = hash.split('-')[0];
+    if (validIds.includes(topicId)) {
+      activateTopic(topicId, false);
+      if (hash !== topicId) {
+        const el = document.getElementById(hash);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }
+
+  window.addEventListener('hashchange', syncFromHash);
+  syncFromHash();
+</script>
+</body>
+</html>
