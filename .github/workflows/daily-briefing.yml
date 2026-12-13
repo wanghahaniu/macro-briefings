@@ -16,6 +16,10 @@ on:
         description: "指定日期 YYYY-MM-DD（留空默认当前北京时间日期）"
         required: false
         default: ""
+      skip_if_exists:
+        description: "当天简报已存在时自动跳过（定时触发传 true，手动重跑留 false）"
+        required: false
+        default: "false"
 
 permissions:
   contents: write
@@ -42,7 +46,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           BRIEFING_FOCUS: ${{ github.event.inputs.focus }}
           BRIEFING_DATE: ${{ github.event.inputs.date }}
-          SKIP_IF_EXISTS: ${{ github.event_name == 'schedule' && 'true' || 'false' }}
+          SKIP_IF_EXISTS: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.skip_if_exists }}
         run: python scripts/generate_briefing.py
 
       - name: Commit and push to GitHub Pages
