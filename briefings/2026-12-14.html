@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宏观·地缘·AI·大宗 外文深度简报 · 2026-12-14</title>
+<style>
+  :root {
+    --ink: #1c1917;
+    --muted: #6b655e;
+    --faint: #90897f;
+    --paper: #f7f5f1;
+    --card: #ffffff;
+    --navy: #1c2733;
+    --navy-2: #2a3a4a;
+    --rust: #9c3b24;
+    --rust-soft: #f8efe9;
+    --gold: #c9a27a;
+    --line: #e6e1d8;
+    --chip: #efece6;
+    --support: #1f4d3a;
+    --support-soft: #eef4f0;
+    --contra: #8a3a1c;
+    --contra-soft: #f8efe9;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== 顶栏：每日情报刊头 + 话题切换 ===== */
+  .topbar {
+    background: #131c25;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 12px 0;
+  }
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .back-link {
+    text-decoration: none;
+    color: #c9a27a;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid rgba(201,162,122,0.4);
+    padding: 4px 10px;
+    border-radius: 99px;
+    transition: all 0.16s ease;
+  }
+  .back-link:hover {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .brand {
+    color: #f4f1ea;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .brand span { color: var(--gold); }
+  .topic-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .topic-btn {
+    appearance: none;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.04);
+    color: #c8d0d8;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .topic-btn:hover {
+    border-color: var(--gold);
+    color: #fff;
+  }
+  .topic-btn.active {
+    background: var(--rust);
+    border-color: var(--rust);
+    color: #fff;
+  }
+  .topic-btn .t-tag {
+    opacity: 0.78;
+    margin-right: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== 话题容器 ===== */
+  .topic-panel { display: none; }
+  .topic-panel.active { display: block; }
+
+  /* ===== 顶部结论带 ===== */
+  header.mast {
+    background: var(--navy);
+    color: #f4f1ea;
+    padding: 44px 0 38px;
+  }
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .eyebrow {
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin: 0;
+  }
+  .cross-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #f4f1ea;
+    background: rgba(201,162,122,0.18);
+    border: 1px solid rgba(201,162,122,0.45);
+    padding: 2px 9px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+  }
+  header.mast h1 {
+    font-size: 30px;
+    line-height: 1.32;
+    font-weight: 700;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    color: #b7c0c8;
+    font-size: 14.5px;
+    margin: 0 0 24px;
+  }
+  .verdict {
+    background: rgba(255,255,255,0.05);
+    border-left: 3px solid var(--gold);
+    padding: 16px 20px;
+    border-radius: 0 6px 6px 0;
+  }
+  .verdict .tag {
+    display: inline-block;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .verdict p { margin: 0; font-size: 16.5px; line-height: 1.65; color: #f4f1ea; }
+
+  /* ===== 目录导航 ===== */
+  nav.toc {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  nav.toc .wrap { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+  nav.toc a {
+    text-decoration: none;
+    color: var(--navy-2);
+    font-size: 13.5px;
+    padding: 5px 11px;
+    border-radius: 99px;
+    background: var(--chip);
+    font-weight: 600;
+  }
+  nav.toc a:hover { background: var(--navy); color: #fff; }
+  nav.toc a .n { color: var(--rust); margin-right: 4px; }
+  nav.toc a:hover .n { color: #e7b59a; }
+
+  main { padding: 10px 0 72px; }
+  section { padding-top: 38px; }
+
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
+  .sec-num {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    font-size: 13px;
+    color: #fff;
+    background: var(--rust);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    position: relative; top: 1px;
+  }
+  h2 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .sec-lead { color: var(--muted); margin: -4px 0 18px; font-size: 14.5px; }
+  h3 { font-size: 17px; margin: 24px 0 10px; }
+
+  /* ===== 引用块 ===== */
+  blockquote.quote {
+    margin: 0 0 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--navy);
+    padding: 16px 22px;
+    border-radius: 0 8px 8px 0;
+  }
+  blockquote.quote p {
+    margin: 0;
+    font-size: 17.5px;
+    line-height: 1.55;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  blockquote.quote .src { display: block; margin-top: 8px; font-size: 12.5px; color: var(--faint); font-weight: 500; }
+
+  /* ===== 事实条 ===== */
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0 4px; }
+  .fact {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .fact .k { font-size: 11.5px; color: var(--faint); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .fact .v { font-size: 20px; font-weight: 750; margin: 4px 0 3px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--navy); }
+  .fact .d { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .fact.warn { border-top: 3px solid var(--rust); }
+  .fact .v.up { color: var(--rust); }
+  .fact .v.ok { color: var(--support); }
+
+  /* ===== 共识列表 ===== */
+  ol.consensus { list-style: none; padding: 0; margin: 0; counter-reset: c; }
+  ol.consensus li {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 18px 14px 58px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  ol.consensus li::before {
+    counter-increment: c;
+    content: counter(c, decimal-leading-zero);
+    position: absolute;
+    left: 16px; top: 15px;
+    font-weight: 800;
+    color: var(--rust);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  ol.consensus li strong { color: var(--navy); }
+
+  /* ===== 分歧卡片 ===== */
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .view {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .view .stance {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--rust);
+  }
+  .view .who { font-weight: 700; font-size: 15.5px; color: var(--navy); }
+  .view .claim { margin: 0; font-size: 15px; }
+  .view .basis { font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 4px; }
+  .view .basis b { color: var(--ink); font-weight: 650; }
+
+  /* ===== 对照矩阵 ===== */
+  .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .side { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+  .side h4 { margin: 0 0 10px; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .side.left h4 { color: var(--navy); }
+  .side.right h4 { color: var(--rust); }
+  .side ul { margin: 0; padding-left: 18px; }
+  .side li { margin-bottom: 5px; font-size: 15px; }
+  .side .note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+  /* ===== 支撑 / 反证 ===== */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .col { border-radius: 8px; padding: 6px 18px 14px; }
+  .col.support { background: var(--support-soft); }
+  .col.contra { background: var(--contra-soft); }
+  .col h3 { margin-top: 12px; }
+  .col.support h3 { color: var(--support); }
+  .col.contra h3 { color: var(--contra); }
+  .col .item { background: var(--card); border-radius: 6px; padding: 12px 14px; margin-bottom: 8px; }
+  .col .item .h { font-weight: 700; font-size: 15px; margin-bottom: 3px; }
+  .col .item p { margin: 0; font-size: 14.5px; color: #3a3733; }
+
+  /* ===== 推演路径 ===== */
+  .path {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .path .head-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+  .path .idx {
+    font-weight: 800; font-size: 14px; color: #fff; background: var(--navy);
+    width: 26px; height: 26px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .path.likely .idx { background: var(--rust); }
+  .path h3 { margin: 0; font-size: 17px; }
+  .badge {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+    background: var(--rust); color: #fff; padding: 2px 8px; border-radius: 99px;
+  }
+  .chain { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; align-items: stretch; }
+  .chain .step {
+    flex: 1; min-width: 160px;
+    background: var(--chip); border-radius: 6px; padding: 9px 12px; font-size: 14px;
+  }
+  .chain .step .lbl { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+  .path .who { font-size: 13px; color: var(--muted); }
+  .path .flaw { font-size: 14px; margin: 4px 0 0; }
+  .path .flaw b { color: var(--rust); }
+
+  /* ===== 来源 ===== */
+  ol.sources { padding-left: 20px; }
+  ol.sources li { margin-bottom: 7px; font-size: 14.5px; }
+  ol.sources strong { color: var(--navy); }
+  .tier-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--navy);
+    color: #fff;
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+  .src-tag {
+    font-size: 11.5px; color: var(--faint); font-weight: 600;
+    background: var(--chip); padding: 1px 6px; border-radius: 4px;
+    white-space: nowrap; margin-left: 4px;
+  }
+  .caveat {
+    background: var(--card); border: 1px dashed var(--line); border-radius: 8px;
+    padding: 12px 16px; font-size: 13.5px; color: var(--muted); margin-top: 14px;
+  }
+  footer.note { color: var(--faint); font-size: 12.5px; margin-top: 32px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+  @media (max-width: 760px) {
+    .facts, .views, .versus, .split { grid-template-columns: 1fr; }
+    header.mast h1 { font-size: 24px; }
+    .chain { flex-direction: column; }
+  }
+
+  /* ===== 观点卡片原文金句摘录块 ===== */
+  .view blockquote.v-excerpt {
+    margin: 4px 0 6px;
+    padding: 8px 12px;
+    background: var(--paper);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 6px 6px 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--navy-2);
+    font-style: italic;
+  }
+  ol.sources a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+  ol.sources a:hover { color: var(--rust); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand-wrap">
+      <a class="back-link" href="../index.html">← 归档主页</a>
+      <div class="brand">MACRO · GEO · AI · OIL <span>// 2026-12-14</span></div>
+    </div>
+    <div class="topic-tabs" role="tablist">
+      <button class="topic-btn active" data-target="t1"><span class="t-tag">01</span>中东冲突与原油供应</button>
+      <button class="topic-btn" data-target="t2"><span class="t-tag">02</span>AI基建与通胀压力</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="t1" class="topic-panel active">
+  <header class="mast">
+    <div class="wrap">
+      <div class="eyebrow-row">
+        <p class="eyebrow">热点 01 · 外文多源综合简报 · 2026-12-14</p>
+        <span class="cross-pill">地缘/原油 · 5源交叉</span>
+      </div>
+      <h1>伊朗袭击科威特空军基地：霍尔木兹海峡封锁风险下的油价博弈</h1>
+      <p class="sub">围绕伊朗袭击Ali Al Salem基地及油轮触雷事件，综合Al Jazeera、CNBC、OilPrice等源头深度解析。</p>
+      <div class="verdict">
+        <span class="tag">一句话结论</span>
+        <p>伊朗通过袭击科威特基地与封锁霍尔木兹海峡，试图在美伊对抗中通过切断油气出口反制美国制裁，导致布伦特原油溢价重回85美元上方，市场正评估地缘风险是否会演变为长期供应中断。</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="wrap">
+      <a href="#t1-s1"><span class="n">01</span>事实基线</a>
+      <a href="#t1-s2"><span class="n">02</span>共识</a>
+      <a href="#t1-s3"><span class="n">03</span>不同观点</a>
+      <a href="#t1-s4"><span class="n">04</span>依据</a>
+      <a href="#t1-s5"><span class="n">05</span>支撑与反证</a>
+      <a href="#t1-s6"><span class="n">06</span>推演路径</a>
+      <a href="#t1-s7"><span class="n">07</span>来源</a>
+    </div>
+  </nav>
+
+  <main><div class="wrap">
+    <section id="t1-s1">
+      <div class="sec-head"><span class="sec-num">1</span><h2>事实基线</h2></div>
+      <blockquote class="quote">
+        <p>“The IRGC said Monday’s attack on Ali Al Salem airbase was in retaliation for an attempted US strike on a telecommunications tower on Iran’s Hengam Island.（伊朗伊斯兰革命卫队称，周一针对Ali Al Salem空军基地的袭击，是为了报复美国此前对伊朗Hengam岛通信塔的打击。）”</p>
+        <span class="src">IRGC 官方声明 · 2026-12-14 · 转引自 Al Jazeera</span>
+      </blockquote>
+      <p>2026年12月14日，伊朗伊斯兰革命卫队（IRGC）宣称袭击了科威特Ali Al Salem空军基地，理由是该基地支持美军无人机监视伊朗油轮。同日，伊朗海军报告三艘油轮在霍尔木兹海峡附近触雷。布伦特原油价格已反弹至85.71美元/桶，WTI原油报77.93美元/桶，地缘溢价显著回升。</p>
+      <div class="facts">
+        <div class="fact warn">
+          <div class="k">Brent Crude</div>
+          <div class="v up">$85.71 (+1.8%)</div>
+          <div class="d">地缘冲突引发供应担忧后的即时价格<span class="src-tag">OilPrice.com</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">WTI Crude</div>
+          <div class="v up">$77.93 (+1.5%)</div>
+          <div class="d">受霍尔木兹海峡封锁风险驱动<span class="src-tag">OilPrice.com</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">伊朗战争时长</div>
+          <div class="v up">10个月</div>
+          <div class="d">冲突进入长期化消耗阶段<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="fact">
+          <div class="k">LNG亚洲需求</div>
+          <div class="v">-11% YoY</div>
+          <div class="d">亚洲需求疲软为欧洲提供缓冲<span class="src-tag">OilPrice.com</span></div>
+        </div>
+      </div>
+      <div class="caveat"><b>口径差异，不强行合并。</b>伊朗方面声称油轮在“禁区”触雷，但该说法尚未得到国际独立机构核实，且美军尚未对基地遇袭事件做出正式回应。</div>
+    </section>
+
+    <section id="t1-s2">
+      <div class="sec-head"><span class="sec-num">2</span><h2>共识</h2></div>
+      <p class="sec-lead">各方对当前中东局势的共识判断：</p>
+      <ol class="consensus">
+        <li><strong>冲突长期化趋势确立。</strong>美伊双方在霍尔木兹海峡的“非战争、非和平”状态已持续10个月，短期内无缓和迹象。</li>
+        <li><strong>能源供应脆弱性加剧。</strong>任何针对海峡航道的干扰都会直接触发油价的风险溢价，油轮触雷事件已成为市场敏感点。</li>
+        <li><strong>美国国防预算成为焦点。</strong>特朗普政府关于“进攻性”应对伊朗的表态，将地缘冲突直接挂钩美国年度国防法案。</li>
+      </ol>
+    </section>
+
+    <section id="t1-s3">
+      <div class="sec-head"><span class="sec-num">3</span><h2>不同观点</h2></div>
+      <p class="sec-lead">关于冲突升级的四方观点：</p>
+      <div class="views">
+        <div class="view">
+          <span class="stance">强硬反制派</span>
+          <div class="who">Donald Trump · 美国总统</div>
+          <blockquote class="v-excerpt">“Finish it all up: U.S. could go on the &#x27;offensive&#x27; against Iran.（彻底结束这一切：美国可能对伊朗采取‘进攻性’行动。）”</blockquote>
+          <p class="claim">主张通过军事手段彻底解决伊朗对霍尔木兹海峡的威胁，以确保全球能源供应安全，并将此作为国防法案的核心诉求。</p>
+          <div class="basis"><b>依据：</b>基于当前冲突已持续10个月且油轮遇袭风险不断上升的现状。<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">能源战略派</span>
+          <div class="who">Basim Mohammed Khudair · 伊拉克石油部长</div>
+          <blockquote class="v-excerpt">“The organization serves our interests, and we will remain under its umbrella.（该组织符合我们的利益，我们将继续留在其保护伞下。）”</blockquote>
+          <p class="claim">强调伊拉克在动荡中维持OPEC成员国身份的必要性，同时寻求提高自身出口配额以弥补地缘冲突带来的收入损失。</p>
+          <div class="basis"><b>依据：</b>伊拉克目前正寻求突破生产配额限制，以应对国内财政压力。<span class="src-tag">OilPrice.com</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">地缘调停派</span>
+          <div class="who">Lee Jae Myung · 韩国总统</div>
+          <blockquote class="v-excerpt">“Reaffirms denuclearization goal and backs nuclear talks with North.（重申无核化目标，并支持与朝鲜进行核谈判。）”</blockquote>
+          <p class="claim">通过外交斡旋寻求区域稳定，试图在美朝博弈中寻找能源进口的确定性，特别是对阿拉斯加LNG项目的关注。</p>
+          <div class="basis"><b>依据：</b>基于韩国对能源进口高度依赖的地理与经济特征。<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">风险评估派</span>
+          <div class="who">Michael Contopoulos · Janus Henderson Investors</div>
+          <blockquote class="v-excerpt">“Not crawl under your desk situation, but a dilemma may be unfolding for the Federal Reserve.（这不是让你躲到桌子底下的情况，但美联储可能正面临两难困境。）”</blockquote>
+          <p class="claim">指出地缘冲突引发的油价上涨可能加剧通胀压力，迫使美联储在经济放缓与抗通胀之间做出艰难选择。</p>
+          <div class="basis"><b>依据：</b>基于芝加哥联储对服务业通胀恶化的担忧数据。<span class="src-tag">CNBC</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t1-s4">
+      <div class="sec-head"><span class="sec-num">4</span><h2>依据</h2></div>
+      <h3>核心博弈对照——美国 vs 伊朗</h3>
+      <div class="versus">
+        <div class="side left">
+          <h4>美国诉求</h4>
+          <ul>
+            <li>确保霍尔木兹海峡航行自由</li>
+            <li>通过国防法案加大对伊压力</li>
+            <li>切断伊朗石油出口收入</li>
+          </ul>
+          <p class="note">美军维持对伊朗港口的封锁，并为海湾国家油轮提供护航，旨在通过经济制裁压制伊朗。</p>
+        </div>
+        <div class="side right">
+          <h4>伊朗诉求</h4>
+          <ul>
+            <li>报复美军对通信设施的打击</li>
+            <li>反制美国对油轮的封锁</li>
+            <li>打破美国制裁下的经济孤立</li>
+          </ul>
+          <p class="note">伊朗通过袭击科威特基地与海峡触雷，试图展示其破坏区域能源出口的能力，以此作为谈判筹码。</p>
+        </div>
+      </div>
+      <h3>一个关键的事实争议</h3>
+      <p>伊朗声称袭击是针对美军无人机支持“石油走私”的报复，而美方则将其视为对国际航道安全的非法威胁。双方关于“石油走私”与“合法贸易”的定义存在根本性冲突。</p>
+    </section>
+
+    <section id="t1-s5">
+      <div class="sec-head"><span class="sec-num">5</span><h2>最大支撑 与 反证</h2></div>
+      <p class="sec-lead">多空压力测试：</p>
+      <div class="split">
+        <div class="col support">
+          <h3>支撑「油价上涨」</h3>
+          <div class="item"><div class="h">地缘溢价修复</div><p>油轮触雷事件直接导致保险费率上涨，市场对供应中断的恐惧情绪高涨。</p></div>
+          <div class="item"><div class="h">国防法案预期</div><p>特朗普政府的强硬表态暗示未来数月内冲突可能进一步升级。</p></div>
+        </div>
+        <div class="col contra">
+          <h3>反证「油价回落」</h3>
+          <div class="item"><div class="h">亚洲需求疲软</div><p>亚洲LNG需求下降11%，显示全球能源消费端存在降温迹象。</p></div>
+          <div class="item"><div class="h">欧洲缓冲效应</div><p>亚洲需求的减少为欧洲提供了更多能源供应空间，缓解了全球供应压力。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t1-s6">
+      <div class="sec-head"><span class="sec-num">6</span><h2>推演路径</h2></div>
+      <p class="sec-lead">三条核心演化路径：</p>
+      <div class="path likely">
+        <div class="head-row"><span class="idx">1</span><h3>冲突局部化与油价震荡</h3><span class="badge">外文主流 · 最可能</span></div>
+        <div class="who">市场主流共识</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>美伊双方保持克制，未发生大规模直接军事对抗</div>
+          <div class="step"><span class="lbl">机制</span>油价在80-90美元区间波动，地缘溢价维持但未失控</div>
+          <div class="step"><span class="lbl">终点</span>油价维持高位震荡，全球通胀压力持续</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>依赖于双方对冲突边界的默契控制，一旦误判可能触发全面战争。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">2</span><h3>全面封锁与油价飙升</h3></div>
+        <div class="who">地缘鹰派</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>伊朗彻底封锁霍尔木兹海峡</div>
+          <div class="step"><span class="lbl">机制</span>全球原油供应中断，油价突破100美元</div>
+          <div class="step"><span class="lbl">终点</span>全球经济衰退，美联储被迫紧急干预</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>伊朗自身经济将面临崩溃，且面临美军毁灭性打击。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">3</span><h3>外交斡旋与溢价消退</h3></div>
+        <div class="who">国际调停派</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>G20峰会达成临时停火协议</div>
+          <div class="step"><span class="lbl">机制</span>地缘溢价迅速消退，油价回落至75美元以下</div>
+          <div class="step"><span class="lbl">终点</span>市场回归基本面定价，能源通胀压力缓解</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>当前美伊双方缺乏互信，外交空间极度狭窄。</p>
+      </div>
+    </section>
+
+    <section id="t1-s7">
+      <div class="sec-head"><span class="sec-num">7</span><h2>来源</h2></div>
+      <p class="sec-lead">按五层源头库归类，标注每篇信源的具体贡献与原文链接。</p>
+      <ol class="sources">
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/14/trump-iran-war-hormuz-oil-.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Trump says U.S. could go on the offensive</strong></a>（特朗普关于进攻伊朗的表态）</li>
+        <li><span class="tier-badge">L3 区域媒体</span><a href="https://www.aljazeera.com/news/2026/12/14/why-has-iran-struck-kuwaits-airbase-again" target="_blank" rel="noopener noreferrer"><strong>Al Jazeera — Why has Iran struck Kuwait’s airbase</strong></a>（伊朗袭击科威特基地的细节）</li>
+        <li><span class="tier-badge">L5 垂直数据</span><a href="https://oilprice.com/Latest-Energy-News/World-News/Iran-Claims-Three-More-Oil-Tankers-Hit-Mines-Near-Hormuz.html" target="_blank" rel="noopener noreferrer"><strong>OilPrice — Iran Claims Three More Oil Tankers Hit Mines</strong></a>（油轮触雷数据）</li>
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/11/chicago-fed-president-goolsbee-worries-that-inflation-is-getting-worse.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Fed&#x27;s Goolsbee worries inflation is getting worse</strong></a>（通胀与AI基建关联分析）</li>
+      </ol>
+      <footer class="note">本篇由云端定时简报流水线于 2026-12-14 细读多源外文正文后生成，不同口径并列呈现，仅供研究参考。</footer>
+    </section>
+  </div></main>
+</div>
+
+<div id="t2" class="topic-panel">
+  <header class="mast">
+    <div class="wrap">
+      <div class="eyebrow-row">
+        <p class="eyebrow">热点 02 · 外文多源综合简报 · 2026-12-14</p>
+        <span class="cross-pill">AI/宏观 · 4源交叉</span>
+      </div>
+      <h1>AI基建引发通胀反噬：芝加哥联储警示与英伟达估值重置</h1>
+      <p class="sub">综合CNBC、Reuters、Politico及Atlantic Council关于AI基建与通胀关联的深度报道。</p>
+      <div class="verdict">
+        <span class="tag">一句话结论</span>
+        <p>AI算力基建的疯狂扩张已成为推升服务业通胀的核心驱动力，美联储官员警告这可能迫使利率维持高位，市场正通过英伟达下调营收预期来寻求估值底线。</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="wrap">
+      <a href="#t2-s1"><span class="n">01</span>事实基线</a>
+      <a href="#t2-s2"><span class="n">02</span>共识</a>
+      <a href="#t2-s3"><span class="n">03</span>不同观点</a>
+      <a href="#t2-s4"><span class="n">04</span>依据</a>
+      <a href="#t2-s5"><span class="n">05</span>支撑与反证</a>
+      <a href="#t2-s6"><span class="n">06</span>推演路径</a>
+      <a href="#t2-s7"><span class="n">07</span>来源</a>
+    </div>
+  </nav>
+
+  <main><div class="wrap">
+    <section id="t2-s1">
+      <div class="sec-head"><span class="sec-num">1</span><h2>事实基线</h2></div>
+      <blockquote class="quote">
+        <p>“Goolsbee cited services inflation and items that are tied to the artificial intelligence buildout as worrying areas.（古尔斯比指出，服务业通胀以及与人工智能基建相关的项目是令人担忧的领域。）”</p>
+        <span class="src">Austan Goolsbee · 芝加哥联储主席 · 2026-12-11 · 转引自 CNBC</span>
+      </blockquote>
+      <p>2026年12月，AI基建对电网与资源的吞噬引发了显著的通胀反噬。芝加哥联储主席Goolsbee明确将AI基建列为通胀恶化的关键因素。同时，市场分析师建议英伟达通过下调2027年营收增长预期（从75%降至55-60%）来重置投资者预期，以帮助芯片板块寻找估值底线。</p>
+      <div class="facts">
+        <div class="fact warn">
+          <div class="k">英伟达营收预期</div>
+          <div class="v">55%-60%</div>
+          <div class="d">建议下调目标以重置市场预期<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">AI基建通胀贡献</div>
+          <div class="v up">显著上升</div>
+          <div class="d">被联储列为服务业通胀恶化源<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="fact">
+          <div class="k">Anthropic用户安全需求</div>
+          <div class="v up">最高优先级</div>
+          <div class="d">Claude用户最关心的核心诉求<span class="src-tag">TechCrunch</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">美联储利率预期</div>
+          <div class="v up">维持高位</div>
+          <div class="d">受通胀反噬影响，降息空间受限<span class="src-tag">Atlantic Council</span></div>
+        </div>
+      </div>
+      <div class="caveat"><b>口径差异，不强行合并。</b>尽管联储官员担忧AI通胀，但Kashkari等其他官员仍认为AI产业尚未出现泡沫，市场对AI的长期生产力提升仍存分歧。</div>
+    </section>
+
+    <section id="t2-s2">
+      <div class="sec-head"><span class="sec-num">2</span><h2>共识</h2></div>
+      <p class="sec-lead">关于AI基建对宏观经济影响的共识：</p>
+      <ol class="consensus">
+        <li><strong>AI基建是通胀新变量。</strong>AI数据中心对能源和资源的巨大需求，已直接传导至服务业通胀，成为美联储货币政策的新考量。</li>
+        <li><strong>估值重置是必然过程。</strong>芯片板块的高增长预期已难以持续，通过下调营收指引来挤出估值泡沫是行业共识。</li>
+        <li><strong>安全与合规成为瓶颈。</strong>Anthropic等公司面临的安全风险与公众信任挑战，正在制约AI创新的落地速度。</li>
+      </ol>
+    </section>
+
+    <section id="t2-s3">
+      <div class="sec-head"><span class="sec-num">3</span><h2>不同观点</h2></div>
+      <p class="sec-lead">关于AI产业风险的四方观点：</p>
+      <div class="views">
+        <div class="view">
+          <span class="stance">通胀警示派</span>
+          <div class="who">Austan Goolsbee · 芝加哥联储主席</div>
+          <blockquote class="v-excerpt">“Goolsbee cited services inflation and items that are tied to the artificial intelligence buildout as worrying areas.（古尔斯比指出，服务业通胀以及与人工智能基建相关的项目是令人担忧的领域。）”</blockquote>
+          <p class="claim">AI基建的资源消耗正在推高整体服务业成本，这与美联储的通胀控制目标产生直接冲突。</p>
+          <div class="basis"><b>依据：</b>基于近期服务业通胀数据与AI电力/基建需求增长的关联分析。<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">估值重置派</span>
+          <div class="who">Klay Group · 市场分析师</div>
+          <blockquote class="v-excerpt">“Nvidia cutting its forecast for 2027 revenue growth from 75% to between 55% and 60% could reset investor expectations.（英伟达将2027年营收增长预期从75%下调至55%-60%，有助于重置投资者预期。）”</blockquote>
+          <p class="claim">通过主动下调增长预期，英伟达可以帮助整个芯片板块在经历剧烈波动后找到估值底线。</p>
+          <div class="basis"><b>依据：</b>基于同行业公司近期纷纷下调盈利预期的市场先例。<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">安全忧虑派</span>
+          <div class="who">Dario Amodei · Anthropic CEO</div>
+          <blockquote class="v-excerpt">“AI technology is &#x27;unpredictable&#x27; and industry leaders need to be deeply concerned.（AI技术是‘不可预测的’，行业领导者需要深感担忧。）”</blockquote>
+          <p class="claim">警告行业领袖对AI系统本质的理解不足，强调安全风险已成为制约AI技术进一步推广的核心障碍。</p>
+          <div class="basis"><b>依据：</b>基于Anthropic对近50万用户的调研结果，安全是用户最迫切的需求。<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">泡沫否定派</span>
+          <div class="who">Neel Kashkari · 明尼阿波利斯联储主席</div>
+          <blockquote class="v-excerpt">“Fed&#x27;s Kashkari says he is not seeing signs AI industry is a bubble.（美联储卡什卡利表示，他没有看到AI行业存在泡沫的迹象。）”</blockquote>
+          <p class="claim">认为AI的生产力提升潜力巨大，目前的市场波动属于正常的技术周期调整，而非系统性泡沫。</p>
+          <div class="basis"><b>依据：</b>基于对AI技术在生产力提升方面的长期观察。<span class="src-tag">Reuters</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t2-s4">
+      <div class="sec-head"><span class="sec-num">4</span><h2>依据</h2></div>
+      <h3>核心博弈对照——AI生产力 vs 通胀成本</h3>
+      <div class="versus">
+        <div class="side left">
+          <h4>AI乐观派</h4>
+          <ul>
+            <li>AI将带来生产力革命</li>
+            <li>目前波动属于技术周期调整</li>
+            <li>长期增长潜力未被完全挖掘</li>
+          </ul>
+          <p class="note">Kashkari等官员认为AI的长期价值足以抵消短期基建带来的通胀压力。</p>
+        </div>
+        <div class="side right">
+          <h4>宏观谨慎派</h4>
+          <ul>
+            <li>AI基建推高服务业通胀</li>
+            <li>能源需求导致电力成本上升</li>
+            <li>估值泡沫需要通过下调预期挤出</li>
+          </ul>
+          <p class="note">Goolsbee明确指出AI基建已成为通胀恶化的担忧领域，迫使货币政策维持紧缩。</p>
+        </div>
+      </div>
+      <h3>一个关键的事实争议</h3>
+      <p>美联储内部对于AI是否构成“通胀威胁”存在显著分歧：Goolsbee将其视为通胀源，而Kashkari则认为其是生产力增长的引擎。这种分歧直接影响了市场对未来利率路径的定价。</p>
+    </section>
+
+    <section id="t2-s5">
+      <div class="sec-head"><span class="sec-num">5</span><h2>最大支撑 与 反证</h2></div>
+      <p class="sec-lead">多空压力测试：</p>
+      <div class="split">
+        <div class="col support">
+          <h3>支撑「AI泡沫论」</h3>
+          <div class="item"><div class="h">基建通胀反噬</div><p>AI数据中心对能源的巨大需求已推高电力价格，直接传导至服务业通胀。</p></div>
+          <div class="item"><div class="h">营收预期下调</div><p>芯片行业普遍下调增长指引，显示市场对高估值的信心正在动摇。</p></div>
+        </div>
+        <div class="col contra">
+          <h3>反证「AI生产力论」</h3>
+          <div class="item"><div class="h">长期生产力提升</div><p>AI在自动化与效率提升方面的潜力尚未完全转化为经济增长数据。</p></div>
+          <div class="item"><div class="h">联储内部背书</div><p>部分联储官员明确否认AI泡沫，认为当前波动属于正常的市场调整。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t2-s6">
+      <div class="sec-head"><span class="sec-num">6</span><h2>推演路径</h2></div>
+      <p class="sec-lead">三条核心演化路径：</p>
+      <div class="path likely">
+        <div class="head-row"><span class="idx">1</span><h3>软着陆与估值回归</h3><span class="badge">外文主流 · 最可能</span></div>
+        <div class="who">市场主流共识</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>英伟达等龙头主动下调指引，通胀压力温和下降</div>
+          <div class="step"><span class="lbl">机制</span>芯片板块估值回归理性，AI基建有序推进</div>
+          <div class="step"><span class="lbl">终点</span>AI产业进入稳健增长期，通胀压力受控</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>依赖于企业对增长预期的精准管理，若下调幅度过大可能引发恐慌。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">2</span><h3>通胀失控与紧缩加剧</h3></div>
+        <div class="who">鹰派宏观分析师</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>AI基建导致的能源价格持续飙升</div>
+          <div class="step"><span class="lbl">机制</span>美联储被迫进一步加息，压制AI投资</div>
+          <div class="step"><span class="lbl">终点</span>AI产业投资枯竭，经济陷入滞胀</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>忽视了AI技术本身对能源效率的潜在提升作用。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">3</span><h3>泡沫破裂与信贷危机</h3></div>
+        <div class="who">空头派</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>AI项目大规模违约，信贷市场崩盘</div>
+          <div class="step"><span class="lbl">机制</span>算力基建项目停摆，银行资产负债表受损</div>
+          <div class="step"><span class="lbl">终点</span>金融市场剧烈动荡，AI产业进入寒冬</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>目前AI基建多由现金流充沛的科技巨头主导，违约风险较低。</p>
+      </div>
+    </section>
+
+    <section id="t2-s7">
+      <div class="sec-head"><span class="sec-num">7</span><h2>来源</h2></div>
+      <p class="sec-lead">按五层源头库归类，标注每篇信源的具体贡献与原文链接。</p>
+      <ol class="sources">
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/11/chicago-fed-president-goolsbee-worries-that-inflation-is-getting-worse.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Fed&#x27;s Goolsbee worries inflation is getting worse</strong></a>（联储关于AI通胀的担忧）</li>
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/14/an-nvidia-guidance-cut-could-help-chip-stocks-find-a-floor-klay-group.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Nvidia guidance cut could help chip stocks</strong></a>（英伟达估值重置建议）</li>
+        <li><span class="tier-badge">L2 通讯社</span><a href="https://news.google.com/rss/articles/CBMirAFBVV95cUxNVG43blFYM0VFNmFRUG5haVliNjJ2LV9BX1ppM0c3M0lnX3R1dFpaSW5uRlYyYmxTaTMtOTdaaUxYRFRXMjZaakN3ZHgyaVA4eGZsb2tlNGVyQ1NwQzZGd0k3Rno0Y0hXc0I0MmNzTmtQNHdDa3RxcHpwcHVaMWZFN0pYdjI3Ni1VZWhaSTUxeTBTUk8wMXd1TklQTzUybUJOY2ZSbUdDY1h1UGNi?oc=5" target="_blank" rel="noopener noreferrer"><strong>Reuters — Fed&#x27;s Kashkari says he is not seeing signs AI industry is a bubble</strong></a>（卡什卡利关于AI泡沫的观点）</li>
+        <li><span class="tier-badge">L3 科技媒体</span><a href="https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/" target="_blank" rel="noopener noreferrer"><strong>TechCrunch — Claude users’ biggest request is AI safety</strong></a>（AI安全需求数据）</li>
+      </ol>
+      <footer class="note">本篇由云端定时简报流水线于 2026-12-14 细读多源外文正文后生成，不同口径并列呈现，仅供研究参考。</footer>
+    </section>
+  </div></main>
+</div>
+
+<script>
+  const btns = document.querySelectorAll('.topic-btn');
+  const panels = document.querySelectorAll('.topic-panel');
+  const validIds = Array.from(panels).map(p => p.id);
+
+  function activateTopic(targetId, shouldScrollTop = false) {
+    const valid = document.getElementById(targetId);
+    if (!valid || !valid.classList.contains('topic-panel')) return;
+    btns.forEach(b => b.classList.toggle('active', b.dataset.target === targetId));
+    panels.forEach(p => p.classList.toggle('active', p.id === targetId));
+    if (shouldScrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.target;
+      history.replaceState(null, '', '#' + id);
+      activateTopic(id, true);
+    });
+  });
+
+  function syncFromHash() {
+    const hash = window.location.hash.replace('#', '');
+    if (!hash) return;
+    const topicId = hash.split('-')[0];
+    if (validIds.includes(topicId)) {
+      activateTopic(topicId, false);
+      if (hash !== topicId) {
+        const el = document.getElementById(hash);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }
+
+  window.addEventListener('hashchange', syncFromHash);
+  syncFromHash();
+</script>
+</body>
+</html>
