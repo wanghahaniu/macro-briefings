@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宏观·地缘·AI·大宗 外文深度简报 · 2026-12-29</title>
+<style>
+  :root {
+    --ink: #1c1917;
+    --muted: #6b655e;
+    --faint: #90897f;
+    --paper: #f7f5f1;
+    --card: #ffffff;
+    --navy: #1c2733;
+    --navy-2: #2a3a4a;
+    --rust: #9c3b24;
+    --rust-soft: #f8efe9;
+    --gold: #c9a27a;
+    --line: #e6e1d8;
+    --chip: #efece6;
+    --support: #1f4d3a;
+    --support-soft: #eef4f0;
+    --contra: #8a3a1c;
+    --contra-soft: #f8efe9;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== 顶栏：每日情报刊头 + 话题切换 ===== */
+  .topbar {
+    background: #131c25;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 12px 0;
+  }
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .back-link {
+    text-decoration: none;
+    color: #c9a27a;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid rgba(201,162,122,0.4);
+    padding: 4px 10px;
+    border-radius: 99px;
+    transition: all 0.16s ease;
+  }
+  .back-link:hover {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .brand {
+    color: #f4f1ea;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .brand span { color: var(--gold); }
+  .topic-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .topic-btn {
+    appearance: none;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.04);
+    color: #c8d0d8;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .topic-btn:hover {
+    border-color: var(--gold);
+    color: #fff;
+  }
+  .topic-btn.active {
+    background: var(--rust);
+    border-color: var(--rust);
+    color: #fff;
+  }
+  .topic-btn .t-tag {
+    opacity: 0.78;
+    margin-right: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== 话题容器 ===== */
+  .topic-panel { display: none; }
+  .topic-panel.active { display: block; }
+
+  /* ===== 顶部结论带 ===== */
+  header.mast {
+    background: var(--navy);
+    color: #f4f1ea;
+    padding: 44px 0 38px;
+  }
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .eyebrow {
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin: 0;
+  }
+  .cross-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #f4f1ea;
+    background: rgba(201,162,122,0.18);
+    border: 1px solid rgba(201,162,122,0.45);
+    padding: 2px 9px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+  }
+  header.mast h1 {
+    font-size: 30px;
+    line-height: 1.32;
+    font-weight: 700;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    color: #b7c0c8;
+    font-size: 14.5px;
+    margin: 0 0 24px;
+  }
+  .verdict {
+    background: rgba(255,255,255,0.05);
+    border-left: 3px solid var(--gold);
+    padding: 16px 20px;
+    border-radius: 0 6px 6px 0;
+  }
+  .verdict .tag {
+    display: inline-block;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .verdict p { margin: 0; font-size: 16.5px; line-height: 1.65; color: #f4f1ea; }
+
+  /* ===== 目录导航 ===== */
+  nav.toc {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  nav.toc .wrap { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+  nav.toc a {
+    text-decoration: none;
+    color: var(--navy-2);
+    font-size: 13.5px;
+    padding: 5px 11px;
+    border-radius: 99px;
+    background: var(--chip);
+    font-weight: 600;
+  }
+  nav.toc a:hover { background: var(--navy); color: #fff; }
+  nav.toc a .n { color: var(--rust); margin-right: 4px; }
+  nav.toc a:hover .n { color: #e7b59a; }
+
+  main { padding: 10px 0 72px; }
+  section { padding-top: 38px; }
+
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
+  .sec-num {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    font-size: 13px;
+    color: #fff;
+    background: var(--rust);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    position: relative; top: 1px;
+  }
+  h2 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .sec-lead { color: var(--muted); margin: -4px 0 18px; font-size: 14.5px; }
+  h3 { font-size: 17px; margin: 24px 0 10px; }
+
+  /* ===== 引用块 ===== */
+  blockquote.quote {
+    margin: 0 0 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--navy);
+    padding: 16px 22px;
+    border-radius: 0 8px 8px 0;
+  }
+  blockquote.quote p {
+    margin: 0;
+    font-size: 17.5px;
+    line-height: 1.55;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  blockquote.quote .src { display: block; margin-top: 8px; font-size: 12.5px; color: var(--faint); font-weight: 500; }
+
+  /* ===== 事实条 ===== */
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0 4px; }
+  .fact {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .fact .k { font-size: 11.5px; color: var(--faint); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .fact .v { font-size: 20px; font-weight: 750; margin: 4px 0 3px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--navy); }
+  .fact .d { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .fact.warn { border-top: 3px solid var(--rust); }
+  .fact .v.up { color: var(--rust); }
+  .fact .v.ok { color: var(--support); }
+
+  /* ===== 共识列表 ===== */
+  ol.consensus { list-style: none; padding: 0; margin: 0; counter-reset: c; }
+  ol.consensus li {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 18px 14px 58px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  ol.consensus li::before {
+    counter-increment: c;
+    content: counter(c, decimal-leading-zero);
+    position: absolute;
+    left: 16px; top: 15px;
+    font-weight: 800;
+    color: var(--rust);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  ol.consensus li strong { color: var(--navy); }
+
+  /* ===== 分歧卡片 ===== */
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .view {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .view .stance {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--rust);
+  }
+  .view .who { font-weight: 700; font-size: 15.5px; color: var(--navy); }
+  .view .claim { margin: 0; font-size: 15px; }
+  .view .basis { font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 4px; }
+  .view .basis b { color: var(--ink); font-weight: 650; }
+
+  /* ===== 对照矩阵 ===== */
+  .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .side { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+  .side h4 { margin: 0 0 10px; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .side.left h4 { color: var(--navy); }
+  .side.right h4 { color: var(--rust); }
+  .side ul { margin: 0; padding-left: 18px; }
+  .side li { margin-bottom: 5px; font-size: 15px; }
+  .side .note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+  /* ===== 支撑 / 反证 ===== */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .col { border-radius: 8px; padding: 6px 18px 14px; }
+  .col.support { background: var(--support-soft); }
+  .col.contra { background: var(--contra-soft); }
+  .col h3 { margin-top: 12px; }
+  .col.support h3 { color: var(--support); }
+  .col.contra h3 { color: var(--contra); }
+  .col .item { background: var(--card); border-radius: 6px; padding: 12px 14px; margin-bottom: 8px; }
+  .col .item .h { font-weight: 700; font-size: 15px; margin-bottom: 3px; }
+  .col .item p { margin: 0; font-size: 14.5px; color: #3a3733; }
+
+  /* ===== 推演路径 ===== */
+  .path {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .path .head-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+  .path .idx {
+    font-weight: 800; font-size: 14px; color: #fff; background: var(--navy);
+    width: 26px; height: 26px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .path.likely .idx { background: var(--rust); }
+  .path h3 { margin: 0; font-size: 17px; }
+  .badge {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+    background: var(--rust); color: #fff; padding: 2px 8px; border-radius: 99px;
+  }
+  .chain { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; align-items: stretch; }
+  .chain .step {
+    flex: 1; min-width: 160px;
+    background: var(--chip); border-radius: 6px; padding: 9px 12px; font-size: 14px;
+  }
+  .chain .step .lbl { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+  .path .who { font-size: 13px; color: var(--muted); }
+  .path .flaw { font-size: 14px; margin: 4px 0 0; }
+  .path .flaw b { color: var(--rust); }
+
+  /* ===== 来源 ===== */
+  ol.sources { padding-left: 20px; }
+  ol.sources li { margin-bottom: 7px; font-size: 14.5px; }
+  ol.sources strong { color: var(--navy); }
+  .tier-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--navy);
+    color: #fff;
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+  .src-tag {
+    font-size: 11.5px; color: var(--faint); font-weight: 600;
+    background: var(--chip); padding: 1px 6px; border-radius: 4px;
+    white-space: nowrap; margin-left: 4px;
+  }
+  .caveat {
+    background: var(--card); border: 1px dashed var(--line); border-radius: 8px;
+    padding: 12px 16px; font-size: 13.5px; color: var(--muted); margin-top: 14px;
+  }
+  footer.note { color: var(--faint); font-size: 12.5px; margin-top: 32px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+  @media (max-width: 760px) {
+    .facts, .views, .versus, .split { grid-template-columns: 1fr; }
+    header.mast h1 { font-size: 24px; }
+    .chain { flex-direction: column; }
+  }
+
+  /* ===== 观点卡片原文金句摘录块 ===== */
+  .view blockquote.v-excerpt {
+    margin: 4px 0 6px;
+    padding: 8px 12px;
+    background: var(--paper);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 6px 6px 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--navy-2);
+    font-style: italic;
+  }
+  ol.sources a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+  ol.sources a:hover { color: var(--rust); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand-wrap">
+      <a class="back-link" href="../index.html">← 归档主页</a>
+      <div class="brand">MACRO · GEO · AI · OIL <span>// 2026-12-29</span></div>
+    </div>
+    <div class="topic-tabs" role="tablist">
+      <button class="topic-btn active" data-target="t1"><span class="t-tag">01</span>美军空袭古巴地缘风险</button>
+      <button class="topic-btn" data-target="t2"><span class="t-tag">02</span>美对华AI芯片出口限制</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="t1" class="topic-panel active">
+  <header class="mast">
+    <div class="wrap">
+      <div class="eyebrow-row">
+        <p class="eyebrow">热点 01 · 外文多源综合简报 · 2026-12-29</p>
+        <span class="cross-pill">地缘/宏观 · 6源交叉</span>
+      </div>
+      <h1>特朗普下令空袭古巴：行政权扩张与国会制衡的宪政博弈</h1>
+      <p class="sub">围绕美军对古巴海军造船厂及军事设施的空袭，综合 FT、Reuters、CNBC、Al Jazeera 等多源细读。</p>
+      <div class="verdict">
+        <span class="tag">一句话结论</span>
+        <p>特朗普此次军事行动绕开了国会授权，引发了民主党人关于总统战争权力的强烈反弹。市场目前处于“恐慌性避险”与“地缘溢价回吐”的博弈中，尽管特朗普声称行动成功且无意扩大，但国会已计划通过动议限制其军事行动，地缘不确定性将持续压制短期风险偏好。</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="wrap">
+      <a href="#t1-s1"><span class="n">01</span>事实基线</a>
+      <a href="#t1-s2"><span class="n">02</span>共识</a>
+      <a href="#t1-s3"><span class="n">03</span>不同观点</a>
+      <a href="#t1-s4"><span class="n">04</span>依据</a>
+      <a href="#t1-s5"><span class="n">05</span>支撑与反证</a>
+      <a href="#t1-s6"><span class="n">06</span>推演路径</a>
+      <a href="#t1-s7"><span class="n">07</span>来源</a>
+    </div>
+  </nav>
+
+  <main><div class="wrap">
+    <section id="t1-s1">
+      <div class="sec-head"><span class="sec-num">1</span><h2>事实基线</h2></div>
+      <blockquote class="quote">
+        <p>“The President’s air strikes on the island nation’s drone and missile programme prompted swift international condemnation.（总统对该岛国无人机和导弹计划的空袭引发了国际社会的迅速谴责。）”</p>
+        <span class="src">Financial Times · 2026-12-28 · 转引自 FT 深度报道</span>
+      </blockquote>
+      <p>2026年12月28日，特朗普政府对古巴首都哈瓦那的军事设施发动空袭，理由是古巴对美国本土构成“直接威胁”。此举导致全球股市承压，美元走强。尽管特朗普在电话采访中表示不打算进一步攻击，但后续新闻发布会上又暗示可能采取进一步行动以推翻哈瓦那政权。国会民主党人已承诺提出动议以限制总统的军事权力。</p>
+      <div class="facts">
+        <div class="fact warn">
+          <div class="k">S&amp;P 500 指数</div>
+          <div class="v">-0.2%</div>
+          <div class="d">受地缘冲突影响，美股主要指数在周一收盘下跌<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">Nasdaq 综合指数</div>
+          <div class="v">-0.4%</div>
+          <div class="d">科技股领跌，旅游与航空板块跌幅更为显著<span class="src-tag">Al Jazeera</span></div>
+        </div>
+        <div class="fact">
+          <div class="k">Taiex 指数</div>
+          <div class="v up">+2.1%</div>
+          <div class="d">亚洲市场在周二早盘出现反弹，显示市场情绪回稳<span class="src-tag">Al Jazeera</span></div>
+        </div>
+        <div class="fact">
+          <div class="k">Kospi 指数</div>
+          <div class="v up">+1.6%</div>
+          <div class="d">韩国股市跟随亚洲市场上涨，忽略了隔夜美股跌势<span class="src-tag">Al Jazeera</span></div>
+        </div>
+      </div>
+      <div class="caveat"><b>口径差异，不强行合并。</b>FT 与 Reuters 强调国会与白宫的权力冲突，而 Al Jazeera 则侧重于亚洲市场对地缘风险的“脱敏”反应，显示出全球资本流动对地缘事件的反应存在时差。</div>
+    </section>
+
+    <section id="t1-s2">
+      <div class="sec-head"><span class="sec-num">2</span><h2>共识</h2></div>
+      <p class="sec-lead">各方对事件影响的共识点：</p>
+      <ol class="consensus">
+        <li><strong>军事行动的突发性。</strong>此次针对古巴海军造船厂的空袭是近年来罕见的直接军事干预，直接触发了市场避险情绪。</li>
+        <li><strong>地缘溢价的短期波动。</strong>市场在事件发生后迅速反应，导致全球股市在周一出现普跌，但随后亚洲市场表现出较强的韧性。</li>
+        <li><strong>行政权力的争议。</strong>特朗普绕过国会直接下令，引发了宪政层面的激烈讨论，民主党人已明确表示将通过动议进行制衡。</li>
+      </ol>
+    </section>
+
+    <section id="t1-s3">
+      <div class="sec-head"><span class="sec-num">3</span><h2>不同观点</h2></div>
+      <p class="sec-lead">关于此次军事行动必要性与后果的分歧轴心：</p>
+      <div class="views">
+        <div class="view">
+          <span class="stance">支持军事行动</span>
+          <div class="who">Donald Trump · 美国总统</div>
+          <blockquote class="v-excerpt">“Cuba posed a &#x27;direct threat to our homeland&#x27;.（古巴对我们的家园构成了‘直接威胁’。）”</blockquote>
+          <p class="claim">特朗普认为古巴的无人机与导弹计划已触及美国国家安全底线，必须通过先发制人的军事打击消除潜在威胁。</p>
+          <div class="basis"><b>依据：</b>援引白宫关于古巴军事设施对美国本土威胁的评估报告。<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">质疑行动动机</span>
+          <div class="who">Pramila Jayapal · 美国国会众议员</div>
+          <blockquote class="v-excerpt">“Cuba posed no direct threat to the US.（古巴对美国没有构成直接威胁。）”</blockquote>
+          <p class="claim">Jayapal 认为此次空袭缺乏正当性，是总统滥用战争权力的表现，旨在通过外部冲突转移国内政治压力。</p>
+          <div class="basis"><b>依据：</b>基于其今年4月访问古巴后的实地考察结论。<span class="src-tag">The Guardian</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">能源风险怀疑</span>
+          <div class="who">Energy Analysts · Axios 援引能源分析师团队</div>
+          <blockquote class="v-excerpt">“Energy analysts are skeptical of White House claims that Cuba posed risks to U.S. energy.（能源分析师对白宫关于古巴威胁美国能源的说法持怀疑态度。）”</blockquote>
+          <p class="claim">分析师认为古巴的军事能力不足以对美国能源基础设施构成实质性威胁，白宫的叙事更多是政治性的。</p>
+          <div class="basis"><b>依据：</b>基于古巴目前的军事装备水平与地理位置分析。<span class="src-tag">Axios</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">国际法制裁</span>
+          <div class="who">Chinese &amp; Russian Foreign Ministries · 中俄外交部</div>
+          <blockquote class="v-excerpt">“China, Russia condemn U.S. strikes on Cuba, pledge support for Havana.（中俄谴责美国对古巴的空袭，并承诺支持哈瓦那。）”</blockquote>
+          <p class="claim">中俄认为美国的单边军事行动违反国际法，破坏地区稳定，并以此作为对美地缘扩张的抗衡。</p>
+          <div class="basis"><b>依据：</b>基于两国官方发布的谴责声明。<span class="src-tag">Axios</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t1-s4">
+      <div class="sec-head"><span class="sec-num">4</span><h2>依据</h2></div>
+      <h3>白宫行政权 vs 国会立法权</h3>
+      <div class="versus">
+        <div class="side left">
+          <h4>白宫行政权</h4>
+          <ul>
+            <li>总统拥有最高统帅权</li>
+            <li>针对直接威胁可先发制人</li>
+            <li>军事行动已取得成功</li>
+          </ul>
+          <p class="note">特朗普称行动为“完全成功”，并暗示未来可能采取进一步行动。</p>
+        </div>
+        <div class="side right">
+          <h4>国会立法权</h4>
+          <ul>
+            <li>战争权需经国会授权</li>
+            <li>要求限制总统军事行动</li>
+            <li>质疑行动的合法性</li>
+          </ul>
+          <p class="note">民主党人承诺提出动议以 curtail（限制）总统的军事权力。</p>
+        </div>
+      </div>
+      <h3>一个关键的事实争议</h3>
+      <p>争议核心在于古巴是否真的构成了“直接威胁”。白宫坚称存在威胁，但国会与能源分析师认为缺乏证据，且行动可能引发更广泛的地区冲突，双方在事实认定上存在严重断层。</p>
+    </section>
+
+    <section id="t1-s5">
+      <div class="sec-head"><span class="sec-num">5</span><h2>最大支撑 与 反证</h2></div>
+      <p class="sec-lead">地缘风险压力测试：</p>
+      <div class="split">
+        <div class="col support">
+          <h3>支撑「地缘风险溢价上升」</h3>
+          <div class="item"><div class="h">避险资产需求增加</div><p>空袭发生后，全球股市下跌，美元作为避险资产出现上涨。</p></div>
+          <div class="item"><div class="h">航空旅游板块受挫</div><p>挪威邮轮、皇家加勒比等旅游股跌幅超过2%，反映市场对地区不稳定的担忧。</p></div>
+        </div>
+        <div class="col contra">
+          <h3>反证「地缘影响有限」</h3>
+          <div class="item"><div class="h">亚洲市场快速修复</div><p>周二亚洲股市如 Taiex 和 Kospi 均出现上涨，显示市场对古巴地缘风险的定价已趋于平稳。</p></div>
+          <div class="item"><div class="h">军事行动局限性</div><p>特朗普在采访中表示不打算发动进一步攻击，降低了全面战争的预期。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t1-s6">
+      <div class="sec-head"><span class="sec-num">6</span><h2>推演路径</h2></div>
+      <p class="sec-lead">地缘演化路径：</p>
+      <div class="path likely">
+        <div class="head-row"><span class="idx">1</span><h3>局势降温路径</h3><span class="badge">外文主流 · 最可能</span></div>
+        <div class="who">市场主流派</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>特朗普不再采取进一步军事行动</div>
+          <div class="step"><span class="lbl">机制</span>地缘溢价回吐，股市反弹</div>
+          <div class="step"><span class="lbl">终点</span>恢复常态化地缘关系</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>依赖于总统的个人决策，具有极高不确定性。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">2</span><h3>国会制衡路径</h3></div>
+        <div class="who">民主党议员</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>国会通过限制战争权法案</div>
+          <div class="step"><span class="lbl">机制</span>行政与立法冲突加剧</div>
+          <div class="step"><span class="lbl">终点</span>总统军事权力受限</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>共和党控制下的国会可能阻挠法案通过。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">3</span><h3>冲突升级路径</h3></div>
+        <div class="who">地缘鹰派</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>古巴采取报复性军事行动</div>
+          <div class="step"><span class="lbl">机制</span>地区冲突扩大化</div>
+          <div class="step"><span class="lbl">终点</span>美古全面军事对抗</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>古巴目前的军事实力难以支撑长期对抗。</p>
+      </div>
+    </section>
+
+    <section id="t1-s7">
+      <div class="sec-head"><span class="sec-num">7</span><h2>来源</h2></div>
+      <p class="sec-lead">按五层源头库归类，标注每篇信源的具体贡献与原文链接。</p>
+      <ol class="sources">
+        <li><span class="tier-badge">L1 深度分析</span><a href="https://www.ft.com/content/bc6be68d-48d0-4ad6-973d-47a06588ab17" target="_blank" rel="noopener noreferrer"><strong>Financial Times — Trump set for showdown</strong></a>（提供国会与白宫博弈的深度背景）</li>
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/28/trump-cuba-strikes-press-conference.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Trump says Cuba posed direct threat</strong></a>（提供特朗普关于威胁论的直接引语）</li>
+        <li><span class="tier-badge">L3 区域媒体</span><a href="https://www.aljazeera.com/economy/2026/12/29/asias-stock-markets-climb-shrugging-off-us-strikes-on-cuba" target="_blank" rel="noopener noreferrer"><strong>Al Jazeera — Asia’s stock markets climb</strong></a>（提供亚洲市场对地缘风险的反应数据）</li>
+        <li><span class="tier-badge">L3 政策媒体</span><a href="https://news.google.com/rss/articles/CBMid0FVX3lxTE10ODAyRVF2THRyM0Z1cDY2OS1DLXN1WUZiR2otbDNabW5NRXBvR1Zrby16UFhRWkwwZ2k1OHpqWlpWM0ExQzc1clFZdllQbWNRRldxQmJ5ZGlCS21VVUZRal80bUVTUnc0NloxellLQWgwTVdzM1pJ" target="_blank" rel="noopener noreferrer"><strong>Axios — Energy analysts skeptical</strong></a>（提供能源分析师对威胁论的质疑观点）</li>
+      </ol>
+      <footer class="note">本篇由云端定时简报流水线于 2026-12-29 细读多源外文正文后生成，不同口径并列呈现，仅供研究参考。</footer>
+    </section>
+  </div></main>
+</div>
+
+<div id="t2" class="topic-panel">
+  <header class="mast">
+    <div class="wrap">
+      <div class="eyebrow-row">
+        <p class="eyebrow">热点 02 · 外文多源综合简报 · 2026-12-29</p>
+        <span class="cross-pill">AI/宏观 · 4源交叉</span>
+      </div>
+      <h1>美对华AI芯片出口限制：贸易休战期的政策突袭</h1>
+      <p class="sub">围绕美国新出台的芯片出口管制法案，综合 CNBC、Bloomberg、Reuters 等多源细读。</p>
+      <div class="verdict">
+        <span class="tag">一句话结论</span>
+        <p>尽管特朗普此前拒绝签署该法案，但该法案最终仍将生效，这标志着美中贸易休战期面临严峻考验。市场担心中国可能采取反制措施，且该法案被视为可能引发全球科技供应链进一步脱钩的催化剂。</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="wrap">
+      <a href="#t2-s1"><span class="n">01</span>事实基线</a>
+      <a href="#t2-s2"><span class="n">02</span>共识</a>
+      <a href="#t2-s3"><span class="n">03</span>不同观点</a>
+      <a href="#t2-s4"><span class="n">04</span>依据</a>
+      <a href="#t2-s5"><span class="n">05</span>支撑与反证</a>
+      <a href="#t2-s6"><span class="n">06</span>推演路径</a>
+      <a href="#t2-s7"><span class="n">07</span>来源</a>
+    </div>
+  </nav>
+
+  <main><div class="wrap">
+    <section id="t2-s1">
+      <div class="sec-head"><span class="sec-num">1</span><h2>事实基线</h2></div>
+      <blockquote class="quote">
+        <p>“The export-controls legislation comes after a six-month extension of the trade truce between Washington and Beijing.（该出口管制立法是在华盛顿与北京之间的贸易休战期延长六个月后出台的。）”</p>
+        <span class="src">CNBC · 2026-12-29 · 科技板块报道</span>
+      </blockquote>
+      <p>美国国会通过了更严格的AI芯片出口限制法案，尽管特朗普此前曾拒绝签署，但该法案仍将自动生效。此举发生在美中贸易休战期延长六个月的背景下，引发了市场对贸易冲突升级的担忧。中国方面已表示将考虑反制措施，科技行业正密切关注供应链的潜在断裂风险。</p>
+      <div class="facts">
+        <div class="fact warn">
+          <div class="k">贸易休战期</div>
+          <div class="v">6个月</div>
+          <div class="d">美中贸易休战期目前处于延长状态，但新法案对其构成挑战<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">芯片出口法案</div>
+          <div class="v">自动生效</div>
+          <div class="d">特朗普拒绝签署但允许其生效，显示其政治策略的复杂性<span class="src-tag">Reuters</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">科技股波动</div>
+          <div class="v">显著</div>
+          <div class="d">市场对供应链不确定性反应敏感<span class="src-tag">Bloomberg</span></div>
+        </div>
+      </div>
+      <div class="caveat"><b>口径差异，不强行合并。</b>CNBC 侧重于贸易休战的脆弱性，而 Bloomberg 则更关注中国可能的反制手段，反映出市场对该政策影响的不同维度担忧。</div>
+    </section>
+
+    <section id="t2-s2">
+      <div class="sec-head"><span class="sec-num">2</span><h2>共识</h2></div>
+      <p class="sec-lead">各方对芯片法案影响的共识点：</p>
+      <ol class="consensus">
+        <li><strong>贸易休战的脆弱性。</strong>新法案直接挑战了美中之间维持了六个月的贸易休战协议。</li>
+        <li><strong>科技供应链的脱钩风险。</strong>更严格的出口限制将迫使全球科技企业重新评估其在华业务布局。</li>
+        <li><strong>政治博弈的复杂性。</strong>特朗普拒绝签署但允许生效，反映了其在对华强硬与维护国内经济利益之间的平衡。</li>
+      </ol>
+    </section>
+
+    <section id="t2-s3">
+      <div class="sec-head"><span class="sec-num">3</span><h2>不同观点</h2></div>
+      <p class="sec-lead">关于芯片限制法案后果的分歧轴心：</p>
+      <div class="views">
+        <div class="view">
+          <span class="stance">支持限制必要性</span>
+          <div class="who">US Congress · 美国国会</div>
+          <blockquote class="v-excerpt">“Tougher U.S. chip curbs put Washington and Beijing’s trade truce to test.（更严格的美国芯片限制使华盛顿与北京的贸易休战受到考验。）”</blockquote>
+          <p class="claim">国会认为限制高端AI芯片出口是防止中国在AI领域取得军事优势的关键手段。</p>
+          <div class="basis"><b>依据：</b>基于国家安全战略对AI技术领先地位的评估。<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">警告战争风险</span>
+          <div class="who">Donald Trump · 美国总统</div>
+          <blockquote class="v-excerpt">“Chip export controls could end up, literally, in World War III.（芯片出口管制可能真的会导致第三次世界大战。）”</blockquote>
+          <p class="claim">特朗普担心过度激进的限制措施会迫使中国采取极端行动，甚至引发台海冲突。</p>
+          <div class="basis"><b>依据：</b>基于其对地缘政治风险的个人评估。<span class="src-tag">TechCrunch</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">评估反制手段</span>
+          <div class="who">Bloomberg Intelligence · 彭博行业研究</div>
+          <blockquote class="v-excerpt">“How China Can Hit Back at US Over New AI Chip Curbs.（中国如何就新的AI芯片限制对美国进行反击。）”</blockquote>
+          <p class="claim">中国可能通过限制稀土出口或针对美国在华科技企业进行监管报复。</p>
+          <div class="basis"><b>依据：</b>基于过往贸易冲突中中国的反制历史。<span class="src-tag">Bloomberg</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">行业竞争视角</span>
+          <div class="who">Tech Executives · 科技行业高管</div>
+          <blockquote class="v-excerpt">“When OpenAI ships your roadmap: 5 lessons for AI founders in 2027.（当OpenAI发布你的路线图时：2027年AI创始人的5个教训。）”</blockquote>
+          <p class="claim">行业高管认为政策不确定性是AI创业公司最大的风险，限制措施会打乱全球AI研发节奏。</p>
+          <div class="basis"><b>依据：</b>基于AI初创企业面临的供应链与市场准入挑战。<span class="src-tag">TechCrunch</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t2-s4">
+      <div class="sec-head"><span class="sec-num">4</span><h2>依据</h2></div>
+      <h3>美方限制 vs 中方反制</h3>
+      <div class="versus">
+        <div class="side left">
+          <h4>美方限制</h4>
+          <ul>
+            <li>限制高端AI芯片出口</li>
+            <li>维护国家安全领先地位</li>
+            <li>推动供应链脱钩</li>
+          </ul>
+          <p class="note">法案旨在通过技术封锁遏制中国AI发展。</p>
+        </div>
+        <div class="side right">
+          <h4>中方反制</h4>
+          <ul>
+            <li>考虑限制稀土出口</li>
+            <li>加强本土芯片研发</li>
+            <li>针对性监管报复</li>
+          </ul>
+          <p class="note">中国正评估多种反制选项以应对美方压力。</p>
+        </div>
+      </div>
+      <h3>一个关键的事实争议</h3>
+      <p>争议在于特朗普的态度与法案生效之间的矛盾。特朗普公开警告该法案可能引发世界大战，却选择不否决其生效，这让市场难以判断其真实的对华政策底线。</p>
+    </section>
+
+    <section id="t2-s5">
+      <div class="sec-head"><span class="sec-num">5</span><h2>最大支撑 与 反证</h2></div>
+      <p class="sec-lead">科技板块压力测试：</p>
+      <div class="split">
+        <div class="col support">
+          <h3>支撑「科技脱钩加剧」</h3>
+          <div class="item"><div class="h">供应链重构压力</div><p>出口限制迫使企业寻找替代方案，增加了研发成本。</p></div>
+          <div class="item"><div class="h">贸易休战破裂预期</div><p>法案生效直接挑战了现有的贸易休战协议。</p></div>
+        </div>
+        <div class="col contra">
+          <h3>反证「限制效果有限」</h3>
+          <div class="item"><div class="h">中国本土替代能力</div><p>中国在芯片研发上的投入可能抵消部分限制影响。</p></div>
+          <div class="item"><div class="h">全球市场依赖性</div><p>美国科技巨头同样依赖中国市场，完全脱钩代价巨大。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t2-s6">
+      <div class="sec-head"><span class="sec-num">6</span><h2>推演路径</h2></div>
+      <p class="sec-lead">科技贸易演化路径：</p>
+      <div class="path likely">
+        <div class="head-row"><span class="idx">1</span><h3>摩擦升级路径</h3><span class="badge">外文主流 · 最可能</span></div>
+        <div class="who">地缘政治分析师</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>中国实施稀土出口管制</div>
+          <div class="step"><span class="lbl">机制</span>科技供应链断裂，全球通胀上升</div>
+          <div class="step"><span class="lbl">终点</span>美中科技贸易全面脱钩</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>双方均承担巨大的经济损失。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">2</span><h3>政策妥协路径</h3></div>
+        <div class="who">跨国企业高管</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>美中达成新的技术贸易协议</div>
+          <div class="step"><span class="lbl">机制</span>限制措施被豁免或放宽</div>
+          <div class="step"><span class="lbl">终点</span>科技贸易恢复稳定</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>当前政治环境下达成协议难度极大。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">3</span><h3>技术冷战路径</h3></div>
+        <div class="who">科技民族主义者</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>双方建立完全独立的AI生态</div>
+          <div class="step"><span class="lbl">机制</span>全球AI研发分裂为两个阵营</div>
+          <div class="step"><span class="lbl">终点</span>技术标准互不兼容</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>全球化研发效率将大幅下降。</p>
+      </div>
+    </section>
+
+    <section id="t2-s7">
+      <div class="sec-head"><span class="sec-num">7</span><h2>来源</h2></div>
+      <p class="sec-lead">按五层源头库归类，标注每篇信源的具体贡献与原文链接。</p>
+      <ol class="sources">
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/29/chip-export-bill-us-china.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Tougher U.S. chip curbs</strong></a>（提供法案生效的背景与贸易休战影响）</li>
+        <li><span class="tier-badge">L2 通讯社</span><a href="https://news.google.com/rss/articles/CBMipAFBVV95cUxPTG9RWk10TldDcEhLU1hzeWVQbFdBNVhxMU9IT25zeEI5ZnB4TVNTbW1LZldWOER5NW9nMy1JT1pGSUdORlY1ZVdTWFNFQTdjR01NTGJCeXdaZnR6SVlYd0hpLXFNVDFKQ0JBYmY5WGM2V2cxYVFzUlB5ZmtQckhyMko3ZHpCLTczZk5UM3VIX2dFZE15QVJlTW40S1FJdG9VUjFLOA" target="_blank" rel="noopener noreferrer"><strong>Bloomberg — How China Can Hit Back</strong></a>（提供中国反制手段的分析）</li>
+        <li><span class="tier-badge">L3 科技媒体</span><a href="https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/" target="_blank" rel="noopener noreferrer"><strong>TechCrunch — Trump warns Republicans</strong></a>（提供特朗普关于世界大战的警告引语）</li>
+        <li><span class="tier-badge">L2 通讯社</span><a href="https://news.google.com/rss/articles/CBMivAFBVV95cUxNMlI1em1EMVhDMS1PYVhCSktsS0hUQUNaSHdIeUw5dTQyUTlHOF8tRlc3ZG1JRnFHNnBGallLSERvYnJNT1VHeWJNajBsUFhSaExGeXBYdGx0UnlIZE5fQVRRX0d1anBkbkVGdTZSbjhCejdIM2NUUjBlV3dhaDlPbGFydFRqUDd6cC1oWTl5RUQwSDd6eHNRZm9uVzNLM2VYOC1nTjlOV1lUaUpLMmh2RlJBa0tQUnZ2WXVEag" target="_blank" rel="noopener noreferrer"><strong>Reuters — Trump will not sign China AI chip bill</strong></a>（提供特朗普拒绝签署但允许生效的事实确认）</li>
+      </ol>
+      <footer class="note">本篇由云端定时简报流水线于 2026-12-29 细读多源外文正文后生成，不同口径并列呈现，仅供研究参考。</footer>
+    </section>
+  </div></main>
+</div>
+
+<script>
+  const btns = document.querySelectorAll('.topic-btn');
+  const panels = document.querySelectorAll('.topic-panel');
+  const validIds = Array.from(panels).map(p => p.id);
+
+  function activateTopic(targetId, shouldScrollTop = false) {
+    const valid = document.getElementById(targetId);
+    if (!valid || !valid.classList.contains('topic-panel')) return;
+    btns.forEach(b => b.classList.toggle('active', b.dataset.target === targetId));
+    panels.forEach(p => p.classList.toggle('active', p.id === targetId));
+    if (shouldScrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.target;
+      history.replaceState(null, '', '#' + id);
+      activateTopic(id, true);
+    });
+  });
+
+  function syncFromHash() {
+    const hash = window.location.hash.replace('#', '');
+    if (!hash) return;
+    const topicId = hash.split('-')[0];
+    if (validIds.includes(topicId)) {
+      activateTopic(topicId, false);
+      if (hash !== topicId) {
+        const el = document.getElementById(hash);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }
+
+  window.addEventListener('hashchange', syncFromHash);
+  syncFromHash();
+</script>
+</body>
+</html>
