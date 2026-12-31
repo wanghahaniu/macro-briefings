@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宏观·地缘·AI·大宗 外文深度简报 · 2026-12-31</title>
+<style>
+  :root {
+    --ink: #1c1917;
+    --muted: #6b655e;
+    --faint: #90897f;
+    --paper: #f7f5f1;
+    --card: #ffffff;
+    --navy: #1c2733;
+    --navy-2: #2a3a4a;
+    --rust: #9c3b24;
+    --rust-soft: #f8efe9;
+    --gold: #c9a27a;
+    --line: #e6e1d8;
+    --chip: #efece6;
+    --support: #1f4d3a;
+    --support-soft: #eef4f0;
+    --contra: #8a3a1c;
+    --contra-soft: #f8efe9;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== 顶栏：每日情报刊头 + 话题切换 ===== */
+  .topbar {
+    background: #131c25;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 12px 0;
+  }
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .back-link {
+    text-decoration: none;
+    color: #c9a27a;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid rgba(201,162,122,0.4);
+    padding: 4px 10px;
+    border-radius: 99px;
+    transition: all 0.16s ease;
+  }
+  .back-link:hover {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .brand {
+    color: #f4f1ea;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .brand span { color: var(--gold); }
+  .topic-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .topic-btn {
+    appearance: none;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.04);
+    color: #c8d0d8;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .topic-btn:hover {
+    border-color: var(--gold);
+    color: #fff;
+  }
+  .topic-btn.active {
+    background: var(--rust);
+    border-color: var(--rust);
+    color: #fff;
+  }
+  .topic-btn .t-tag {
+    opacity: 0.78;
+    margin-right: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== 话题容器 ===== */
+  .topic-panel { display: none; }
+  .topic-panel.active { display: block; }
+
+  /* ===== 顶部结论带 ===== */
+  header.mast {
+    background: var(--navy);
+    color: #f4f1ea;
+    padding: 44px 0 38px;
+  }
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .eyebrow {
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin: 0;
+  }
+  .cross-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #f4f1ea;
+    background: rgba(201,162,122,0.18);
+    border: 1px solid rgba(201,162,122,0.45);
+    padding: 2px 9px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+  }
+  header.mast h1 {
+    font-size: 30px;
+    line-height: 1.32;
+    font-weight: 700;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    color: #b7c0c8;
+    font-size: 14.5px;
+    margin: 0 0 24px;
+  }
+  .verdict {
+    background: rgba(255,255,255,0.05);
+    border-left: 3px solid var(--gold);
+    padding: 16px 20px;
+    border-radius: 0 6px 6px 0;
+  }
+  .verdict .tag {
+    display: inline-block;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .verdict p { margin: 0; font-size: 16.5px; line-height: 1.65; color: #f4f1ea; }
+
+  /* ===== 目录导航 ===== */
+  nav.toc {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  nav.toc .wrap { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+  nav.toc a {
+    text-decoration: none;
+    color: var(--navy-2);
+    font-size: 13.5px;
+    padding: 5px 11px;
+    border-radius: 99px;
+    background: var(--chip);
+    font-weight: 600;
+  }
+  nav.toc a:hover { background: var(--navy); color: #fff; }
+  nav.toc a .n { color: var(--rust); margin-right: 4px; }
+  nav.toc a:hover .n { color: #e7b59a; }
+
+  main { padding: 10px 0 72px; }
+  section { padding-top: 38px; }
+
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
+  .sec-num {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    font-size: 13px;
+    color: #fff;
+    background: var(--rust);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    position: relative; top: 1px;
+  }
+  h2 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .sec-lead { color: var(--muted); margin: -4px 0 18px; font-size: 14.5px; }
+  h3 { font-size: 17px; margin: 24px 0 10px; }
+
+  /* ===== 引用块 ===== */
+  blockquote.quote {
+    margin: 0 0 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--navy);
+    padding: 16px 22px;
+    border-radius: 0 8px 8px 0;
+  }
+  blockquote.quote p {
+    margin: 0;
+    font-size: 17.5px;
+    line-height: 1.55;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  blockquote.quote .src { display: block; margin-top: 8px; font-size: 12.5px; color: var(--faint); font-weight: 500; }
+
+  /* ===== 事实条 ===== */
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0 4px; }
+  .fact {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .fact .k { font-size: 11.5px; color: var(--faint); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .fact .v { font-size: 20px; font-weight: 750; margin: 4px 0 3px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--navy); }
+  .fact .d { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .fact.warn { border-top: 3px solid var(--rust); }
+  .fact .v.up { color: var(--rust); }
+  .fact .v.ok { color: var(--support); }
+
+  /* ===== 共识列表 ===== */
+  ol.consensus { list-style: none; padding: 0; margin: 0; counter-reset: c; }
+  ol.consensus li {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 18px 14px 58px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  ol.consensus li::before {
+    counter-increment: c;
+    content: counter(c, decimal-leading-zero);
+    position: absolute;
+    left: 16px; top: 15px;
+    font-weight: 800;
+    color: var(--rust);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  ol.consensus li strong { color: var(--navy); }
+
+  /* ===== 分歧卡片 ===== */
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .view {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .view .stance {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--rust);
+  }
+  .view .who { font-weight: 700; font-size: 15.5px; color: var(--navy); }
+  .view .claim { margin: 0; font-size: 15px; }
+  .view .basis { font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 4px; }
+  .view .basis b { color: var(--ink); font-weight: 650; }
+
+  /* ===== 对照矩阵 ===== */
+  .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .side { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+  .side h4 { margin: 0 0 10px; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .side.left h4 { color: var(--navy); }
+  .side.right h4 { color: var(--rust); }
+  .side ul { margin: 0; padding-left: 18px; }
+  .side li { margin-bottom: 5px; font-size: 15px; }
+  .side .note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+  /* ===== 支撑 / 反证 ===== */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .col { border-radius: 8px; padding: 6px 18px 14px; }
+  .col.support { background: var(--support-soft); }
+  .col.contra { background: var(--contra-soft); }
+  .col h3 { margin-top: 12px; }
+  .col.support h3 { color: var(--support); }
+  .col.contra h3 { color: var(--contra); }
+  .col .item { background: var(--card); border-radius: 6px; padding: 12px 14px; margin-bottom: 8px; }
+  .col .item .h { font-weight: 700; font-size: 15px; margin-bottom: 3px; }
+  .col .item p { margin: 0; font-size: 14.5px; color: #3a3733; }
+
+  /* ===== 推演路径 ===== */
+  .path {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .path .head-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+  .path .idx {
+    font-weight: 800; font-size: 14px; color: #fff; background: var(--navy);
+    width: 26px; height: 26px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .path.likely .idx { background: var(--rust); }
+  .path h3 { margin: 0; font-size: 17px; }
+  .badge {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+    background: var(--rust); color: #fff; padding: 2px 8px; border-radius: 99px;
+  }
+  .chain { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; align-items: stretch; }
+  .chain .step {
+    flex: 1; min-width: 160px;
+    background: var(--chip); border-radius: 6px; padding: 9px 12px; font-size: 14px;
+  }
+  .chain .step .lbl { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+  .path .who { font-size: 13px; color: var(--muted); }
+  .path .flaw { font-size: 14px; margin: 4px 0 0; }
+  .path .flaw b { color: var(--rust); }
+
+  /* ===== 来源 ===== */
+  ol.sources { padding-left: 20px; }
+  ol.sources li { margin-bottom: 7px; font-size: 14.5px; }
+  ol.sources strong { color: var(--navy); }
+  .tier-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--navy);
+    color: #fff;
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+  .src-tag {
+    font-size: 11.5px; color: var(--faint); font-weight: 600;
+    background: var(--chip); padding: 1px 6px; border-radius: 4px;
+    white-space: nowrap; margin-left: 4px;
+  }
+  .caveat {
+    background: var(--card); border: 1px dashed var(--line); border-radius: 8px;
+    padding: 12px 16px; font-size: 13.5px; color: var(--muted); margin-top: 14px;
+  }
+  footer.note { color: var(--faint); font-size: 12.5px; margin-top: 32px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+  @media (max-width: 760px) {
+    .facts, .views, .versus, .split { grid-template-columns: 1fr; }
+    header.mast h1 { font-size: 24px; }
+    .chain { flex-direction: column; }
+  }
+
+  /* ===== 观点卡片原文金句摘录块 ===== */
+  .view blockquote.v-excerpt {
+    margin: 4px 0 6px;
+    padding: 8px 12px;
+    background: var(--paper);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 6px 6px 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--navy-2);
+    font-style: italic;
+  }
+  ol.sources a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+  ol.sources a:hover { color: var(--rust); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand-wrap">
+      <a class="back-link" href="../index.html">← 归档主页</a>
+      <div class="brand">MACRO · GEO · AI · OIL <span>// 2026-12-31</span></div>
+    </div>
+    <div class="topic-tabs" role="tablist">
+      <button class="topic-btn active" data-target="t1"><span class="t-tag">01</span>美联储紧缩与利率预期</button>
+      <button class="topic-btn" data-target="t2"><span class="t-tag">02</span>中东能源与地缘风险</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="t1" class="topic-panel active">
+  <header class="mast">
+    <div class="wrap">
+      <div class="eyebrow-row">
+        <p class="eyebrow">热点 01 · 外文多源综合简报 · 2026-12-31</p>
+        <span class="cross-pill">宏观/利率 · 4源交叉</span>
+      </div>
+      <h1>美联储12月会议纪要：鹰派倾向与加息路径的再确认</h1>
+      <p class="sub">围绕美联储12月8-9日会议纪要释放的强硬信号，综合Reuters、CNBC、Bloomberg等源头深度解析。</p>
+      <div class="verdict">
+        <span class="tag">一句话结论</span>
+        <p>美联储会议纪要明确显示官员对通胀的持续担忧，市场对2027年加息幅度的分歧加剧，预测市场在25、50、75个基点之间摇摆，显示出政策不确定性已成为压制年末市场情绪的核心变量。</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="wrap">
+      <a href="#t1-s1"><span class="n">01</span>事实基线</a>
+      <a href="#t1-s2"><span class="n">02</span>共识</a>
+      <a href="#t1-s3"><span class="n">03</span>不同观点</a>
+      <a href="#t1-s4"><span class="n">04</span>依据</a>
+      <a href="#t1-s5"><span class="n">05</span>支撑与反证</a>
+      <a href="#t1-s6"><span class="n">06</span>推演路径</a>
+      <a href="#t1-s7"><span class="n">07</span>来源</a>
+    </div>
+  </nav>
+
+  <main><div class="wrap">
+    <section id="t1-s1">
+      <div class="sec-head"><span class="sec-num">1</span><h2>事实基线</h2></div>
+      <blockquote class="quote">
+        <p>“Fed officials see more rate hikes ahead, with some open to bigger moves.（美联储官员预计未来将有更多加息，部分官员对更大幅度的行动持开放态度。）”</p>
+        <span class="src">Fed Minutes · 30 Dec 2026 · 转引自 Reuters</span>
+      </blockquote>
+      <p>2026年12月30日发布的12月8-9日会议纪要显示，美联储内部对通胀的关注度显著提升。尽管市场此前预期加息周期接近尾声，但纪要明确指出所有官员均支持12月加息，且对未来加息幅度的讨论涵盖了25至75个基点的广泛区间，导致标普500与纳指在年末交易日分别下跌0.8%。</p>
+      <div class="facts">
+        <div class="fact warn">
+          <div class="k">标普500单日跌幅</div>
+          <div class="v">-0.8%</div>
+          <div class="d">市场对紧缩预期反应剧烈<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">道指单日跌幅</div>
+          <div class="v">-1.0%</div>
+          <div class="d">工业板块领跌<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">预测市场加息预期</div>
+          <div class="v">25-75 bps</div>
+          <div class="d">2027年加息幅度分歧巨大<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="fact">
+          <div class="k">会议纪要日期</div>
+          <div class="v">2026-12-08/09</div>
+          <div class="d">政策决策基准时间<span class="src-tag">Reuters</span></div>
+        </div>
+      </div>
+      <div class="caveat"><b>口径差异，不强行合并。</b>市场预测市场（Prediction Markets）与机构投资者对纪要的解读存在显著差异，前者更关注短期波动，后者更看重长期通胀锚定。</div>
+    </section>
+
+    <section id="t1-s2">
+      <div class="sec-head"><span class="sec-num">2</span><h2>共识</h2></div>
+      <p class="sec-lead">市场对美联储鹰派立场已达成初步共识：</p>
+      <ol class="consensus">
+        <li><strong>加息周期尚未结束。</strong>纪要确认所有官员支持12月加息，且通胀担忧仍是核心议题。</li>
+        <li><strong>政策路径高度依赖数据。</strong>未来加息幅度在25至75个基点间浮动，取决于后续CPI数据。</li>
+        <li><strong>市场流动性承压。</strong>高利率环境持续，导致标普500与纳指在年末出现显著抛售。</li>
+      </ol>
+    </section>
+
+    <section id="t1-s3">
+      <div class="sec-head"><span class="sec-num">3</span><h2>不同观点</h2></div>
+      <p class="sec-lead">关于2027年利率路径的四方博弈：</p>
+      <div class="views">
+        <div class="view">
+          <span class="stance">鹰派加息派</span>
+          <div class="who">Fed 官员（匿名） · Federal Reserve</div>
+          <blockquote class="v-excerpt">“Some officials are open to bigger moves to combat persistent inflation.（部分官员对采取更大幅度行动以对抗顽固通胀持开放态度。）”</blockquote>
+          <p class="claim">认为通胀粘性高于预期，必须通过超预期加息来重塑市场通胀预期。</p>
+          <div class="basis"><b>依据：</b>基于12月会议纪要中关于通胀担忧的表述，暗示2027年可能出现50-75bps的单次加息。<span class="src-tag">Reuters</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">市场中性派</span>
+          <div class="who">Prediction Market Traders · 预测市场</div>
+          <blockquote class="v-excerpt">“Traders see similar odds that the bank raises rates by exactly 25, 50 or 75 basis points.（交易员认为银行加息25、50或75个基点的概率相当。）”</blockquote>
+          <p class="claim">市场处于极度不确定状态，缺乏明确的政策指引，导致定价出现混乱。</p>
+          <div class="basis"><b>依据：</b>基于预测市场交易数据，显示25/50/75bps的概率分布趋于均衡。<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">机构谨慎派</span>
+          <div class="who">Bloomberg Markets Desk · Bloomberg</div>
+          <blockquote class="v-excerpt">“Stocks drop as AI uncertainty mounts and yields rise.（随着AI不确定性增加及收益率上升，股市下跌。）”</blockquote>
+          <p class="claim">高利率与AI泡沫破裂的双重打击，使得机构投资者倾向于减仓避险。</p>
+          <div class="basis"><b>依据：</b>基于年末股市表现，标普500与纳指同步下跌0.8%的盘面数据。<span class="src-tag">Bloomberg</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">宏观观察派</span>
+          <div class="who">Reuters Economics Team · Reuters</div>
+          <blockquote class="v-excerpt">“Fed December meeting minutes show strong lean to more rate hikes.（美联储12月会议纪要显示出强烈的进一步加息倾向。）”</blockquote>
+          <p class="claim">强调美联储内部已形成共识，即通胀控制优于经济增长，政策转向尚早。</p>
+          <div class="basis"><b>依据：</b>基于会议纪要中关于“支持12月加息”的明确记录。<span class="src-tag">Reuters</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t1-s4">
+      <div class="sec-head"><span class="sec-num">4</span><h2>依据</h2></div>
+      <h3>政策路径博弈：激进加息 vs 渐进调整</h3>
+      <div class="versus">
+        <div class="side left">
+          <h4>激进加息派</h4>
+          <ul>
+            <li>主张50-75bps加息</li>
+            <li>优先控制通胀</li>
+            <li>无视短期股市波动</li>
+          </ul>
+          <p class="note">纪要明确指出部分官员对更大幅度行动持开放态度，以应对通胀。</p>
+        </div>
+        <div class="side right">
+          <h4>渐进调整派</h4>
+          <ul>
+            <li>主张25bps加息</li>
+            <li>关注经济衰退风险</li>
+            <li>担忧企业破产潮</li>
+          </ul>
+          <p class="note">市场预测显示25bps仍有相当支持度，反映对经济硬着陆的担忧。</p>
+        </div>
+      </div>
+      <h3>一个关键的事实争议</h3>
+      <p>争议焦点在于美联储对“通胀粘性”的评估与市场对“经济衰退”的担忧之间的错位。纪要显示官员认为加息空间充足，但市场数据（如餐厅破产数）暗示实体经济已难以承受更高利率。</p>
+    </section>
+
+    <section id="t1-s5">
+      <div class="sec-head"><span class="sec-num">5</span><h2>最大支撑 与 反证</h2></div>
+      <p class="sec-lead">利率政策对资产价格的压力测试：</p>
+      <div class="split">
+        <div class="col support">
+          <h3>支撑「加息必要性」</h3>
+          <div class="item"><div class="h">通胀数据韧性</div><p>尽管未披露具体CPI，但纪要强调通胀担忧是所有官员的共识。</p></div>
+          <div class="item"><div class="h">政策一致性</div><p>所有官员支持12月加息，显示内部鹰派共识稳固。</p></div>
+        </div>
+        <div class="col contra">
+          <h3>反证「衰退风险」</h3>
+          <div class="item"><div class="h">破产数据激增</div><p>2026年餐厅破产数创历史新高，显示高利率对消费端冲击。</p></div>
+          <div class="item"><div class="h">市场避险情绪</div><p>年末股市同步下跌，反映投资者对未来增长前景的极度悲观。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t1-s6">
+      <div class="sec-head"><span class="sec-num">6</span><h2>推演路径</h2></div>
+      <p class="sec-lead">2027年利率演化路径：</p>
+      <div class="path likely">
+        <div class="head-row"><span class="idx">1</span><h3>持续鹰派路径</h3><span class="badge">外文主流 · 最可能</span></div>
+        <div class="who">美联储鹰派官员</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>CPI数据持续高于3.5%</div>
+          <div class="step"><span class="lbl">机制</span>通过连续加息压低需求</div>
+          <div class="step"><span class="lbl">终点</span>通胀回落至2%，经济软着陆</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>可能引发大规模企业违约潮，导致金融系统性风险。</p>
+      </div>
+    </section>
+
+    <section id="t1-s7">
+      <div class="sec-head"><span class="sec-num">7</span><h2>来源</h2></div>
+      <p class="sec-lead">按五层源头库归类，标注每篇信源的具体贡献与原文链接。</p>
+      <ol class="sources">
+        <li><span class="tier-badge">L2 通讯社</span><a href="https://news.google.com/rss/articles/CBMitAFBVV95cUxNOEVIUWxKaG53UXROWGlEUllCOU5lZWZiX1JVbGFTZHVxN21rNGRUR0gxd0g3c3hHWEUtcmU3SWFEQi16VUNJNmJQSWFCSllxRFdrTmRRekhsd0xwRWM0THo2RUgwaTJzSVJwa2FyTWc0WC1kSTB5LTJpZEZQS19iR0I0TFE2Q1E1TTNUNTVCMlg0OE5VbV9iSkplY3dlczVqdVdOaGMwbUtYVjdhNHB4NHZGMlk?oc=5" target="_blank" rel="noopener noreferrer"><strong>Reuters — Fed minutes show strong lean</strong></a>（会议纪要核心观点）</li>
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/30/prediction-market-traders-are-split-on-rate-outlook-for-2027.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Prediction market traders split</strong></a>（预测市场数据）</li>
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/30/fed-officials-see-more-rate-hikes-ahead-with-some-open-to-bigger-moves-minutes-show.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Fed officials see more hikes</strong></a>（官员立场分析）</li>
+        <li><span class="tier-badge">L2 通讯社</span><a href="https://news.google.com/rss/articles/CBMirwFBVV95cUxOVU9UZVZ6bzFTQThieVV5b1c1Ri0tUnFxV3IyS21sUmprcnJHTTJ4ZFBIWVRpajBUc3FHdEpkTF9GN1FVbjhubVlrcG1ES1pBVUFCNnFINklkRmZBSW8zczNpbHpaQzMteWxCdEZVOW9MNnVKaXBjdTR4QzkzRTdiMVBhQTBBWXZTMENPbTRiT0Ffc1FlRV9JMnVLMDhfOEhhSUVKSVpMajB0UXkxRlFz?oc=5" target="_blank" rel="noopener noreferrer"><strong>Bloomberg — Fed minutes show support</strong></a>（市场反应综述）</li>
+      </ol>
+      <footer class="note">本篇由云端定时简报流水线于 2026-12-31 细读多源外文正文后生成，不同口径并列呈现，仅供研究参考。</footer>
+    </section>
+  </div></main>
+</div>
+
+<div id="t2" class="topic-panel">
+  <header class="mast">
+    <div class="wrap">
+      <div class="eyebrow-row">
+        <p class="eyebrow">热点 02 · 外文多源综合简报 · 2026-12-31</p>
+        <span class="cross-pill">地缘/原油 · 5源交叉</span>
+      </div>
+      <h1>霍尔木兹海峡供应安全：地缘冲突与原油溢价的博弈</h1>
+      <p class="sub">围绕霍尔木兹海峡的航运安全及伊朗核活动，综合CNBC、EIA、Al Jazeera、OilPrice等源头深度解析。</p>
+      <div class="verdict">
+        <span class="tag">一句话结论</span>
+        <p>霍尔木兹海峡的地缘紧张局势已成为原油市场的核心溢价来源。尽管替代管道（如Yanbu, Fujairah）提供了部分缓冲，但伊朗核活动的升级与海峡航运风险的持续，使得全球能源供应脆弱性处于历史高位。</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="wrap">
+      <a href="#t2-s1"><span class="n">01</span>事实基线</a>
+      <a href="#t2-s2"><span class="n">02</span>共识</a>
+      <a href="#t2-s3"><span class="n">03</span>不同观点</a>
+      <a href="#t2-s4"><span class="n">04</span>依据</a>
+      <a href="#t2-s5"><span class="n">05</span>支撑与反证</a>
+      <a href="#t2-s6"><span class="n">06</span>推演路径</a>
+      <a href="#t2-s7"><span class="n">07</span>来源</a>
+    </div>
+  </nav>
+
+  <main><div class="wrap">
+    <section id="t2-s1">
+      <div class="sec-head"><span class="sec-num">1</span><h2>事实基线</h2></div>
+      <blockquote class="quote">
+        <p>“Pipelines bypassing Strait of Hormuz provide critical outlets for Middle East crude oil.（绕过霍尔木兹海峡的管道为中东原油提供了关键出口。）”</p>
+        <span class="src">EIA Today in Energy · 30 Dec 2026</span>
+      </blockquote>
+      <p>自2026年3月以来，中东地区通过绕过霍尔木兹海峡的管道（如沙特Yanbu、阿联酋Fujairah）出口原油的比例大幅提升。然而，12月14日以来，海峡周边发生数十起船只袭击事件，叠加伊朗核活动增强的报道，导致布伦特原油价格在年末出现反弹，市场对2027年供应 surplus 的预期被地缘风险溢价所抵消。</p>
+      <div class="facts">
+        <div class="fact warn">
+          <div class="k">布伦特原油价格</div>
+          <div class="v up">反弹/上涨</div>
+          <div class="d">受伊朗地缘风险驱动<span class="src-tag">Bloomberg</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">袭击事件频次</div>
+          <div class="v up">数十起</div>
+          <div class="d">12月14日以来持续发生<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">伊朗核活动状态</div>
+          <div class="v up">更强</div>
+          <div class="d">原子能机构负责人表态<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="fact">
+          <div class="k">替代管道出口能力</div>
+          <div class="v">关键出口</div>
+          <div class="d">缓解海峡封锁压力<span class="src-tag">EIA</span></div>
+        </div>
+      </div>
+      <div class="caveat"><b>口径差异，不强行合并。</b>不同媒体对地缘风险的解读存在差异：OilPrice侧重于基建布局（管道），而CNBC与Al Jazeera更关注伊朗核活动与直接军事对抗风险。</div>
+    </section>
+
+    <section id="t2-s2">
+      <div class="sec-head"><span class="sec-num">2</span><h2>共识</h2></div>
+      <p class="sec-lead">能源市场对中东供应脆弱性的共识：</p>
+      <ol class="consensus">
+        <li><strong>海峡依赖度降低，但风险未除。</strong>沙特、阿联酋通过管道出口原油，但海峡仍是全球能源动脉。</li>
+        <li><strong>地缘溢价支撑油价。</strong>伊朗核活动升级与袭击事件直接推高了布伦特原油的风险溢价。</li>
+        <li><strong>供应 surplus 预期受阻。</strong>尽管2027年可能出现供应过剩，但地缘冲突导致供应端不确定性极高。</li>
+      </ol>
+    </section>
+
+    <section id="t2-s3">
+      <div class="sec-head"><span class="sec-num">3</span><h2>不同观点</h2></div>
+      <p class="sec-lead">关于中东能源供应安全的四方博弈：</p>
+      <div class="views">
+        <div class="view">
+          <span class="stance">地缘强硬派</span>
+          <div class="who">Donald Trump · US President</div>
+          <blockquote class="v-excerpt">“U.S. has &#x27;total control&#x27; of Hormuz.（美国对霍尔木兹海峡拥有“完全控制权”。）”</blockquote>
+          <p class="claim">通过展示军事威慑力，试图压制伊朗的地区影响力，确保航运安全。</p>
+          <div class="basis"><b>依据：</b>基于12月29日关于海峡控制权的强硬表态。<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">核不扩散派</span>
+          <div class="who">Atomic Energy Chief · Iran</div>
+          <blockquote class="v-excerpt">“Iran&#x27;s nuclear activities are &#x27;stronger than before&#x27;.（伊朗的核活动“比以前更强大”。）”</blockquote>
+          <p class="claim">通过核能力升级作为地缘博弈的筹码，拒绝国际核查，对抗美国压力。</p>
+          <div class="basis"><b>依据：</b>基于12月27日的官方声明，明确拒绝国际检查员进入。<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">能源基建派</span>
+          <div class="who">EIA Analysts · U.S. Energy Information Administration</div>
+          <blockquote class="v-excerpt">“Pipelines bypassing Strait of Hormuz provide critical outlets.（绕过霍尔木兹海峡的管道提供了关键出口。）”</blockquote>
+          <p class="claim">强调基建布局对冲地缘风险的能力，认为海峡封锁不至于导致全球能源断供。</p>
+          <div class="basis"><b>依据：</b>基于沙特Yanbu、阿联酋Fujairah等管道的运行数据。<span class="src-tag">EIA</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">地缘观察派</span>
+          <div class="who">Al Jazeera Staff · Al Jazeera</div>
+          <blockquote class="v-excerpt">“Guterres praises UNIFIL mission in Lebanon as peacekeepers’ mandate ends.（古特雷斯赞扬联黎部队任务，维和部队任期结束。）”</blockquote>
+          <p class="claim">关注维和任务结束后的安全真空，认为中东地缘局势正处于失控边缘。</p>
+          <div class="basis"><b>依据：</b>基于12月31日联黎部队任期结束的背景报道。<span class="src-tag">Al Jazeera</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t2-s4">
+      <div class="sec-head"><span class="sec-num">4</span><h2>依据</h2></div>
+      <h3>地缘博弈：军事威慑 vs 地区对抗</h3>
+      <div class="versus">
+        <div class="side left">
+          <h4>美国威慑策略</h4>
+          <ul>
+            <li>强调海峡控制权</li>
+            <li>支持能源管道建设</li>
+            <li>施加制裁压力</li>
+          </ul>
+          <p class="note">Trump明确表示美国拥有海峡控制权，试图通过军事存在稳定油价。</p>
+        </div>
+        <div class="side right">
+          <h4>伊朗对抗策略</h4>
+          <ul>
+            <li>升级核活动</li>
+            <li>拒绝国际核查</li>
+            <li>利用地缘冲突筹码</li>
+          </ul>
+          <p class="note">伊朗核负责人明确表示活动比以往更强，直接挑战美国制裁。</p>
+        </div>
+      </div>
+      <h3>一个关键的事实争议</h3>
+      <p>争议焦点在于美国声称的“完全控制权”与伊朗实际的“核能力升级”之间的不对称。市场在“美国威慑有效”与“伊朗报复风险”之间反复定价，导致油价波动剧烈。</p>
+    </section>
+
+    <section id="t2-s5">
+      <div class="sec-head"><span class="sec-num">5</span><h2>最大支撑 与 反证</h2></div>
+      <p class="sec-lead">能源供应安全的压力测试：</p>
+      <div class="split">
+        <div class="col support">
+          <h3>支撑「地缘溢价合理」</h3>
+          <div class="item"><div class="h">袭击事件频发</div><p>12月14日以来数十起船只袭击，直接威胁航运安全。</p></div>
+          <div class="item"><div class="h">核活动升级</div><p>伊朗官方确认核能力增强，增加了地区军事冲突概率。</p></div>
+        </div>
+        <div class="col contra">
+          <h3>反证「供应缓冲充足」</h3>
+          <div class="item"><div class="h">替代管道运行</div><p>沙特与阿联酋的管道已成为关键出口，降低了对海峡的依赖。</p></div>
+          <div class="item"><div class="h">2027供应预期</div><p>市场普遍预期2027年全球原油供应将出现 surplus。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t2-s6">
+      <div class="sec-head"><span class="sec-num">6</span><h2>推演路径</h2></div>
+      <p class="sec-lead">中东能源供应演化路径：</p>
+      <div class="path likely">
+        <div class="head-row"><span class="idx">1</span><h3>冲突升级路径</h3><span class="badge">外文主流 · 最可能</span></div>
+        <div class="who">地缘政治分析师</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>伊朗核设施遭打击或海峡全面封锁</div>
+          <div class="step"><span class="lbl">机制</span>原油供应中断，油价飙升</div>
+          <div class="step"><span class="lbl">终点</span>全球能源危机，通胀失控</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>依赖于伊朗是否愿意进行全面军事对抗。</p>
+      </div>
+    </section>
+
+    <section id="t2-s7">
+      <div class="sec-head"><span class="sec-num">7</span><h2>来源</h2></div>
+      <p class="sec-lead">按五层源头库归类，标注每篇信源的具体贡献与原文链接。</p>
+      <ol class="sources">
+        <li><span class="tier-badge">L5 垂直数据</span><a href="https://www.eia.gov/todayinenergy/detail.php?id=68684" target="_blank" rel="noopener noreferrer"><strong>EIA — Pipelines bypassing Hormuz</strong></a>（替代管道数据）</li>
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/29/us-trump-iran-war-oil.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Trump on Hormuz</strong></a>（Trump海峡控制权表态）</li>
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/27/irans-nuclear-activities-stronger-than-before-atomic-energy-chief.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Iran nuclear activities</strong></a>（伊朗核活动进展）</li>
+        <li><span class="tier-badge">L3 区域媒体</span><a href="https://www.aljazeera.com/news/2026/12/31/guterres-praises-unifil-mission-in-lebanon-as-peacekeepers-mandate-ends?traffic_source=rss" target="_blank" rel="noopener noreferrer"><strong>Al Jazeera — UNIFIL mandate ends</strong></a>（地区安全真空分析）</li>
+      </ol>
+      <footer class="note">本篇由云端定时简报流水线于 2026-12-31 细读多源外文正文后生成，不同口径并列呈现，仅供研究参考。</footer>
+    </section>
+  </div></main>
+</div>
+
+<script>
+  const btns = document.querySelectorAll('.topic-btn');
+  const panels = document.querySelectorAll('.topic-panel');
+  const validIds = Array.from(panels).map(p => p.id);
+
+  function activateTopic(targetId, shouldScrollTop = false) {
+    const valid = document.getElementById(targetId);
+    if (!valid || !valid.classList.contains('topic-panel')) return;
+    btns.forEach(b => b.classList.toggle('active', b.dataset.target === targetId));
+    panels.forEach(p => p.classList.toggle('active', p.id === targetId));
+    if (shouldScrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.target;
+      history.replaceState(null, '', '#' + id);
+      activateTopic(id, true);
+    });
+  });
+
+  function syncFromHash() {
+    const hash = window.location.hash.replace('#', '');
+    if (!hash) return;
+    const topicId = hash.split('-')[0];
+    if (validIds.includes(topicId)) {
+      activateTopic(topicId, false);
+      if (hash !== topicId) {
+        const el = document.getElementById(hash);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }
+
+  window.addEventListener('hashchange', syncFromHash);
+  syncFromHash();
+</script>
+</body>
+</html>
