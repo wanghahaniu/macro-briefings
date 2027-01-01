@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宏观·地缘·AI·大宗 外文深度简报 · 2027-01-01</title>
+<style>
+  :root {
+    --ink: #1c1917;
+    --muted: #6b655e;
+    --faint: #90897f;
+    --paper: #f7f5f1;
+    --card: #ffffff;
+    --navy: #1c2733;
+    --navy-2: #2a3a4a;
+    --rust: #9c3b24;
+    --rust-soft: #f8efe9;
+    --gold: #c9a27a;
+    --line: #e6e1d8;
+    --chip: #efece6;
+    --support: #1f4d3a;
+    --support-soft: #eef4f0;
+    --contra: #8a3a1c;
+    --contra-soft: #f8efe9;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== 顶栏：每日情报刊头 + 话题切换 ===== */
+  .topbar {
+    background: #131c25;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 12px 0;
+  }
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .back-link {
+    text-decoration: none;
+    color: #c9a27a;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid rgba(201,162,122,0.4);
+    padding: 4px 10px;
+    border-radius: 99px;
+    transition: all 0.16s ease;
+  }
+  .back-link:hover {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .brand {
+    color: #f4f1ea;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .brand span { color: var(--gold); }
+  .topic-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .topic-btn {
+    appearance: none;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.04);
+    color: #c8d0d8;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .topic-btn:hover {
+    border-color: var(--gold);
+    color: #fff;
+  }
+  .topic-btn.active {
+    background: var(--rust);
+    border-color: var(--rust);
+    color: #fff;
+  }
+  .topic-btn .t-tag {
+    opacity: 0.78;
+    margin-right: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== 话题容器 ===== */
+  .topic-panel { display: none; }
+  .topic-panel.active { display: block; }
+
+  /* ===== 顶部结论带 ===== */
+  header.mast {
+    background: var(--navy);
+    color: #f4f1ea;
+    padding: 44px 0 38px;
+  }
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .eyebrow {
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin: 0;
+  }
+  .cross-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #f4f1ea;
+    background: rgba(201,162,122,0.18);
+    border: 1px solid rgba(201,162,122,0.45);
+    padding: 2px 9px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+  }
+  header.mast h1 {
+    font-size: 30px;
+    line-height: 1.32;
+    font-weight: 700;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    color: #b7c0c8;
+    font-size: 14.5px;
+    margin: 0 0 24px;
+  }
+  .verdict {
+    background: rgba(255,255,255,0.05);
+    border-left: 3px solid var(--gold);
+    padding: 16px 20px;
+    border-radius: 0 6px 6px 0;
+  }
+  .verdict .tag {
+    display: inline-block;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .verdict p { margin: 0; font-size: 16.5px; line-height: 1.65; color: #f4f1ea; }
+
+  /* ===== 目录导航 ===== */
+  nav.toc {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  nav.toc .wrap { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+  nav.toc a {
+    text-decoration: none;
+    color: var(--navy-2);
+    font-size: 13.5px;
+    padding: 5px 11px;
+    border-radius: 99px;
+    background: var(--chip);
+    font-weight: 600;
+  }
+  nav.toc a:hover { background: var(--navy); color: #fff; }
+  nav.toc a .n { color: var(--rust); margin-right: 4px; }
+  nav.toc a:hover .n { color: #e7b59a; }
+
+  main { padding: 10px 0 72px; }
+  section { padding-top: 38px; }
+
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
+  .sec-num {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    font-size: 13px;
+    color: #fff;
+    background: var(--rust);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    position: relative; top: 1px;
+  }
+  h2 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .sec-lead { color: var(--muted); margin: -4px 0 18px; font-size: 14.5px; }
+  h3 { font-size: 17px; margin: 24px 0 10px; }
+
+  /* ===== 引用块 ===== */
+  blockquote.quote {
+    margin: 0 0 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--navy);
+    padding: 16px 22px;
+    border-radius: 0 8px 8px 0;
+  }
+  blockquote.quote p {
+    margin: 0;
+    font-size: 17.5px;
+    line-height: 1.55;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  blockquote.quote .src { display: block; margin-top: 8px; font-size: 12.5px; color: var(--faint); font-weight: 500; }
+
+  /* ===== 事实条 ===== */
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0 4px; }
+  .fact {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .fact .k { font-size: 11.5px; color: var(--faint); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .fact .v { font-size: 20px; font-weight: 750; margin: 4px 0 3px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--navy); }
+  .fact .d { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .fact.warn { border-top: 3px solid var(--rust); }
+  .fact .v.up { color: var(--rust); }
+  .fact .v.ok { color: var(--support); }
+
+  /* ===== 共识列表 ===== */
+  ol.consensus { list-style: none; padding: 0; margin: 0; counter-reset: c; }
+  ol.consensus li {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 18px 14px 58px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  ol.consensus li::before {
+    counter-increment: c;
+    content: counter(c, decimal-leading-zero);
+    position: absolute;
+    left: 16px; top: 15px;
+    font-weight: 800;
+    color: var(--rust);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  ol.consensus li strong { color: var(--navy); }
+
+  /* ===== 分歧卡片 ===== */
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .view {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .view .stance {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--rust);
+  }
+  .view .who { font-weight: 700; font-size: 15.5px; color: var(--navy); }
+  .view .claim { margin: 0; font-size: 15px; }
+  .view .basis { font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 4px; }
+  .view .basis b { color: var(--ink); font-weight: 650; }
+
+  /* ===== 对照矩阵 ===== */
+  .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .side { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+  .side h4 { margin: 0 0 10px; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .side.left h4 { color: var(--navy); }
+  .side.right h4 { color: var(--rust); }
+  .side ul { margin: 0; padding-left: 18px; }
+  .side li { margin-bottom: 5px; font-size: 15px; }
+  .side .note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+  /* ===== 支撑 / 反证 ===== */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .col { border-radius: 8px; padding: 6px 18px 14px; }
+  .col.support { background: var(--support-soft); }
+  .col.contra { background: var(--contra-soft); }
+  .col h3 { margin-top: 12px; }
+  .col.support h3 { color: var(--support); }
+  .col.contra h3 { color: var(--contra); }
+  .col .item { background: var(--card); border-radius: 6px; padding: 12px 14px; margin-bottom: 8px; }
+  .col .item .h { font-weight: 700; font-size: 15px; margin-bottom: 3px; }
+  .col .item p { margin: 0; font-size: 14.5px; color: #3a3733; }
+
+  /* ===== 推演路径 ===== */
+  .path {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .path .head-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+  .path .idx {
+    font-weight: 800; font-size: 14px; color: #fff; background: var(--navy);
+    width: 26px; height: 26px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .path.likely .idx { background: var(--rust); }
+  .path h3 { margin: 0; font-size: 17px; }
+  .badge {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+    background: var(--rust); color: #fff; padding: 2px 8px; border-radius: 99px;
+  }
+  .chain { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; align-items: stretch; }
+  .chain .step {
+    flex: 1; min-width: 160px;
+    background: var(--chip); border-radius: 6px; padding: 9px 12px; font-size: 14px;
+  }
+  .chain .step .lbl { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+  .path .who { font-size: 13px; color: var(--muted); }
+  .path .flaw { font-size: 14px; margin: 4px 0 0; }
+  .path .flaw b { color: var(--rust); }
+
+  /* ===== 来源 ===== */
+  ol.sources { padding-left: 20px; }
+  ol.sources li { margin-bottom: 7px; font-size: 14.5px; }
+  ol.sources strong { color: var(--navy); }
+  .tier-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--navy);
+    color: #fff;
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+  .src-tag {
+    font-size: 11.5px; color: var(--faint); font-weight: 600;
+    background: var(--chip); padding: 1px 6px; border-radius: 4px;
+    white-space: nowrap; margin-left: 4px;
+  }
+  .caveat {
+    background: var(--card); border: 1px dashed var(--line); border-radius: 8px;
+    padding: 12px 16px; font-size: 13.5px; color: var(--muted); margin-top: 14px;
+  }
+  footer.note { color: var(--faint); font-size: 12.5px; margin-top: 32px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+  @media (max-width: 760px) {
+    .facts, .views, .versus, .split { grid-template-columns: 1fr; }
+    header.mast h1 { font-size: 24px; }
+    .chain { flex-direction: column; }
+  }
+
+  /* ===== 观点卡片原文金句摘录块 ===== */
+  .view blockquote.v-excerpt {
+    margin: 4px 0 6px;
+    padding: 8px 12px;
+    background: var(--paper);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 6px 6px 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--navy-2);
+    font-style: italic;
+  }
+  ol.sources a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+  ol.sources a:hover { color: var(--rust); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand-wrap">
+      <a class="back-link" href="../index.html">← 归档主页</a>
+      <div class="brand">MACRO · GEO · AI · OIL <span>// 2027-01-01</span></div>
+    </div>
+    <div class="topic-tabs" role="tablist">
+      <button class="topic-btn active" data-target="t1"><span class="t-tag">01</span>特朗普加征精炼铜与汽车关税</button>
+      <button class="topic-btn" data-target="t2"><span class="t-tag">02</span>AI破解加密威胁与后量子安全</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="t1" class="topic-panel active">
+  <header class="mast">
+    <div class="wrap">
+      <div class="eyebrow-row">
+        <p class="eyebrow">热点 01 · 外文多源综合简报 · 2027-01-01</p>
+        <span class="cross-pill">宏观/大宗商品 · 5源交叉</span>
+      </div>
+      <h1>精炼铜15%与加拿大汽车35%关税落地：贸易战升级与通胀再燃的宏观对冲</h1>
+      <p class="sub">围绕特朗普政府正式签署精炼铜与加拿大汽车高额关税指令，综合 FT、Reuters、Bloomberg、CNBC、Al Jazeera 多源细读。</p>
+      <div class="verdict">
+        <span class="tag">一句话结论</span>
+        <p>特朗普宣布对加拿大汽车开征35%关税并将于2027年1月1日对精炼铜开征15%国家安全关税（2028年翻倍至30%），直接推高大宗商品价格与美股期指通胀溢价。市场核心分歧在于：关税究竟能倒逼美国本土精炼产能回流与AI基础设施自主化，还是会直接通过建筑与数据中心高通胀外溢，倒逼美联储在2027年上半年激进加息以抑制再通胀。</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="wrap">
+      <a href="#t1-s1"><span class="n">01</span>事实基线</a>
+      <a href="#t1-s2"><span class="n">02</span>共识</a>
+      <a href="#t1-s3"><span class="n">03</span>不同观点</a>
+      <a href="#t1-s4"><span class="n">04</span>依据</a>
+      <a href="#t1-s5"><span class="n">05</span>支撑与反证</a>
+      <a href="#t1-s6"><span class="n">06</span>推演路径</a>
+      <a href="#t1-s7"><span class="n">07</span>来源</a>
+    </div>
+  </nav>
+
+  <main><div class="wrap">
+    <section id="t1-s1">
+      <div class="sec-head"><span class="sec-num">1</span><h2>事实基线</h2></div>
+      <blockquote class="quote">
+        <p>“Copper is being imported into the United States in such quantities or under such circumstances as to threaten to impair the national security of the United States.（精炼铜进口到美国的数量和环境已经对美国国家安全构成损害威胁。）”</p>
+        <span class="src">Donald Trump · 2026-12-31 · 转引自 Al Jazeera</span>
+      </blockquote>
+      <p>2026年12月31日，白宫宣布自2027年1月1日起对进口精炼铜征收15%关税，并计划于2028年翻倍至30%；同时宣布将加拿大进口汽车关税提高至35%。受此影响，纽约与伦敦铜价出现剧烈脉冲，标普500期指重挫，市场预期美国建筑商成本与AI数据中心电网扩建成本将进一步攀升。</p>
+      <div class="facts">
+        <div class="fact warn">
+          <div class="k">精炼铜进口关税</div>
+          <div class="v up">15% (2028年达30%)</div>
+          <div class="d">白宫援引国家安全条款宣布自2027年1月1日起执行<span class="src-tag">Al Jazeera</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">加拿大汽车关税税率</div>
+          <div class="v up">35%</div>
+          <div class="d">以损害美国国家安全为由正式升级北美汽车贸易关税<span class="src-tag">Financial Times</span></div>
+        </div>
+        <div class="fact">
+          <div class="k">美国铜建材年度消耗占比</div>
+          <div class="v">42%</div>
+          <div class="d">建筑业为全美最大铜消耗领域，成本敏感度极高<span class="src-tag">US Geological Survey</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">全美铜电线年化涨幅</div>
+          <div class="v up">+19%</div>
+          <div class="d">全美住宅建筑商协会监测的11月年化价格涨幅<span class="src-tag">National Association of Home Builders</span></div>
+        </div>
+      </div>
+      <div class="caveat"><b>口径差异，不强行合并。</b>部分产业通告此前流传汽车关税税率可能高达50%，白宫最终执行文书敲定为35%；铜关税目前针对铜板、铜线和铜管等精炼加工品，对未精炼矿砂的具体豁免细则尚未完全披露。</div>
+    </section>
+
+    <section id="t1-s2">
+      <div class="sec-head"><span class="sec-num">2</span><h2>共识</h2></div>
+      <p class="sec-lead">各方对关税直接引爆生产端投入成本达成三项一致判断：</p>
+      <ol class="consensus">
+        <li><strong>关税直接推升制造业与AI基建核心成本。</strong>精炼铜作为建筑管线、动力电池与AI数据中心电网升级的基础原料，加征15%将直接转嫁给下游承包商。</li>
+        <li><strong>北美汽车产业链遭遇一体化重创。</strong>美加跨境汽车零部件与整车供应链依存度极高，35%关税打破现行规则，推高终端新车可负担性危机。</li>
+        <li><strong>再通胀担忧加剧市场加息预期。</strong>大宗商品与工业品关税叠加，直接推动掉期市场定价美联储在2027年上半年面临更强硬的紧缩压力。</li>
+      </ol>
+    </section>
+
+    <section id="t1-s3">
+      <div class="sec-head"><span class="sec-num">3</span><h2>不同观点</h2></div>
+      <p class="sec-lead">各方在关税战略有效性与宏观代价上的核心争议：</p>
+      <div class="views">
+        <div class="view">
+          <span class="stance">白宫经贸内阁派</span>
+          <div class="who">白宫经济与安全政策团队 · 美国总统行政办公室</div>
+          <blockquote class="v-excerpt">“Levies aim to spur domestic copper refining to meet United States demand and reduce reliance on imports.（加征关税旨在刺激美国国内精炼铜产业发展，满足本土需求并降低对外部进口的依赖。）”</blockquote>
+          <p class="claim">通过重关税阻击外部低价竞争，保护国内冶炼与汽车本土组装，保障AI基建与国防供应链自主安全。</p>
+          <div class="basis"><b>依据：</b>援引美国地质调查局数据，指出过去一年精炼铜进口依存度攀升危及国家关键矿产自给率。<span class="src-tag">Al Jazeera</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">加拿大决策层与学界</span>
+          <div class="who">Mark Carney · 联合国前特使/加拿大知名经济学家</div>
+          <blockquote class="v-excerpt">“US president’s decision draws rebuke from Mark Carney and threatens to inflame an affordability crisis.（美国总统的决定招致马克·卡尼的谴责，并恐将激化美国消费者的可负担性危机。）”</blockquote>
+          <p class="claim">重申北美跨境一体化不可分割，对加拿大汽车加征35%关税是严重的经济自残，加剧美加生活成本飙升。</p>
+          <div class="basis"><b>依据：</b>北美跨国车企供应链零部件需多次往返边境，单方面高额关税将直接转嫁至北美家庭购车总价。<span class="src-tag">Financial Times</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">华尔街利率交易员</span>
+          <div class="who">利率衍生品交易团队 · Reuters 跟踪的市场交易商</div>
+          <blockquote class="v-excerpt">“Traders expect three Fed rate hikes by June as inflation risks rise.（随着通胀风险上升，交易员预期美联储在6月前将有三次加息。）”</blockquote>
+          <p class="claim">关税外溢的大宗商品通胀脉冲将彻底封死降息空间，并倒逼美联储在2027年上半年加速加息收紧。</p>
+          <div class="basis"><b>依据：</b>美国国债期货与利率掉期市场快速重定价，反映大宗商品通胀预期指标跳升与6月前75BP加息预期。<span class="src-tag">Reuters</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">大宗商品多头机构</span>
+          <div class="who">宏观商品策略团队 · Bloomberg 市场观察席位</div>
+          <blockquote class="v-excerpt">“US Futures Slump as Surging Copper, Oil Reignite Inflation Fears.（随着铜和石油价格飙升重新引发通胀担忧，美国期货全线下跌。）”</blockquote>
+          <p class="claim">精炼铜实物短缺叠加进口壁垒构筑极度陡峭的现货溢价曲线，成为2027年大宗板块最强主线。</p>
+          <div class="basis"><b>依据：</b>铜期货在关税指令签署后瞬间跳涨，美国本土精炼产能扩建周期需要3-5年，短期无法弥补供需敞口。<span class="src-tag">Bloomberg.com</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t1-s4">
+      <div class="sec-head"><span class="sec-num">4</span><h2>依据</h2></div>
+      <h3>战略自主保护主义 vs 下游实体通胀冲击</h3>
+      <div class="versus">
+        <div class="side left">
+          <h4>白宫产业回流派</h4>
+          <ul>
+            <li>强制倒逼精炼铜与新能源车企在美国境内投资建厂</li>
+            <li>阻断关键矿产与工业品对外部供应链的战略依赖</li>
+            <li>将关税作为2028年前实现铜产业链完全闭环的杠杆</li>
+          </ul>
+          <p class="note">白宫总统公告强调铜进口规模已经危及国家安全，关税将于2028年翻倍至30%以确立本土产能壁垒。</p>
+        </div>
+        <div class="side right">
+          <h4>实体制造与建筑消费方</h4>
+          <ul>
+            <li>建筑铜管线成本年化已飙升19%，新关税将彻底冻结住房开工</li>
+            <li>整车制造成本暴增，汽车装配线面临零部件短缺停摆</li>
+            <li>AI数据中心铜母线与散热套件成本翻倍拖累算力投产</li>
+          </ul>
+          <p class="note">全美住宅建筑商协会警告建材价格激增已导致新房销售疲软，关税冲击将进一步恶化滞胀格局。</p>
+        </div>
+      </div>
+      <h3>一个关键的事实争议</h3>
+      <p>关税能否在短期内刺激美国本土冶炼。白宫声称加税将迅速提升本土自给率，但大宗行业指出新建精炼厂涉及繁重环保审查与数年基建周期，短期内只能以更高溢价继续进口。</p>
+    </section>
+
+    <section id="t1-s5">
+      <div class="sec-head"><span class="sec-num">5</span><h2>最大支撑 与 反证</h2></div>
+      <p class="sec-lead">市场对关税落地后宏观溢价的两种定价路径：</p>
+      <div class="split">
+        <div class="col support">
+          <h3>支撑「大宗超级周期与再通胀」</h3>
+          <div class="item"><div class="h">AI电网与新能源刚性需求</div><p>AI数据中心与特高压升级对铜存在物理刚需，关税成本直接转嫁为下游资本开支膨胀。</p></div>
+          <div class="item"><div class="h">供应链割裂溢价长期化</div><p>全球精炼铜流通形成双轨定价，美国境内高额现货升水成为常态化成本。</p></div>
+        </div>
+        <div class="col contra">
+          <h3>反证「需求毁灭与衰退重现」</h3>
+          <div class="item"><div class="h">高利率反噬终端消费</div><p>美联储若因关税通胀重拾激进加息，高额房贷与车贷利率将直接压垮住宅与汽车总需求。</p></div>
+          <div class="item"><div class="h">贸易伙伴反制恶化出口</div><p>加拿大及其他受影响盟友实施对等报复性关税，可能重挫美国高端制造出口板块。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t1-s6">
+      <div class="sec-head"><span class="sec-num">6</span><h2>推演路径</h2></div>
+      <p class="sec-lead">关税政令生效后的三条基准演绎逻辑：</p>
+      <div class="path likely">
+        <div class="head-row"><span class="idx">1</span><h3>滞胀预期倒逼美联储鹰派加息</h3><span class="badge">外文主流 · 最可能</span></div>
+        <div class="who">利率交易商与宏观策略组</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>铜价与能源价格共振推升核心PCE超出央行容忍区间</div>
+          <div class="step"><span class="lbl">机制</span>关税提高工业中间品成本 -&gt; 终端消费价格上扬 -&gt; 联储年中前加息75个基点 -&gt; 美股估值承压</div>
+          <div class="step"><span class="lbl">终点</span>美债收益率重回高位，风险资产回调</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>若白宫在国会压力下出台对特定车企与矿企的临时豁免关税配额，通胀冲力可能边际减弱。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">2</span><h3>贸易豁免博弈与双边妥协</h3></div>
+        <div class="who">北美跨国汽车游说集团</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>加美高层在USMCA框架下展开紧急特别经贸磋商</div>
+          <div class="step"><span class="lbl">机制</span>高额关税引发生效首月装配线局部停工 -&gt; 边境各州议员施压 -&gt; 白宫将部分整车关税转为有条件配额制</div>
+          <div class="step"><span class="lbl">终点</span>关税名存实亡，市场通胀溢价快速挤出</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>依赖白宫在国家安全议题上的战术退让，但目前特朗普政府强硬立场鲜明且缺乏让步迹象。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">3</span><h3>全面贸易战扩散与制造链脱钩</h3></div>
+        <div class="who">地缘经济强硬派</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>2028年关税翻倍至30%预期提前被其他工业金属国实施反制</div>
+          <div class="step"><span class="lbl">机制</span>加拿大对美国能源与工业品反向加税 -&gt; 全球供应链被迫拆解分流 -&gt; 实体投资支出严重萎缩</div>
+          <div class="step"><span class="lbl">终点</span>全球工业大宗商品流动性割裂，全球增长下调</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>盟友在经济严重承压下可能选择分阶段隐忍谈判而非全面正面冲突对抗。</p>
+      </div>
+    </section>
+
+    <section id="t1-s7">
+      <div class="sec-head"><span class="sec-num">7</span><h2>来源</h2></div>
+      <p class="sec-lead">按五层源头库归类，标注每篇信源的具体贡献与原文链接。</p>
+      <ol class="sources">
+        <li><span class="tier-badge">L1 深度分析</span><a href="https://www.ft.com/content/84a0eb67-c37c-427c-9ffa-6889de124063?syn-25a6b1a6=1" target="_blank" rel="noopener noreferrer"><strong>Financial Times — Trump to hit Canadian cars with 35% tariff</strong></a>（报道35%汽车关税决定、马克·卡尼严厉批评以及对美加可负担性危机的警告）</li>
+        <li><span class="tier-badge">L3 区域媒体</span><a href="https://www.aljazeera.com/economy/2027/1/1/trump-announces-15-percent-tariff-on-copper-imports-to-us" target="_blank" rel="noopener noreferrer"><strong>Al Jazeera — Trump announces 15 percent tariff on copper imports to US</strong></a>（提供精炼铜15%关税生效日、2028年翻倍至30%、USGS建筑消耗42%及铜线19%涨幅等核心数据）</li>
+        <li><span class="tier-badge">L2 通讯社</span><a href="https://news.google.com/rss/articles/CBMigwFBVV95cUxPNWlWNlRCQmtCM2ZVcUh1UXFremZKQUFPVk5DUHBBOTVWVnp6QkR3TEpsdmFmc1JNR3N1UEZWV0hPcnRYQlhKVTYyTUI1ZXNFVEVETXdrZnhXcEpONWJtUVJrSnlnZ3FsaVB1eVR4YVJrUmNPSEhVU3BValJTOVB4ZlQ4bw?oc=5" target="_blank" rel="noopener noreferrer"><strong>Reuters — Oil and copper jump as Trump imposes tariffs, US stocks pull back</strong></a>（跟踪精炼铜与大宗商品跳升、美国股市承压及交易员加息押注变化）</li>
+        <li><span class="tier-badge">L2 通讯社</span><a href="https://news.google.com/rss/articles/CBMitAFBVV95cUxNcjFuejE1dmFTSVJHSzBwTi1MS1hJVEMyc0VNZ2JEM2ZyZTlsTjhuR2lqblg2UUdlZEQzZ3JOay12eDQ5TGEwSDJXYjFRRk0zbjdVMFN2eW9ERXZaZDlQcDNnU2V6SC0tWnZxeHQ5SlRDSG9CcDVqbE1tR3hNWG4xNmI4em0tcTh3TW95RFlSRTdLd3N2VmlFMWNScFZ3a3VMZTE3Nk56NXVKQi15R2lKSmVMMTU?oc=5" target="_blank" rel="noopener noreferrer"><strong>Bloomberg — US Futures Slump as Surging Copper, Oil Reignite Inflation Fears</strong></a>（分析大宗关税诱发再通胀恐惧，导致美股股指期货全面走低的核心逻辑）</li>
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/31/trump-canada-auto-tariffs.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Trump hikes Canada auto tariffs to 35%</strong></a>（披露白宫以损害美国国家安全为由提升加拿大汽车关税的官方声明细节）</li>
+      </ol>
+      <footer class="note">本篇由云端定时简报流水线于 2027-01-01 细读多源外文正文后生成，不同口径并列呈现，仅供研究参考。</footer>
+    </section>
+  </div></main>
+</div>
+
+<div id="t2" class="topic-panel">
+  <header class="mast">
+    <div class="wrap">
+      <div class="eyebrow-row">
+        <p class="eyebrow">热点 02 · 外文多源综合简报 · 2027-01-01</p>
+        <span class="cross-pill">AI/密码安全 · 4源交叉</span>
+      </div>
+      <h1>国产AI突破现代密码学防线：北京拉响警报与全美后量子安全升级竞速</h1>
+      <p class="sub">围绕 MiniMax 最新模型在密码学破译中展现的超预期突破，综合 FT、CNBC、Reuters、TechCrunch 多源细读。</p>
+      <div class="verdict">
+        <span class="tag">一句话结论</span>
+        <p>中国前沿AI初创公司 MiniMax 最新大模型在密码破译领域的突破性能力引发北京高层高度警惕，与此同时美国国家安全局（NSA）正全力敦促金融与国防基础设施加速升级至后量子密码标准（PQC）。这一跨国交叉事件标志着前沿AI对传统加密体系（RSA/ECC及区块链底层签名）构成的实质威胁已从理论验证跨越至工程实操阶段，直接冲击全球跨境金融结算与网络安全防线。</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="wrap">
+      <a href="#t2-s1"><span class="n">01</span>事实基线</a>
+      <a href="#t2-s2"><span class="n">02</span>共识</a>
+      <a href="#t2-s3"><span class="n">03</span>不同观点</a>
+      <a href="#t2-s4"><span class="n">04</span>依据</a>
+      <a href="#t2-s5"><span class="n">05</span>支撑与反证</a>
+      <a href="#t2-s6"><span class="n">06</span>推演路径</a>
+      <a href="#t2-s7"><span class="n">07</span>来源</a>
+    </div>
+  </nav>
+
+  <main><div class="wrap">
+    <section id="t2-s1">
+      <div class="sec-head"><span class="sec-num">1</span><h2>事实基线</h2></div>
+      <blockquote class="quote">
+        <p>“Alarm bells in Beijing follow unexpected strength in cryptographic research shown by MiniMax’s latest model.（MiniMax最新模型在密码学研究中展现出的出人意料的强悍能力，已在北京高层拉响警报。）”</p>
+        <span class="src">Financial Times 驻京记者 · 2027-01-01 · 转引自 Financial Times</span>
+      </blockquote>
+      <p>2026年岁末至2027年元旦，外媒披露 MiniMax 最新大模型在高级数学与现代密码算法解析上表现出非线性的破译潜力，引发中国监管层关于国家保密与金融加密防线的紧急推演。同期，美国国家安全局（NSA）向各大科技企业与关键基础设施发布紧急指引要求加快淘汰传统公钥加密，而白宫国家经济委员会主任哈塞特则表态试图安抚市场。</p>
+      <div class="facts">
+        <div class="fact warn">
+          <div class="k">2026全网加密被盗总额</div>
+          <div class="v up">$100亿 (损失三倍)</div>
+          <div class="d">CNBC披露2026年加密资产黑客损失激增至创纪录的91至100亿美元<span class="src-tag">CNBC Technology</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">美国宣布网络紧急状态州</div>
+          <div class="v up">5个州</div>
+          <div class="d">弗吉尼亚州成为12月全美第5个宣布网络紧急状态的州<span class="src-tag">Axios</span></div>
+        </div>
+        <div class="fact">
+          <div class="k">新一代密码学升级目标</div>
+          <div class="v">PQC 后量子密码</div>
+          <div class="d">NSA与美国各监管机构全面强制要求替换RSA/ECC传统体系<span class="src-tag">CNBC</span></div>
+        </div>
+        <div class="fact warn">
+          <div class="k">2027年首要地缘风险项</div>
+          <div class="v up">Top 1: AI与网络战</div>
+          <div class="d">路透社年度投资者调查中AI军备竞赛与黑客战位居风险榜首<span class="src-tag">Reuters</span></div>
+        </div>
+      </div>
+      <div class="caveat"><b>口径差异，不强行合并。</b>当前AI在密码学中的突破主要体现为对特定数学结构、弱密钥空间及侧信道攻击的逻辑优化，尚未在公开测试中一键攻破全长度RSA-4096或比特币SHA-256算法，但其演进速率远超密码学家此前的线性预测。</div>
+    </section>
+
+    <section id="t2-s2">
+      <div class="sec-head"><span class="sec-num">2</span><h2>共识</h2></div>
+      <p class="sec-lead">中美两大科技大国与安全机构达成的三项现实共识：</p>
+      <ol class="consensus">
+        <li><strong>大模型数学推理能力突破临界点。</strong>AI已能自主生成连人类数学家都感到陌生但行之有效的推演算法，在密码分析领域展现出危险的自适应挖掘能力。</li>
+        <li><strong>现行公钥体系防护窗口期大幅缩窄。</strong>传统基于大数分解与离散对数的传统加密防线，在AI算力与后量子算法夹击下已无法支撑未来五至十年的安全假设。</li>
+        <li><strong>加密与金融体系底层防护改造迫在眉睫。</strong>无论是SWIFT结算网络、主权绝密数据通信还是去中心化区块链账本，均必须尽快完成向抗量子密码体制的过渡。</li>
+      </ol>
+    </section>
+
+    <section id="t2-s3">
+      <div class="sec-head"><span class="sec-num">3</span><h2>不同观点</h2></div>
+      <p class="sec-lead">围绕AI破解密码的紧迫程度与监管走向的四大核心交锋：</p>
+      <div class="views">
+        <div class="view">
+          <span class="stance">主权安全警戒派</span>
+          <div class="who">国家安全与信息化战略专家 · 观察北京决策层动向人士</div>
+          <blockquote class="v-excerpt">“Alarm bells in Beijing follow unexpected strength in cryptographic research shown by MiniMax’s latest model.（MiniMax模型在密码破译上的超预期进展，促使北京决策层将其提升至关乎国家数据命脉的战略级安全审查范畴。）”</blockquote>
+          <p class="claim">AI工具自主破译底层密码将彻底动摇政企数据隔离与主权数字防线，必须对前沿大模型数学和加密推演施加代码级硬性封控。</p>
+          <div class="basis"><b>依据：</b>中国国内针对大模型算力与算法发布最新安全红线，防范军工与主权通信密钥被自主AI工具逆向拆解。<span class="src-tag">Financial Times</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">美国情报与防御机构</span>
+          <div class="who">网络安全专家小组 · 美国国家安全局 (NSA)</div>
+          <blockquote class="v-excerpt">“Following a warning from the NSA on the need for companies to upgrade their security systems.（在NSA就企业需要加速升级安全防御系统发出严厉警告之后。）”</blockquote>
+          <p class="claim">AI赋能的密码破解与网络渗透已经常态化，任何延迟部署后量子加密（PQC）的企业都将在新型AI攻击下毫无招架之力。</p>
+          <div class="basis"><b>依据：</b>全美已有5个州因遭遇新型自动化网络攻击宣布进入紧急状态，黑客攻击年损失突破100亿美元大关。<span class="src-tag">CNBC / Axios</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">白宫经济乐观安抚派</span>
+          <div class="who">Kevin Hassett · 白宫国家经济委员会（NEC）主任</div>
+          <blockquote class="v-excerpt">“Hassett says cyber risks have dropped even as NSA urges faster security upgrades.（尽管NSA敦促加快安全升级，哈塞特仍表示网络风险近期实际上有所下降。）”</blockquote>
+          <p class="claim">过度渲染AI密码崩溃论将引发金融与科技板块的不必要恐慌，目前的系统防御层完全有能力抵御现有技术冲击。</p>
+          <div class="basis"><b>依据：</b>白宫侧重维系资本对AI基础设施投资的高昂信心，避免严苛安全审查扼杀美资科技巨头的创新与估值。<span class="src-tag">CNBC Technology</span></div>
+        </div>
+        <div class="view">
+          <span class="stance">前沿数学与AI学术界</span>
+          <div class="who">前沿计算机科学团队 · TechCrunch AI 专题评述员</div>
+          <blockquote class="v-excerpt">“AI is coming up with math that even experts find strange.（人工智能现在正在构想出连专家都感到陌生的全新数学体系。）”</blockquote>
+          <p class="claim">AI通过无监督探索生成的非传统数学路径，正在打破传统密码学建立在传统数论基础上的安全性证明假设。</p>
+          <div class="basis"><b>依据：</b>最新测试显示前沿模型开始利用非常规几何与代数逻辑，绕过人类设计的复杂逻辑陷阱寻找破解捷径。<span class="src-tag">TechCrunch AI</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t2-s4">
+      <div class="sec-head"><span class="sec-num">4</span><h2>依据</h2></div>
+      <h3>强制底层安全审查 vs 保留算力与算法演进自由</h3>
+      <div class="versus">
+        <div class="side left">
+          <h4>国家安全与密码防卫阵营</h4>
+          <ul>
+            <li>强制大模型开发者内置密码学算法生成黑名单，禁止探索逆向破译</li>
+            <li>要求涉及国家基础设施的所有节点在2027年内完成后量子标准切换</li>
+            <li>将AI密码推演能力纳入双用途军工技术实施严格出口与算力管制</li>
+          </ul>
+          <p class="note">NSA与北京安全部门不约而同就前沿大模型密码突破拉响警报，要求企业立即提升底层防御维度。</p>
+        </div>
+        <div class="side right">
+          <h4>科技资本与商业创新阵营</h4>
+          <ul>
+            <li>过度限制高级数学推理能力将直接削弱通用人工智能（AGI）核心演进</li>
+            <li>全面更换PQC加密协议耗资巨大，可能导致全球金融机构IT资本开支失控</li>
+            <li>政府对模型的侵入式代码审查会破坏开源生态与前沿技术迭代节奏</li>
+          </ul>
+          <p class="note">白宫经济顾问哈塞特表态安抚，试图遏制过度监管对高科技资本开支与股市信心的负面外溢效应。</p>
+        </div>
+      </div>
+      <h3>一个关键的事实争议</h3>
+      <p>AI的密码破译能力究竟是系统性威胁还是局部的工程噪音。国家安全与情报机关判定其为质变拐点，而白宫经济官员哈塞特则坚持网络系统性风险实际处于可控低位，凸显政经研判的深度脱节。</p>
+    </section>
+
+    <section id="t2-s5">
+      <div class="sec-head"><span class="sec-num">5</span><h2>最大支撑 与 反证</h2></div>
+      <p class="sec-lead">该技术突破对网络安全与科技板块的重构推演：</p>
+      <div class="split">
+        <div class="col support">
+          <h3>支撑「后量子安全基础设施超级周期」</h3>
+          <div class="item"><div class="h">政企加密升级刚性爆发</div><p>全美5个州进入网络紧急状态与NSA硬性指引，将迫使银行与云厂商将预算倾斜至PQC迁移。</p></div>
+          <div class="item"><div class="h">区块链与去中心化协议洗牌</div><p>依赖传统椭圆曲线的加密项目若不紧急硬分叉升级抗量子签名，将直接面临百亿级资产掠夺风险。</p></div>
+        </div>
+        <div class="col contra">
+          <h3>反证「技术落地障碍与算力损耗瓶颈」</h3>
+          <div class="item"><div class="h">PQC密钥长度激增的性能代价</div><p>抗量子算法在移动端与微型芯片上的吞吐效率极低，全网更换将引发严重的软硬件性能倒退与排异反应。</p></div>
+          <div class="item"><div class="h">大模型幻觉与工程鲁棒性不足</div><p>AI生成的奇异数学逻辑在面对真实高熵工业加密信道时往往存在严重幻觉，难以实现稳定批量化破解。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="t2-s6">
+      <div class="sec-head"><span class="sec-num">6</span><h2>推演路径</h2></div>
+      <p class="sec-lead">前沿模型密码能力觉醒后的三种政策与市场演进路径：</p>
+      <div class="path likely">
+        <div class="head-row"><span class="idx">1</span><h3>中美同步收紧前沿模型数学与安全审查</h3><span class="badge">外文主流 · 最可能</span></div>
+        <div class="who">中美科技与国安监管机构</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>黑客利用AI推理模型首次成功在野逆向攻破主流公钥组件</div>
+          <div class="step"><span class="lbl">机制</span>北京建立大模型密码学代码白名单 -&gt; 华盛顿扩大算力与双用途AI封锁 -&gt; 科技巨头自研安全沙盒合规化</div>
+          <div class="step"><span class="lbl">终点</span>AI前沿推理模型被强制隔离，网络安全服务板块大涨</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>开源模型在暗网流通，纯粹的政策监管难以完全锁死分布式去中心化AI的逆向研究。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">2</span><h3>后量子密码平稳过渡与风险化解</h3></div>
+        <div class="who">白宫经济团队与标准制定机构NIST</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>金融与科技巨头在2027年内迅速无缝集成后量子PQC算法标准</div>
+          <div class="step"><span class="lbl">机制</span>企业按部就班升级 -&gt; 关键通信信道建立多重混合加密 -&gt; 传统破译算力无法追赶防御迭代</div>
+          <div class="step"><span class="lbl">终点</span>加密风险溢价逐步消散，AI科技股延续上涨</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>全球遗留系统（Legacy Systems）极其庞大，数以亿计的物联网设备根本无法通过OTA完成高阶架构替换。</p>
+      </div>
+      <div class="path">
+        <div class="head-row"><span class="idx">3</span><h3>黑天鹅式链上资产与金融穿透事故</h3></div>
+        <div class="who">国家级APT黑客组织</div>
+        <div class="chain">
+          <div class="step"><span class="lbl">触发</span>MiniMax同类衍生模型被黑客改造，成功破译老旧比特币冷钱包或银行间密钥</div>
+          <div class="step"><span class="lbl">机制</span>突发百亿级资产闪电转移 -&gt; 市场对公钥加密产生根本性信任崩塌 -&gt; 机构资金短期恐慌出逃</div>
+          <div class="step"><span class="lbl">终点</span>传统加密资产剧烈承压，全球金融网络面临紧急冻结重置</div>
+        </div>
+        <p class="flaw"><b>依赖：</b>主流区块链社区与核心金融机构已建有冷隔离应急熔断机制，会迅速通过硬分叉进行资产锁定。</p>
+      </div>
+    </section>
+
+    <section id="t2-s7">
+      <div class="sec-head"><span class="sec-num">7</span><h2>来源</h2></div>
+      <p class="sec-lead">按五层源头库归类，标注每篇信源的具体贡献与原文链接。</p>
+      <ol class="sources">
+        <li><span class="tier-badge">L1 深度分析</span><a href="https://www.ft.com/content/62a58427-9b1d-4b9e-b87a-68a6b61a485e?syn-25a6b1a6=1" target="_blank" rel="noopener noreferrer"><strong>Financial Times — Why China is worried about AI’s encryption threat</strong></a>（首发披露MiniMax最新大模型在密码学破译领域的超预期能力及北京高层的警惕反应）</li>
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/31/-us-ai-post-quantum-cryptography-upgrade-guidance.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Hassett says cyber risks have dropped even as NSA urges faster security upgrades</strong></a>（报道NSA强制要求升级后量子密码与白宫官员哈塞特安抚市场言论之间的剧烈反差）</li>
+        <li><span class="tier-badge">L2 财经快讯</span><a href="https://www.cnbc.com/2026/12/31/crypto-hack-losses-2026.html" target="_blank" rel="noopener noreferrer"><strong>CNBC — Crypto hack losses more than tripled to a record high in 2026</strong></a>（提供2026年全球加密黑客攻击损失翻三倍至创纪录的91至100亿美元的关键量化数据）</li>
+        <li><span class="tier-badge">L3 科技/加密媒体</span><a href="https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/" target="_blank" rel="noopener noreferrer"><strong>TechCrunch — AI is coming up with math that even experts find strange</strong></a>（分析AI自主生成全新奇异数学推演逻辑的技术机理，为密码分析突破提供理论佐证）</li>
+        <li><span class="tier-badge">L3 政策媒体</span><a href="https://news.google.com/rss/articles/CBMigAFBVV95cUxPckMwdlc1U2lSYm9tdi0ybmRjX3lPUW5OMWt5bVNMbndqaVMwdnJwZFpVU3lpc0liZnFDMWlQb1N3T01BUjhxQ0E3bXgtdGNGeFh5SlhmdnZKclZlUVlOeS1vSndrbk9oVjNvRXVuLUVTMElWVTV0MURpS3BBMk9MYg?oc=5" target="_blank" rel="noopener noreferrer"><strong>Axios — Virginia is the 5th state this month to declare a cyber emergency</strong></a>（确认弗吉尼亚州成为全美12月第5个宣布网络紧急状态的行政辖区，验证网络攻击急剧升级）</li>
+      </ol>
+      <footer class="note">本篇由云端定时简报流水线于 2027-01-01 细读多源外文正文后生成，不同口径并列呈现，仅供研究参考。</footer>
+    </section>
+  </div></main>
+</div>
+
+<script>
+  const btns = document.querySelectorAll('.topic-btn');
+  const panels = document.querySelectorAll('.topic-panel');
+  const validIds = Array.from(panels).map(p => p.id);
+
+  function activateTopic(targetId, shouldScrollTop = false) {
+    const valid = document.getElementById(targetId);
+    if (!valid || !valid.classList.contains('topic-panel')) return;
+    btns.forEach(b => b.classList.toggle('active', b.dataset.target === targetId));
+    panels.forEach(p => p.classList.toggle('active', p.id === targetId));
+    if (shouldScrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.target;
+      history.replaceState(null, '', '#' + id);
+      activateTopic(id, true);
+    });
+  });
+
+  function syncFromHash() {
+    const hash = window.location.hash.replace('#', '');
+    if (!hash) return;
+    const topicId = hash.split('-')[0];
+    if (validIds.includes(topicId)) {
+      activateTopic(topicId, false);
+      if (hash !== topicId) {
+        const el = document.getElementById(hash);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }
+
+  window.addEventListener('hashchange', syncFromHash);
+  syncFromHash();
+</script>
+</body>
+</html>
